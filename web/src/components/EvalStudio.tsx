@@ -100,7 +100,7 @@ export function EvalStudio() {
   };
 
   return (
-    <main className="frame" style={{ flex: 1 }}>
+    <main className="frame eval-main">
       <section className="eval-hero">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>

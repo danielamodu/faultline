@@ -18,9 +18,9 @@ function SparkChart({
   const values = points.map(accessor);
   const maxVal = Math.max(...values, 1);
   const width = 280;
-  const height = 84;
+  const height = 58;
   const padX = 6;
-  const padY = 8;
+  const padY = 6;
   const stepX = points.length > 1 ? (width - padX * 2) / (points.length - 1) : 0;
 
   const coords = values.map((v, i) => {
@@ -37,7 +37,7 @@ function SparkChart({
 
   return (
     <div>
-      <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="84" role="img" aria-label="Metric trend">
+      <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="58" role="img" aria-label="Metric trend">
         <line x1={padX} y1={padY} x2={width - padX} y2={padY} stroke="#d3deed" strokeDasharray="2 3" />
         <line x1={padX} y1={height / 2} x2={width - padX} y2={height / 2} stroke="#d3deed" strokeDasharray="2 3" />
         <line x1={padX} y1={height - padY} x2={width - padX} y2={height - padY} stroke="#c5d3e8" />

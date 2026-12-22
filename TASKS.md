@@ -83,4 +83,9 @@
   - **What to do:** Replace wordy/corny labels ("War Room", "On-Call Copilot", etc.) with crisp plain copy (`Incidents`, `Evals`, `Telemetry`, `Agent`, `Chat`, `Tools`), add `/favicon.svg` (`#ff4500` square with white `F`), fix scenario bar wrap so `Reset` never clips, and improve disabled button legibility.
   - **Done when:** Build & tests pass, live HTTPS page shows the `F` favicon and simplified copy cleanly.
   - **Verification:** Run `npm run typecheck && npm run build && npm test`, redeploy to EC2, and verify `/favicon.svg` returns `200` over HTTPS.
+
+- [x] **T5.5 — Lock both Incidents and Evals views to a non-scrollable `100dvh` viewport and redeploy**
+  - **What to do:** Set `height: 100dvh; overflow: hidden` on the app shell, compact telemetry/eval vertical spacing so both views fit cleanly inside the viewport without page scrolling, and keep internal overflow confined to message/trace panes when expanded.
+  - **Done when:** Neither Incidents nor Evals scrolls the outer document (`document.documentElement.scrollHeight <= window.innerHeight`), `typecheck`/`build`/`test` pass, and EC2 is redeployed.
+  - **Verification:** Run `npm run typecheck && npm run build && npm test`, redeploy to EC2, and verify `https://faultline.13-60-129-92.sslip.io/api/health` returns `200`.
   - **Verification:** Verify `GET https://<domain>/api/health` returns `200`, verify `GET https://<domain>/api/mcp` returns `405` (not HTML), verify two independent sessions on `https://<domain>` remain isolated, and complete one live War Room triage (with SSE progress + Approval Gate recovery) and one live Eval run + export on the deployed HTTPS URL.

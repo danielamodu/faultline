@@ -42,17 +42,19 @@ html,
 body,
 #root {
   margin: 0;
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--ff-body);
   font-size: 14px;
-  line-height: 1.5;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
 }
 
 .app-shell {
-  min-height: 100dvh;
+  height: 100dvh;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   background: var(--bg);
@@ -68,11 +70,9 @@ body,
 
 /* Sticky Topbar */
 .topbar-wrap {
-  position: sticky;
-  top: 0;
+  flex-shrink: 0;
   z-index: 30;
-  background: rgba(255, 255, 255, 0.96);
-  backdrop-filter: blur(8px);
+  background: var(--bg);
   border-bottom: 1px solid var(--grid-line);
 }
 
@@ -81,8 +81,8 @@ body,
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  min-height: 60px;
-  padding: 10px 24px;
+  min-height: 52px;
+  padding: 8px 20px;
 }
 
 .brand-group {
@@ -203,6 +203,7 @@ body,
 
 /* Scenario Command Strip */
 .scenario-wrap {
+  flex-shrink: 0;
   border-bottom: 1px solid var(--grid-line);
   background: var(--surface-warm);
 }
@@ -212,9 +213,9 @@ body,
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 12px;
-  padding: 0 24px;
-  min-height: 46px;
+  gap: 6px 12px;
+  padding: 0 20px;
+  min-height: 40px;
 }
 
 .scenario-tabs {
@@ -231,7 +232,7 @@ body,
   font-family: var(--ff-body);
   font-size: 13px;
   font-weight: 500;
-  padding: 12px 16px 10px;
+  padding: 9px 14px 8px;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -385,19 +386,25 @@ body,
 /* Architectural 2-column Split Workbench */
 .workbench-wrap {
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
 }
 
 .workbench {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-  min-height: calc(100dvh - 108px);
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .pane {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
 
 .pane + .pane {
@@ -405,11 +412,12 @@ body,
 }
 
 .pane-head {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 14px 24px;
+  padding: 10px 20px;
   border-bottom: 1px solid var(--grid-line);
   background: var(--bg);
 }
@@ -424,16 +432,19 @@ body,
 }
 
 .pane-body {
-  padding: 20px 24px 28px;
+  padding: 14px 20px;
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 12px;
   flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 /* Incident Banner */
 .incident-strip {
-  padding: 14px 16px;
+  flex-shrink: 0;
+  padding: 10px 14px;
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
   background: var(--surface-code);
@@ -453,7 +464,7 @@ body,
 
 .incident-title {
   font-family: var(--ff-heading);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--ink);
@@ -461,14 +472,15 @@ body,
 }
 
 .incident-desc {
-  margin: 4px 0 0;
-  font-size: 13px;
+  margin: 2px 0 0;
+  font-size: 12.5px;
   color: var(--ink-soft);
   max-width: 62ch;
 }
 
 /* Charts */
 .charts-grid {
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
   border: 1px solid var(--grid-line);
@@ -476,10 +488,10 @@ body,
 }
 
 .chart-cell {
-  padding: 16px;
+  padding: 10px 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 6px;
 }
 
 .chart-cell + .chart-cell {
@@ -495,7 +507,7 @@ body,
 
 .chart-label {
   font-family: var(--ff-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   text-transform: uppercase;
   letter-spacing: 0.04em;
   color: var(--ink-soft);
@@ -503,7 +515,7 @@ body,
 
 .chart-value {
   font-family: var(--ff-heading);
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
@@ -519,6 +531,7 @@ body,
 
 /* Service Table */
 .table-wrap {
+  flex-shrink: 0;
   border: 1px solid var(--grid-line);
   overflow-x: auto;
 }
@@ -533,7 +546,7 @@ body,
 .service-table th,
 .service-table td {
   text-align: left;
-  padding: 10px 12px;
+  padding: 7px 10px;
   border-bottom: 1px solid var(--divider);
   white-space: nowrap;
 }
@@ -622,8 +635,9 @@ body,
 .chat-scroll {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  max-height: 540px;
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
   padding-right: 4px;
 }
@@ -745,19 +759,28 @@ body,
 }
 
 /* Eval Studio */
-.eval-hero {
+.eval-main {
+  flex: 1;
+  min-height: 0;
   display: flex;
-  align-items: flex-start;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.eval-hero {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
   justify-content: space-between;
-  gap: 20px;
-  padding: 24px;
+  gap: 16px;
+  padding: 14px 24px;
   border-bottom: 1px solid var(--grid-line);
   background: var(--surface-warm);
 }
 
 .eval-heading {
   font-family: var(--ff-heading);
-  font-size: 24px;
+  font-size: 20px;
   font-weight: 600;
   letter-spacing: -0.03em;
   margin: 0;
@@ -765,8 +788,8 @@ body,
 }
 
 .eval-sub {
-  margin: 8px 0 0;
-  font-size: 13.5px;
+  margin: 4px 0 0;
+  font-size: 13px;
   color: var(--ink-soft);
   max-width: 64ch;
 }
@@ -788,6 +811,7 @@ body,
 }
 
 .kpi-strip {
+  flex-shrink: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   border-bottom: 1px solid var(--grid-line);
@@ -795,10 +819,10 @@ body,
 }
 
 .kpi-cell {
-  padding: 16px 24px;
+  padding: 10px 24px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .kpi-cell + .kpi-cell {
@@ -807,13 +831,16 @@ body,
 
 .kpi-val {
   font-family: var(--ff-heading);
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
 }
 
 .cases-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
 }
@@ -827,8 +854,8 @@ body,
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
-  padding: 16px 24px;
+  gap: 14px;
+  padding: 11px 24px;
 }
 
 .case-title {
