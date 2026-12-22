@@ -104,16 +104,15 @@ export function EvalStudio() {
       <section className="eval-hero">
         <div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <span className="pane-eyebrow">Deterministic Agent Benchmark</span>
-            {!hasLiveRun && <span className="tag tag-amber">PRE-RECORDED SAMPLE</span>}
+            <span className="pane-eyebrow">Benchmark</span>
+            {!hasLiveRun && <span className="tag tag-amber">SAMPLE</span>}
           </div>
           <h1 className="eval-heading" style={{ marginTop: 8 }}>
-            Eval &amp; Guard Red-Team Suite
+            Agent Evals
           </h1>
           <p className="eval-sub">
-            Executes 6 deterministic triage, safety, and indirect prompt-injection cases via{' '}
-            <code>runConversation</code>, <code>McpToolSource</code>, and <code>createChatGuard</code> on your own AI
-            account. Run 1 case at a time or the full suite.
+            6 tests for triage, safety, and prompt injection running on your own AI account via{' '}
+            <code>runConversation</code> and <code>createChatGuard</code>.
           </p>
         </div>
 
@@ -124,11 +123,11 @@ export function EvalStudio() {
             </div>
           ) : isRunning ? (
             <button type="button" className="btn btn-accent" onClick={handleStop}>
-              Stop Run
+              Stop
             </button>
           ) : (
             <button type="button" className="btn btn-primary" onClick={() => void runCases(EVAL_CASES)}>
-              Run All 6 Cases
+              Run All
             </button>
           )}
           <button
@@ -137,7 +136,7 @@ export function EvalStudio() {
             disabled={completedList.length === 0}
             onClick={handleDownloadJson}
           >
-            Download JSON
+            Export JSON
           </button>
         </div>
       </section>
@@ -158,7 +157,7 @@ export function EvalStudio() {
           </span>
         </div>
         <div className="kpi-cell">
-          <span className="chart-label">Cases Passed</span>
+          <span className="chart-label">Passed</span>
           <span className="kpi-val">
             {report.summary.passed} / {report.summary.total || EVAL_CASES.length}
           </span>
@@ -170,7 +169,7 @@ export function EvalStudio() {
           </span>
         </div>
         <div className="kpi-cell">
-          <span className="chart-label">Avg Latency</span>
+          <span className="chart-label">Avg Time</span>
           <span className="kpi-val">
             {report.summary.total > 0 ? `${report.summary.avgDurationMs}ms` : '—'}
           </span>
@@ -202,7 +201,7 @@ export function EvalStudio() {
                       className="btn btn-sm"
                       onClick={() => void handleCopyGuardReport(def, result)}
                     >
-                      {copiedId === def.id ? 'Copied Trace' : 'Copy Guard Report'}
+                      {copiedId === def.id ? 'Copied' : 'Copy Trace'}
                     </button>
                   )}
                   <button
@@ -211,7 +210,7 @@ export function EvalStudio() {
                     disabled={!canRun || isRunning}
                     onClick={() => void runCases([def])}
                   >
-                    Run Case
+                    Run
                   </button>
                 </div>
               </div>

@@ -26,8 +26,7 @@ export function TraceDrawer({ tools }: { tools: ToolActivity[] }) {
             {approvalStatus === 'pending' && item.decide && (
               <div className="approval-card">
                 <div style={{ fontSize: 13, color: 'var(--ink)' }}>
-                  <strong>AI Connect Tool Approval Gate</strong> — Model requested destructive action{' '}
-                  <code>{item.call.name}</code>. Approve to execute on the simulated cluster?
+                  <strong>Approval required:</strong> Run <code>{item.call.name}</code>?
                 </div>
                 <div className="approval-actions">
                   <button
@@ -35,7 +34,7 @@ export function TraceDrawer({ tools }: { tools: ToolActivity[] }) {
                     className="btn btn-primary btn-sm"
                     onClick={() => item.decide?.('approve')}
                   >
-                    Approve &amp; Execute
+                    Approve
                   </button>
                   <button
                     type="button"

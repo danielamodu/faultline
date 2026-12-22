@@ -125,7 +125,7 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
   return (
     <section className="pane">
       <div className="pane-head">
-        <span className="pane-eyebrow">02 / On-Call Copilot &amp; MCP Gate</span>
+        <span className="pane-eyebrow">Agent</span>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
           <div className="mode-nav">
             <button
@@ -133,14 +133,14 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
               className={`mode-tab ${rightTab === 'chat' ? 'active' : ''}`}
               onClick={() => setRightTab('chat')}
             >
-              Triage Chat
+              Chat
             </button>
             <button
               type="button"
               className={`mode-tab ${rightTab === 'schemas' ? 'active' : ''}`}
               onClick={() => setRightTab('schemas')}
             >
-              MCP Schemas ({toolSchemas.length})
+              Tools ({toolSchemas.length})
             </button>
           </div>
           {turns.length > 0 && rightTab === 'chat' && (
@@ -174,12 +174,10 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
           </div>
         ) : !connected && !answering ? (
           <div className="onboarding-box">
-            <h2 className="onboarding-title">Connect your AI to start live triage</h2>
+            <h2 className="onboarding-title">Connect your AI</h2>
             <p className="onboarding-copy">
-              FaultLine runs entirely on your own AI account through AI Connect—zero server-side LLM keys. Read-only MCP
-              tools execute automatically with live SSE progress, while destructive actions (<code>rollback_deploy</code>,{' '}
-              <code>kill_db_query</code>, <code>update_pool_limit</code>) pause at AI Connect&apos;s approval gate for your
-              explicit confirmation.
+              Runs on your own AI account via AI Connect. Read tools run automatically; write actions pause for your
+              approval.
             </p>
             <div className="connect-slot" style={{ marginTop: 4 }}>
               <ConnectButton />
@@ -204,8 +202,7 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
             <div className="chat-scroll">
               {turns.length === 0 && (
                 <p className="onboarding-copy">
-                  Select a quick prompt above or ask your AI to investigate the active outage. Every MCP tool call and
-                  approval gate appears here in real time.
+                  Pick a prompt above or ask the agent to investigate.
                 </p>
               )}
 
@@ -238,7 +235,7 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
               <input
                 value={question}
                 onChange={(event) => setQuestion(event.target.value)}
-                placeholder="Ask your AI to inspect metrics, logs, deploy diffs, or DB locks..."
+                placeholder="Ask the agent to investigate..."
                 disabled={busy}
               />
               {busy ? (

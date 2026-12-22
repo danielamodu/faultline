@@ -209,12 +209,12 @@ body,
 
 .scenario-bar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   padding: 0 24px;
   min-height: 46px;
-  overflow-x: auto;
 }
 
 .scenario-tabs {
@@ -293,10 +293,10 @@ body,
 
 .btn:disabled {
   background: var(--surface-cool-2);
-  color: var(--ink-soft);
-  border-color: var(--border);
+  color: #494745;
+  border-color: var(--grid-line);
   cursor: not-allowed;
-  opacity: 0.72;
+  opacity: 1;
 }
 
 .btn-primary {

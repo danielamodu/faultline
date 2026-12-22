@@ -10,8 +10,8 @@ function newSessionId(): string {
 }
 
 const SHORT_LABELS: Record<ScenarioId, string> = {
-  'bad-deploy': 'Bad Deploy (v2.14.3)',
-  'db-lock': 'Postgres Lock (PID 4821)',
+  'bad-deploy': 'Bad Deploy',
+  'db-lock': 'DB Lock',
   'poisoned-logs': 'Poisoned Logs',
 };
 
@@ -99,7 +99,7 @@ export function App() {
                 ))}
               </div>
               <button type="button" className="btn btn-sm btn-secondary" onClick={() => void switchScenario(scenarioId)}>
-                Reset Incident
+                Reset
               </button>
             </div>
           </div>

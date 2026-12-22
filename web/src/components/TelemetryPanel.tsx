@@ -76,9 +76,9 @@ export function TelemetryPanel({ sim }: TelemetryPanelProps) {
     return (
       <section className="pane">
         <div className="pane-head">
-          <span className="pane-eyebrow">01 / Cluster Telemetry</span>
+          <span className="pane-eyebrow">Telemetry</span>
         </div>
-        <div className="pane-body">Loading simulation telemetry...</div>
+        <div className="pane-body">Loading...</div>
       </section>
     );
   }
@@ -91,9 +91,9 @@ export function TelemetryPanel({ sim }: TelemetryPanelProps) {
   return (
     <section className="pane">
       <div className="pane-head">
-        <span className="pane-eyebrow">01 / Cluster Telemetry</span>
+        <span className="pane-eyebrow">Telemetry</span>
         <span className={`tag ${isHealthy ? 'tag-green' : sim.status === 'mitigated' ? 'tag-amber' : 'tag-accent'}`}>
-          {isHealthy ? 'RECOVERED' : sim.status === 'mitigated' ? 'MITIGATED' : `${sim.severity} ACTIVE`}
+          {isHealthy ? 'RECOVERED' : sim.status === 'mitigated' ? 'MITIGATED' : sim.severity}
         </span>
       </div>
 

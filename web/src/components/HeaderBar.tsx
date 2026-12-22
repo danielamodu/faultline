@@ -21,7 +21,7 @@ export function HeaderBar({ mode, onModeChange, incidentStatus }: HeaderBarProps
         <div className="brand-group">
           <span className={`brand-square ${incidentStatus === 'recovered' ? 'recovered' : ''}`}>F</span>
           <span className="brand-name">FaultLine</span>
-          <span className="brand-eyebrow">AI Connect / Streaming MCP</span>
+          <span className="brand-eyebrow">AI Connect · MCP</span>
         </div>
 
         <nav className="mode-nav" aria-label="Workspace mode">
@@ -30,14 +30,14 @@ export function HeaderBar({ mode, onModeChange, incidentStatus }: HeaderBarProps
             className={`mode-tab ${mode === 'war-room' ? 'active' : ''}`}
             onClick={() => onModeChange('war-room')}
           >
-            Live War Room
+            Incidents
           </button>
           <button
             type="button"
             className={`mode-tab ${mode === 'eval' ? 'active' : ''}`}
             onClick={() => onModeChange('eval')}
           >
-            Eval &amp; Guard Suite
+            Evals
           </button>
         </nav>
 
