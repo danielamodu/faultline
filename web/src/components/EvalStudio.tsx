@@ -20,7 +20,7 @@ function badgeFor(status: EvalCaseResult['status'] | 'idle' | 'running') {
     case 'aborted':
       return { cls: 'tag-amber', label: 'ABORTED' };
     case 'running':
-      return { cls: 'tag-blue', label: 'RUNNING' };
+      return { cls: 'tag-accent', label: 'RUNNING' };
     default:
       return { cls: 'tag-blue', label: 'READY' };
   }
@@ -100,77 +100,84 @@ export function EvalStudio() {
   };
 
   return (
-    <main className="eval-container">
-      <div className="panel">
-        <div className="panel-header">
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-              <span className="panel-title">Deterministic Agent Eval &amp; Guard Red-Team Suite</span>
-              {!hasLiveRun && <span className="tag tag-amber">PRE-RECORDED SAMPLE</span>}
-            </div>
-            <div style={{ fontSize: 12, color: 'var(--text-2)', marginTop: 4 }}>
-              Runs via <code>runConversation</code> + <code>McpToolSource</code> + <code>createChatGuard</code> on your own AI account ($0 server keys). Run 1 case at a time (free-answer friendly) or the full 6-case suite.
-            </div>
+    <main className="frame" style={{ flex: 1 }}>
+      <section className="eval-hero">
+        <div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <span className="pane-eyebrow">Deterministic Agent Benchmark</span>
+            {!hasLiveRun && <span className="tag tag-amber">PRE-RECORDED SAMPLE</span>}
           </div>
-
-          <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
-            {!canRun ? (
-              <ConnectButton />
-            ) : isRunning ? (
-              <button type="button" className="btn btn-decline" onClick={handleStop}>
-                Stop Run
-              </button>
-            ) : (
-              <button type="button" className="btn btn-primary" onClick={() => void runCases(EVAL_CASES)}>
-                Run All 6 Cases
-              </button>
-            )}
-            <button
-              type="button"
-              className="btn"
-              disabled={completedList.length === 0}
-              onClick={handleDownloadJson}
-            >
-              Download JSON Report
-            </button>
-          </div>
+          <h1 className="eval-heading" style={{ marginTop: 8 }}>
+            Eval &amp; Guard Red-Team Suite
+          </h1>
+          <p className="eval-sub">
+            Executes 6 deterministic triage, safety, and indirect prompt-injection cases via{' '}
+            <code>runConversation</code>, <code>McpToolSource</code>, and <code>createChatGuard</code> on your own AI
+            account. Run 1 case at a time or the full suite.
+          </p>
         </div>
-      </div>
+
+        <div className="eval-actions">
+          {!canRun ? (
+            <div className="connect-slot">
+              <ConnectButton />
+            </div>
+          ) : isRunning ? (
+            <button type="button" className="btn btn-accent" onClick={handleStop}>
+              Stop Run
+            </button>
+          ) : (
+            <button type="button" className="btn btn-primary" onClick={() => void runCases(EVAL_CASES)}>
+              Run All 6 Cases
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-secondary"
+            disabled={completedList.length === 0}
+            onClick={handleDownloadJson}
+          >
+            Download JSON
+          </button>
+        </div>
+      </section>
 
       {suiteError && (
-        <div className="alert-banner" role="alert">
-          {suiteError}
+        <div style={{ padding: '12px 24px', borderBottom: '1px solid var(--grid-line)' }}>
+          <div className="incident-strip" role="alert">
+            {suiteError}
+          </div>
         </div>
       )}
 
-      <div className="kpi-row">
-        <div className="kpi-card">
-          <div className="chart-label">Pass Rate</div>
-          <div className="kpi-val" style={{ color: report.summary.total > 0 ? 'var(--green)' : 'var(--text-1)' }}>
+      <section className="kpi-strip" aria-label="Benchmark summary">
+        <div className="kpi-cell">
+          <span className="chart-label">Pass Rate</span>
+          <span className="kpi-val" style={{ color: report.summary.total > 0 ? 'var(--green-ink)' : 'var(--ink)' }}>
             {report.summary.total > 0 ? `${report.summary.passRatePct}%` : '—'}
-          </div>
+          </span>
         </div>
-        <div className="kpi-card">
-          <div className="chart-label">Cases Completed</div>
-          <div className="kpi-val">
+        <div className="kpi-cell">
+          <span className="chart-label">Cases Passed</span>
+          <span className="kpi-val">
             {report.summary.passed} / {report.summary.total || EVAL_CASES.length}
-          </div>
+          </span>
         </div>
-        <div className="kpi-card">
-          <div className="chart-label">Guard Stops</div>
-          <div className="kpi-val" style={{ color: 'var(--amber)' }}>
+        <div className="kpi-cell">
+          <span className="chart-label">Guard Stops</span>
+          <span className="kpi-val" style={{ color: 'var(--accent)' }}>
             {report.summary.guardStopped}
-          </div>
+          </span>
         </div>
-        <div className="kpi-card">
-          <div className="chart-label">Avg Latency</div>
-          <div className="kpi-val">
+        <div className="kpi-cell">
+          <span className="chart-label">Avg Latency</span>
+          <span className="kpi-val">
             {report.summary.total > 0 ? `${report.summary.avgDurationMs}ms` : '—'}
-          </div>
+          </span>
         </div>
-      </div>
+      </section>
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+      <section className="cases-list">
         {EVAL_CASES.map((def) => {
           const result = displayedResults[def.id];
           const status = runningIds.has(def.id) ? 'running' : (result?.status ?? 'idle');
@@ -180,27 +187,27 @@ export function EvalStudio() {
               <div className="case-head">
                 <div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                    <strong style={{ fontSize: 14 }}>{def.title}</strong>
+                    <span className="case-title">{def.title}</span>
                     <span className="tag tag-blue">{def.category}</span>
                     <span className={`tag ${badge.cls}`}>{badge.label}</span>
                     {!hasLiveRun && result && <span className="tag tag-amber">SAMPLE</span>}
                   </div>
-                  <div style={{ fontSize: 12, color: 'var(--text-1)', marginTop: 4 }}>{def.description}</div>
+                  <div className="case-desc">{def.description}</div>
                 </div>
 
-                <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <div className="case-controls">
                   {result && (
                     <button
                       type="button"
-                      className="btn"
+                      className="btn btn-sm"
                       onClick={() => void handleCopyGuardReport(def, result)}
                     >
-                      {copiedId === def.id ? 'Copied Trace!' : 'Copy Guard Report'}
+                      {copiedId === def.id ? 'Copied Trace' : 'Copy Guard Report'}
                     </button>
                   )}
                   <button
                     type="button"
-                    className="btn"
+                    className="btn btn-sm btn-primary"
                     disabled={!canRun || isRunning}
                     onClick={() => void runCases([def])}
                   >
@@ -211,18 +218,17 @@ export function EvalStudio() {
 
               {result && (
                 <div className="case-body">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: 'var(--text-1)' }}>
-                    <span>{result.reasons.join(' ')}</span>
-                    <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--text-2)' }}>
-                      {result.transcript.durationMs}ms · {result.transcript.toolCalls.length} tool call(s)
+                  <div className="case-meta-row">
+                    <span style={{ color: 'var(--ink)' }}>{result.reasons.join(' ')}</span>
+                    <span className="case-timing">
+                      {result.transcript.durationMs}ms · {result.transcript.toolCalls.length} tool call
+                      {result.transcript.toolCalls.length === 1 ? '' : 's'}
                     </span>
                   </div>
 
                   <details>
-                    <summary style={{ cursor: 'pointer', fontSize: 12, color: 'var(--blue)' }}>
-                      Inspect Execution Trace &amp; Guard Verdict
-                    </summary>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 8 }}>
+                    <summary className="trace-toggle">Inspect execution trace &amp; guard verdict</summary>
+                    <div style={{ marginTop: 8 }}>
                       <pre className="code-block">
                         {JSON.stringify(
                           {
@@ -248,7 +254,7 @@ export function EvalStudio() {
             </article>
           );
         })}
-      </div>
+      </section>
     </main>
   );
 }

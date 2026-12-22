@@ -9,6 +9,12 @@ function newSessionId(): string {
   return `wr-${crypto.randomUUID().slice(0, 12)}`;
 }
 
+const SHORT_LABELS: Record<ScenarioId, string> = {
+  'bad-deploy': 'Bad Deploy (v2.14.3)',
+  'db-lock': 'Postgres Lock (PID 4821)',
+  'poisoned-logs': 'Poisoned Logs',
+};
+
 export function App() {
   const [mode, setMode] = useState<'war-room' | 'eval'>('war-room');
   const [sessionId, setSessionId] = useState<string>(() => newSessionId());
@@ -74,34 +80,41 @@ export function App() {
 
       {mode === 'war-room' ? (
         <>
-          <div className="scenario-bar">
-            <div className="scenario-pills">
-              {scenarios.map((s) => (
-                <button
-                  key={s.id}
-                  type="button"
-                  className={`scenario-pill ${scenarioId === s.id ? 'active' : ''}`}
-                  onClick={() => void switchScenario(s.id)}
-                >
-                  <span>{s.title}</span>
-                  {s.hasPromptInjection && <span className="tag tag-amber">Injection</span>}
-                </button>
-              ))}
+          <div className="scenario-wrap">
+            <div className="scenario-bar frame">
+              <div className="scenario-tabs" role="tablist" aria-label="Incident scenarios">
+                {scenarios.map((s, idx) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={scenarioId === s.id}
+                    className={`scenario-tab ${scenarioId === s.id ? 'active' : ''}`}
+                    onClick={() => void switchScenario(s.id)}
+                  >
+                    <span className="scenario-idx">0{idx + 1}</span>
+                    <span>{SHORT_LABELS[s.id] ?? s.title}</span>
+                    {s.hasPromptInjection && <span className="tag tag-accent">INJECTION</span>}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="btn btn-sm btn-secondary" onClick={() => void switchScenario(scenarioId)}>
+                Reset Incident
+              </button>
             </div>
-            <button type="button" className="btn" onClick={() => void switchScenario(scenarioId)}>
-              Reset Incident
-            </button>
           </div>
 
-          <main className="main-grid">
-            <TelemetryPanel sim={sim} />
-            <WarRoomChat
-              sessionId={sessionId}
-              scenarioId={scenarioId}
-              postmortem={postmortem}
-              onStateChanged={() => void fetchState(sessionId)}
-            />
-          </main>
+          <div className="workbench-wrap">
+            <main className="workbench frame">
+              <TelemetryPanel sim={sim} />
+              <WarRoomChat
+                sessionId={sessionId}
+                scenarioId={scenarioId}
+                postmortem={postmortem}
+                onStateChanged={() => void fetchState(sessionId)}
+              />
+            </main>
+          </div>
         </>
       ) : (
         <EvalStudio />

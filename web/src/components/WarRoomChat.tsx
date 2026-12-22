@@ -87,7 +87,6 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
     });
   }, [postmortem, turns]);
 
-  // Immediately refresh cluster telemetry when any MCP tool finishes (especially approved write actions).
   useEffect(() => {
     const completed = turns.reduce(
       (sum, turn) => sum + turn.tools.filter((t) => t.result !== null).length,
@@ -104,7 +103,6 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
     }
   }, [turns, onStateChanged]);
 
-  // Reset conversation when the operator resets or switches scenario/session.
   const prevSessionRef = useRef(sessionId);
   useEffect(() => {
     if (prevSessionRef.current !== sessionId) {
@@ -125,11 +123,11 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
   };
 
   return (
-    <section className="panel">
-      <div className="panel-header">
-        <span className="panel-title">On-Call AI Copilot (MCP + Approval Gate)</span>
+    <section className="pane">
+      <div className="pane-head">
+        <span className="pane-eyebrow">02 / On-Call Copilot &amp; MCP Gate</span>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <div className="mode-tabs">
+          <div className="mode-nav">
             <button
               type="button"
               className={`mode-tab ${rightTab === 'chat' ? 'active' : ''}`}
@@ -146,14 +144,14 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
             </button>
           </div>
           {turns.length > 0 && rightTab === 'chat' && (
-            <button type="button" className="btn" onClick={reset} disabled={busy}>
+            <button type="button" className="btn btn-sm" onClick={reset} disabled={busy}>
               Clear
             </button>
           )}
         </div>
       </div>
 
-      <div className="panel-body" style={{ flex: 1 }}>
+      <div className="pane-body">
         <PostmortemCard postmortem={combinedPostmortem} />
 
         {rightTab === 'schemas' ? (
@@ -161,28 +159,29 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
             {toolSchemas.map((schema) => {
               const isWrite = WRITE_TOOLS.has(schema.name);
               return (
-                <div key={schema.name} className="tool-chip">
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div key={schema.name} className="tool-box">
+                  <div className="tool-box-head">
                     <strong>{schema.name}</strong>
                     <span className={`tag ${isWrite ? 'tag-amber' : 'tag-blue'}`}>
                       {isWrite ? 'approval-gated write' : 'auto-allowed read'}
                     </span>
                   </div>
-                  <div style={{ color: 'var(--text-1)' }}>{schema.description}</div>
+                  <div style={{ color: 'var(--ink-soft)', fontSize: 12.5 }}>{schema.description}</div>
                   <pre className="code-block">{JSON.stringify(schema.inputSchema, null, 2)}</pre>
                 </div>
               );
             })}
           </div>
         ) : !connected && !answering ? (
-          <div className="tool-chip" style={{ padding: 14, gap: 10 }}>
-            <strong style={{ fontSize: 13 }}>Connect your AI to start live triage ($0 host inference)</strong>
-            <div style={{ color: 'var(--text-1)', lineHeight: 1.5 }}>
-              FaultLine runs 100% on your own AI account via AI Connect (AI Wallet extension, OpenRouter, or TensorPass
-              free answers). Read tools run automatically; destructive tools (<code>rollback_deploy</code>,{' '}
-              <code>kill_db_query</code>, <code>update_pool_limit</code>) pause for your explicit approval.
-            </div>
-            <div>
+          <div className="onboarding-box">
+            <h2 className="onboarding-title">Connect your AI to start live triage</h2>
+            <p className="onboarding-copy">
+              FaultLine runs entirely on your own AI account through AI Connect—zero server-side LLM keys. Read-only MCP
+              tools execute automatically with live SSE progress, while destructive actions (<code>rollback_deploy</code>,{' '}
+              <code>kill_db_query</code>, <code>update_pool_limit</code>) pause at AI Connect&apos;s approval gate for your
+              explicit confirmation.
+            </p>
+            <div className="connect-slot" style={{ marginTop: 4 }}>
               <ConnectButton />
             </div>
           </div>
@@ -204,10 +203,10 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
 
             <div className="chat-scroll">
               {turns.length === 0 && (
-                <div style={{ color: 'var(--text-2)', fontSize: 13 }}>
-                  Pick a prompt above or ask your AI to investigate the active incident. Every MCP tool call and
-                  approval gate will appear here live.
-                </div>
+                <p className="onboarding-copy">
+                  Select a quick prompt above or ask your AI to investigate the active outage. Every MCP tool call and
+                  approval gate appears here in real time.
+                </p>
               )}
 
               {turns.map((turn, idx) => (
@@ -230,7 +229,7 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
             </div>
 
             {error && (
-              <div className="alert-banner" role="alert">
+              <div className="incident-strip" role="alert">
                 {error}
               </div>
             )}
@@ -243,7 +242,7 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
                 disabled={busy}
               />
               {busy ? (
-                <button type="button" className="btn btn-decline" onClick={stop}>
+                <button type="button" className="btn btn-accent" onClick={stop}>
                   Stop
                 </button>
               ) : (
