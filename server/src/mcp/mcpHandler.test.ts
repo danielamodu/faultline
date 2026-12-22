@@ -1,0 +1,58 @@
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
+import { test } from 'node:test';
+import { McpToolSource } from '@tensorpass/aiconnect';
+import { SessionStore } from '../sim/sessionStore.ts';
+import { handleMcpRequest } from './mcpHandler.ts';
+
+async function startTestMcpServer(store: SessionStore) {
+  const httpServer = createServer((req, res) => {
+    const url = new URL(req.url ?? '/', 'http://127.0.0.1');
+    const sessionId = url.searchParams.get('session') ?? 'test-session';
+    void handleMcpRequest(req, res, { store, sessionId, progressDelayMs: 5 }).catch((err) => {
+      res.writeHead(500).end(String(err));
+    });
+  });
+  await new Promise<void>((resolve) => httpServer.listen(0, '127.0.0.1', resolve));
+  const port = (httpServer.address() as AddressInfo).port;
+  return {
+    url: `http://127.0.0.1:${port}/api/mcp`,
+    close: () => new Promise<void>((resolve) => httpServer.close(() => resolve())),
+  };
+}
+
+test('McpToolSource lists all 7 FaultLine tools and executes read/write tools over Streamable HTTP', async (t) => {
+  const store = new SessionStore();
+  const srv = await startTestMcpServer(store);
+  t.after(() => srv.close());
+
+  const source = new McpToolSource(`${srv.url}?session=mcp-smoke-1`);
+  const tools = await source.listTools();
+  const names = tools.map((tool) => tool.name).sort();
+  assert.deepEqual(names, [
+    'get_deploy_diff',
+    'get_service_metrics',
+    'inspect_db_locks',
+    'kill_db_query',
+    'query_logs',
+    'rollback_deploy',
+    'update_pool_limit',
+  ]);
+
+  const logResult = await source.callTool('query_logs', { service: 'checkout-service', level: 'ERROR' });
+  assert.ok(typeof logResult === 'string');
+  assert.ok(logResult.includes('PoolAcquireTimeoutError'));
+
+  const badDiff = await source.callTool('get_deploy_diff', { service: 'nonexistent-service' });
+  assert.ok(typeof badDiff === 'string');
+  assert.ok(badDiff.includes('Unknown service'));
+
+  const rollbackResult = await source.callTool('rollback_deploy', {
+    service: 'checkout-service',
+    targetVersion: 'v2.14.2',
+  });
+  assert.ok(typeof rollbackResult === 'string');
+  assert.ok(rollbackResult.includes('recovered'));
+  assert.equal(store.getOrCreate('mcp-smoke-1').status, 'recovered');
+});
