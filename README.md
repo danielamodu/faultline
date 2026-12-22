@@ -1,5 +1,7 @@
 # FaultLine — Live Incident Triage Sandbox & Agent Eval Suite on AI Connect
 
+**Live Demo:** https://faultline.13-60-129-92.sslip.io · **Source:** https://github.com/danielamodu/faultline
+
 **An open, zero-inference-cost SRE incident simulator and deterministic agent evaluation studio built on [`@tensorpass/aiconnect`](https://github.com/tensorpass/aiconnect) and a real stateless streaming MCP server.**
 
 Visitors connect their own AI account (ChatGPT, Claude, Gemini, Grok, OpenRouter, or TensorPass free answers via `siteKey`) to investigate live simulated outages, approve or decline destructive fixes through **AI Connect's Tool Approval Gate**, and run a 6-case **Eval & Indirect Prompt-Injection Red-Team Suite**—with **$0 in server-side LLM API keys**.
