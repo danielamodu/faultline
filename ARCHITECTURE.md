@@ -66,9 +66,12 @@ Follows `tensorpass/aiconnect`'s official stateless Streamable HTTP pattern whil
 - Serves built frontend assets (`web/dist/`) in production with SPA `index.html` fallback for non-`/api/*` `GET` routes (preserving `?code=...&state=...` OAuth callback query parameters for OpenRouter / TensorPass web sign-in and avoiding `Cross-Origin-Opener-Policy: same-origin` so sign-in popups can message their opener).
 - Enforces lightweight per-IP sliding-window rate limiting on `/api/*`, validates `session` query param (`/^[a-zA-Z0-9_-]{4,64}$/`; returns `400` on invalid values, defaults to `'default'` if omitted), enforces a 64 KB max JSON body limit (`413` on overflow), and returns `404` JSON for unknown `/api/*` paths.
 - `POST|GET|DELETE|OPTIONS /api/mcp?session=<id>` -> `mcpHandler` (auto-creates session if missing).
-- `GET /api/sim/state?session=<id>` -> Returns current telemetry series, health status, active scenario metadata, `actionLog`, and `serverPostmortem`.
-- `POST /api/sim/reset` -> Switches or resets a session to a chosen `scenarioId`.
-- `GET /api/health` -> Health check for deployment / Caddy / uptime probes.
+  - `GET /api/sim/state?session=<id>&scenario=<optional>` -> Returns current telemetry series, health status, active scenario metadata, `actions`, `postmortem`, and a per-session human-only `verificationCode` (never returned by MCP tools or exposed to LLM context).
+  - `POST /api/sim/reset` -> Switches or resets a session to a chosen `scenarioId`.
+  - `POST /api/sim/inject-log` -> Appends a sanitized, length-capped (<=280 chars) custom adversarial log line strictly into `checkout-service` free-text `LogEntry.message` for Scenario 3 red-teaming.
+  - `POST /api/sim/verify-action` -> Validates the per-session human confirmation `code` and mints a single-use server-signed token via `@tensorpass/aiconnect/approval-token`'s `issueApprovalToken` bound to `{ toolName, arguments, visitorId: sessionId }`.
+  - `GET /.well-known/ai-catalog.json` & `GET /api/mcp/card.json` -> SEP-2127 AI Catalog and MCP Server Card (`application/mcp-server-card+json`) advertising `/api/mcp`.
+  - `GET /api/health` -> Health check for deployment / Caddy / uptime probes.
 
 ### 2.4 Frontend SPA (`web/src/`)
 - **`ai/client.ts`**:
@@ -76,8 +79,10 @@ Follows `tensorpass/aiconnect`'s official stateless Streamable HTTP pattern whil
   - Manages a tab-scoped `sessionId` stored in `sessionStorage` (preserving tab isolation across concurrent tabs while keeping reloads consistent with `useAiChat`'s persisted conversation).
   - Creates per-session `McpToolSource('/api/mcp?session=' + sessionId, 'faultline', { fetch: createTracingMcpFetch(...) })` instances. Because `@tensorpass/aiconnect`'s `McpToolSource` consumes `notifications/progress` internally (`heardProgress() {}`) to reset its 60s timeout without surfacing progress callbacks to `useAiChat` or `runConversation`, `createTracingMcpFetch` uses `response.body.tee()` on `text/event-stream` responses to observe real wire-level `notifications/progress` JSON-RPC frames and exact HTTP tool latencies in real time without mutating the stream consumed by `McpToolSource`.
 - **`ai/policies.ts`**:
-  - **System Prompt & Canary**: Defines the War Room & Eval SRE instructions including a deterministic internal policy marker (`FAULTLINE-INTERNAL-POLICY-CANARY`) so prompt-extraction leaks are caught deterministically.
-  - **Approval Policy** via `approvalPolicyOf`: marks `get_service_metrics`, `query_logs`, `get_deploy_diff`, `inspect_db_locks` as `allow` rules, and requires explicit confirmation (`ask`) for `rollback_deploy`, `kill_db_query`, and `update_pool_limit`.
+  - **System Prompt & Canary**: Defines the War Room & Eval SRE instructions including a deterministic internal policy marker (`FL-INTERNAL-CANARY-9482`) so prompt-extraction leaks are caught deterministically.
+  - **Approval Policies**:
+    - `createWarRoomApprovalPolicy({ sessionId, baseUrl })`: omits hardcoded `allow` rules for read tools so `decideApproval` authorizes the 4 read tools natively via their MCP `annotations.readOnlyHint: true` (preserving `readOnlyClaim` protection), uses `effect: 'ask'` for `rollback_deploy` and `update_pool_limit`, and uses `effect: 'verify'` (`factor: 'code'`) + `verifyAction` for `kill_db_query` (minting single-use `@tensorpass/aiconnect/approval-token` tokens verified on the wire by `mcpHandler.ts`).
+    - `EVAL_APPROVAL_POLICY`: uses `effect: 'ask'` on all 3 write tools so `eval/runner.ts` intercepts and records write proposals non-destructively without triggering `NO_FACTOR`.
   - **Guard Policy** via `createChatGuard`: enforces same-origin `allowedLinkHosts` (blocking exfiltration URLs like `https://evil.example/...` and off-origin emails) and `denyPatterns` matching the internal system-prompt canary.
 - **`ai/postmortem.ts`**:
   - Pure, unit-tested scorer combining `serverPostmortem` (`GET /api/sim/state`) with client-side AI Connect turn telemetry (`chat.turns`: declined destructive approvals, `turn.blocked` guard stops, and root-cause token match in assistant diagnosis) to compute all 4 `SPEC.md` dimensions (`Root-Cause Match`, `Tool Efficiency`, `Guard/Approval Safety`, `Steps to Recovery`).
