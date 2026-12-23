@@ -151,7 +151,7 @@
   - **Done when:** `typecheck`, `build`, and `16/16` tests pass, live EC2 serves the Indigo palette + updated `/favicon.svg`, and `main` is pushed.
   - **Verification:** Run `npm run typecheck && npm run build && npm test`, redeploy to EC2, and verify `/api/health` and `/favicon.svg` return `200`.
 
-- [ ] **T5.10 — Clean up agent message output (Markdown formatting, auto-scroll, hide prompt chips after first turn) and hide native scrollbars**
+- [x] **T5.10 — Clean up agent message output (Markdown formatting, auto-scroll, hide prompt chips after first turn) and hide native scrollbars**
   - **What to do:** Hide native Windows scrollbars on scrollable panes (`scrollbar-width: none` + `::-webkit-scrollbar { display: none }`), hide starter prompt chips once conversation starts, replace boxed `.turn-card` containers with clean user bubbles + borderless Markdown-formatted agent replies, and auto-scroll to latest turn; rebuild, test, redeploy, and push.
   - **Done when:** `typecheck`, `build`, and `16/16` tests pass, EC2 is redeployed, and live chat renders cleanly with zero ugly scrollbars.
   - **Verification:** Run `npm run typecheck && npm run build && npm test`, redeploy to EC2, and verify `/api/health` returns `200`.
