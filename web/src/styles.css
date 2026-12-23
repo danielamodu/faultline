@@ -1,30 +1,33 @@
-/* FaultLine UI — Minimal architectural light system inspired by browserbase.com */
+/* FaultLine UI — Architectural Paper, Stone, Graphite, Indigo & Sky system */
 
 :root {
-  --bg: #ffffff;
-  --surface-cool: #f8fafc;
-  --surface-cool-2: #f0f4f8;
-  --surface-cool-3: #e1e9f2;
-  --surface-warm: #f8f7f4;
-  --surface-code: #fff8f6;
-  --grid-line: #c5d3e8;
-  --border: #d3deed;
-  --divider: #e5e4e2;
-  --code-border: #ffeae3;
+  --bg: #F3F1EC;
+  --surface-elevated: #F8F7F4;
+  --surface-cool: #F4F7FF;
+  --surface-cool-2: #E4EBFE;
+  --surface-cool-3: #EFEBE2;
+  --surface-warm: #EFEBE2;
+  --surface-code: #F0F8FE;
+  --grid-line: #DAD6CD;
+  --border: #D9D7D2;
+  --divider: #ECEBE8;
+  --code-border: #DBEEFE;
 
-  --ink: #000000;
-  --ink-soft: #686562;
-  --ink-meta: #526a92;
-  --accent: #ff4500;
-  --accent-hover: #e03d00;
-  --accent-pale: #ffeae3;
+  --ink: #1F1E1C;
+  --ink-soft: #6B6F76;
+  --ink-meta: #4F5359;
+  --accent: #3A4FD1;
+  --accent-hover: #3245AC;
+  --accent-pale: #FEE2E2;
+  --sky: #4C93C9;
+  --sky-ink: #1E5780;
 
-  --green-ink: #0f6b3a;
-  --green-bg: #e7fcef;
-  --green-border: #86efac;
-  --amber-ink: #8a4b00;
-  --amber-bg: #fffde6;
-  --amber-border: #f5d061;
+  --green-ink: #0F6B3A;
+  --green-bg: #E7FCEF;
+  --green-border: #86EFAC;
+  --amber-ink: #8A4B00;
+  --amber-bg: #FFFDE6;
+  --amber-border: #F5D061;
 
   --ff-heading: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --ff-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
@@ -395,10 +398,10 @@ body,
 }
 
 .tag-accent { background: var(--accent); color: #ffffff; }
-.tag-red { background: var(--accent-pale); color: #b42318; border-color: #f9b8a5; }
+.tag-red { background: #FEE2E2; color: #B42318; border-color: #FCA5A5; }
 .tag-amber { background: var(--amber-bg); color: var(--amber-ink); border-color: var(--amber-border); }
 .tag-green { background: var(--green-bg); color: var(--green-ink); border-color: var(--green-border); }
-.tag-blue { background: var(--surface-cool-2); color: var(--ink-meta); border-color: var(--border); }
+.tag-blue { background: var(--surface-code); color: var(--sky-ink); border-color: #B5DDFF; }
 
 /* 2-Column Split Workbench */
 .workbench-wrap {

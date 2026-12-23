@@ -103,4 +103,9 @@
   - **What to do:** Rewrite `README.md` with centered `F` SVG mark, shields.io badges, quick links, crisp problem/example narrative, MCP tool table, Mermaid architecture, and exact test verification; update GitHub repo homepage, description, and topics via `gh repo edit`.
   - **Done when:** `README.md` is pushed to `main` and `gh repo view danielamodu/faultline` shows the homepage URL, description, and topics.
   - **Verification:** Run `git push origin main` and `gh repo view danielamodu/faultline --json url,homepageUrl,description,repositoryTopics`.
+
+- [x] **T5.9 — Apply Paper / Stone / Graphite / Slate / Indigo / Sky color system to app, favicon, and README and redeploy**
+  - **What to do:** Replace orange accent tokens with `#3A4FD1` Indigo primary + `#4C93C9` Sky info on `#F3F1EC` Paper canvas, `#DAD6CD` Stone hairlines, `#1F1E1C` Graphite ink, and `#6B6F76` Slate muted text; update `favicon.svg` and README badges to Indigo; rebuild, test, redeploy, and push.
+  - **Done when:** `typecheck`, `build`, and `16/16` tests pass, live EC2 serves the Indigo palette + updated `/favicon.svg`, and `main` is pushed.
+  - **Verification:** Run `npm run typecheck && npm run build && npm test`, redeploy to EC2, and verify `/api/health` and `/favicon.svg` return `200`.
   - **Verification:** Verify `GET https://<domain>/api/health` returns `200`, verify `GET https://<domain>/api/mcp` returns `405` (not HTML), verify two independent sessions on `https://<domain>` remain isolated, and complete one live War Room triage (with SSE progress + Approval Gate recovery) and one live Eval run + export on the deployed HTTPS URL.

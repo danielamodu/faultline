@@ -43,7 +43,7 @@ function SparkChart({
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="56" role="img" aria-label="Metric trend">
-      <line x1={padX} y1={height - padY} x2={width - padX} y2={height - padY} stroke="#d3deed" />
+      <line x1={padX} y1={height - padY} x2={width - padX} y2={height - padY} stroke="#DAD6CD" />
       {areaPoints && <polygon points={areaPoints} fill={color} fillOpacity="0.09" />}
       <polyline
         fill="none"
@@ -86,7 +86,7 @@ export function TelemetryPanel({
   const checkout = sim.services['checkout-service'];
   const latestCheckout = checkout.metrics[checkout.metrics.length - 1];
   const isHealthy = sim.status === 'recovered';
-  const chartColor = isHealthy ? '#0f6b3a' : sim.status === 'mitigated' ? '#b45309' : '#ff4500';
+  const chartColor = isHealthy ? '#0F6B3A' : sim.status === 'mitigated' ? '#B45309' : '#C92A2A';
 
   return (
     <section className="pane">
@@ -114,7 +114,7 @@ export function TelemetryPanel({
         <div className="incident-summary">
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
             <h1 className="incident-title">{sim.title}</h1>
-            <span className={`tag ${isHealthy ? 'tag-green' : sim.status === 'mitigated' ? 'tag-amber' : 'tag-accent'}`}>
+            <span className={`tag ${isHealthy ? 'tag-green' : sim.status === 'mitigated' ? 'tag-amber' : 'tag-red'}`}>
               {isHealthy ? 'RECOVERED' : sim.status === 'mitigated' ? 'MITIGATED' : sim.severity}
             </span>
           </div>

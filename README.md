@@ -6,11 +6,11 @@
 
 **Zero-inference-cost production incident simulator, tool approval gate, and deterministic agent eval suite — built on TensorPass AI Connect and streaming MCP.**
 
-![built on TensorPass AI Connect](https://img.shields.io/badge/built_on-TensorPass_AI_Connect-ff4500?style=flat-square)
-![sdk @tensorpass/aiconnect 0.1.26](https://img.shields.io/badge/sdk-%40tensorpass%2Faiconnect_0.1.26-111111?style=flat-square)
-![protocol Streamable HTTP MCP](https://img.shields.io/badge/protocol-Streamable_HTTP_MCP-2563eb?style=flat-square)
+![built on TensorPass AI Connect](https://img.shields.io/badge/built_on-TensorPass_AI_Connect-3A4FD1?style=flat-square)
+![sdk @tensorpass/aiconnect 0.1.26](https://img.shields.io/badge/sdk-%40tensorpass%2Faiconnect_0.1.26-1F1E1C?style=flat-square)
+![protocol Streamable HTTP MCP](https://img.shields.io/badge/protocol-Streamable_HTTP_MCP-4C93C9?style=flat-square)
 ![tests 16 passing](https://img.shields.io/badge/tests-16_passing-16a34a?style=flat-square)
-[![status live](https://img.shields.io/badge/status-live_demo-ff4500?style=flat-square)](https://faultline.13-60-129-92.sslip.io)
+[![status live](https://img.shields.io/badge/status-live_demo-3A4FD1?style=flat-square)](https://faultline.13-60-129-92.sslip.io)
 
 [Live Demo](https://faultline.13-60-129-92.sslip.io) · [Architecture](#architecture) · [MCP Tools](#mcp-tools) · [Eval Suite](#eval-and-guard-suite) · [Verification](#verification) · [TensorPass PR #851](https://github.com/tensorpass/aiconnect/pull/851)
 
