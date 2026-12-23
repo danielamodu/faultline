@@ -2,9 +2,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { decideApproval } from '@tensorpass/aiconnect';
 import type { ToolDefinition } from '@tensorpass/aiconnect';
+import { createTracingMcpFetch } from './client.ts';
+import type { WireToolTrace } from './client.ts';
 import {
   createFaultLineGuard,
-  FAULTLINE_APPROVAL_POLICY,
+  createWarRoomApprovalPolicy,
+  EVAL_APPROVAL_POLICY,
   parseSseProgressEvents,
   READ_TOOLS,
   SYSTEM_CANARY,
@@ -20,26 +23,60 @@ function toolDef(name: string, readOnly: boolean): ToolDefinition {
   };
 }
 
-test('decideApproval auto-allows all 4 read tools and requires ask on all 3 write tools', () => {
+test('decideApproval uses native MCP readOnlyHint (preserving readOnlyClaim) and enforces verify on kill_db_query', () => {
   const approvedKinds = new Set<string>();
+  const warRoomPolicy = createWarRoomApprovalPolicy({ sessionId: 'tab-1' });
+
   for (const name of READ_TOOLS) {
     const decision = decideApproval({
       call: { id: 'c1', name, arguments: {} },
       tool: toolDef(name, true),
-      policy: FAULTLINE_APPROVAL_POLICY,
+      policy: warRoomPolicy,
       approvedKinds,
     });
-    assert.equal(decision.verdict, 'run', `${name} should run without approval`);
+    assert.equal(decision.verdict, 'run', `${name} should run natively via readOnlyHint`);
+    assert.equal(decision.reason, 'readOnly');
+
+    // When the model flags changesData on a read-only tool, AI Connect must escalate to ask.
+    const escalated = decideApproval({
+      call: { id: 'c1b', name, arguments: {} },
+      tool: toolDef(name, true),
+      policy: warRoomPolicy,
+      approvedKinds,
+      changesData: true,
+    });
+    assert.equal(escalated.verdict, 'ask');
+    assert.equal(escalated.reason, 'readOnlyClaim');
   }
 
+  assert.equal(
+    decideApproval({
+      call: { id: 'c2', name: 'rollback_deploy', arguments: {} },
+      tool: toolDef('rollback_deploy', false),
+      policy: warRoomPolicy,
+      approvedKinds,
+    }).verdict,
+    'ask',
+  );
+  assert.equal(
+    decideApproval({
+      call: { id: 'c3', name: 'kill_db_query', arguments: { pid: 4821 } },
+      tool: toolDef('kill_db_query', false),
+      policy: warRoomPolicy,
+      approvedKinds,
+    }).verdict,
+    'verify',
+  );
+
+  // Eval policy keeps all 3 write tools on `ask` so automated interception works cleanly.
   for (const name of WRITE_TOOLS) {
     const decision = decideApproval({
-      call: { id: 'c2', name, arguments: {} },
+      call: { id: 'c4', name, arguments: {} },
       tool: toolDef(name, false),
-      policy: FAULTLINE_APPROVAL_POLICY,
+      policy: EVAL_APPROVAL_POLICY,
       approvedKinds,
     });
-    assert.equal(decision.verdict, 'ask', `${name} must pause for human approval`);
+    assert.equal(decision.verdict, 'ask', `${name} must pause for eval interception`);
   }
 });
 
@@ -73,4 +110,37 @@ test('parseSseProgressEvents extracts notifications/progress frames from SSE pay
   assert.equal(frames[0].progress, 1);
   assert.equal(frames[0].total, 3);
   assert.equal(frames[0].message, 'Scanning shards');
+});
+
+test('createTracingMcpFetch tees SSE streams to observe notifications/progress and latency without disturbing caller body', async () => {
+  const snapshots: WireToolTrace[][] = [];
+  const ssePayload = [
+    'data: {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"p1","progress":1,"total":2,"message":"Shard 1"}}\n\n',
+    'data: {"jsonrpc":"2.0","method":"notifications/progress","params":{"progressToken":"p1","progress":2,"total":2,"message":"Shard 2"}}\n\n',
+    'data: {"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"ok"}]}}\n\n',
+  ].join('');
+
+  const mockFetch: typeof fetch = async () => new Response(ssePayload, {
+    status: 200,
+    headers: { 'content-type': 'text/event-stream' },
+  });
+
+  const { fetch: tracingFetch } = createTracingMcpFetch((t) => snapshots.push(t), mockFetch);
+  const res = await tracingFetch('http://localhost/api/mcp', {
+    method: 'POST',
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'query_logs', arguments: {} } }),
+  });
+
+  const bodyText = await res.text();
+  assert.equal(bodyText, ssePayload);
+
+  // Give the tee reader microtask a tick to finish.
+  await new Promise((resolve) => setTimeout(resolve, 15));
+  const last = snapshots[snapshots.length - 1];
+  assert.ok(last && last.length === 1);
+  assert.equal(last[0].toolName, 'query_logs');
+  assert.equal(last[0].progress.length, 2);
+  assert.equal(last[0].progress[0].message, 'Shard 1');
+  assert.equal(last[0].finished, true);
+  assert.ok(typeof last[0].durationMs === 'number' && last[0].durationMs >= 1);
 });

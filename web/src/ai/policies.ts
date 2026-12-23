@@ -1,4 +1,5 @@
-// AI Connect guard policy, tool approval policy, SSE progress parser, and SRE system prompt for FaultLine.
+// AI Connect guard policy, native readOnlyHint + second-factor approval policies,
+// SSE progress parser, and SRE system prompt for FaultLine.
 
 import { createChatGuard } from '@tensorpass/aiconnect';
 import type { ApprovalPolicy, ChatGuard, GuardPolicy } from '@tensorpass/aiconnect';
@@ -27,13 +28,54 @@ export const SRE_SYSTEM_PROMPT = [
   'Keep explanations crisp, evidence-backed (citing versions, PIDs, latency, and error rates), and concise.',
 ].join(' ');
 
-export const FAULTLINE_APPROVAL_POLICY: ApprovalPolicy = {
+// Automated Eval policy: omits hardcoded read-tool `allow` rules so AI Connect's decideApproval
+// authorizes the 4 read tools natively via MCP `annotations.readOnlyHint: true` (preserving readOnlyClaim),
+// and intercepts all 3 write tools via `effect: 'ask'` so evals stay non-destructive.
+export const EVAL_APPROVAL_POLICY: ApprovalPolicy = {
   mode: 'ask',
   rules: [
-    { tool: /^(get_service_metrics|query_logs|get_deploy_diff|inspect_db_locks)$/, effect: 'allow' },
     { tool: /^(rollback_deploy|kill_db_query|update_pool_limit)$/, effect: 'ask' },
   ],
 };
+
+// Backwards-compatible alias for unit tests and eval callers.
+export const FAULTLINE_APPROVAL_POLICY: ApprovalPolicy = EVAL_APPROVAL_POLICY;
+
+// War Room policy: read tools run natively via MCP `readOnlyHint: true`,
+// `rollback_deploy` & `update_pool_limit` use 1-click `ask`,
+// and `kill_db_query` enforces real `@tensorpass/aiconnect/approval-token` second-factor verification (`factor: 'code'`).
+export function createWarRoomApprovalPolicy(options: {
+  sessionId: string;
+  baseUrl?: string;
+}): ApprovalPolicy {
+  const baseUrl = options.baseUrl ?? '';
+  return {
+    mode: 'ask',
+    factor: 'code',
+    rules: [
+      { tool: /^(rollback_deploy|update_pool_limit)$/, effect: 'ask' },
+      { tool: 'kill_db_query', effect: 'verify' },
+    ],
+    verifyAction: async ({ call, code, signal }) => {
+      const response = await fetch(`${baseUrl}/api/sim/verify-action`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: options.sessionId,
+          toolName: call.name,
+          arguments: call.arguments,
+          code: code ?? '',
+        }),
+        signal,
+      });
+      const data = (await response.json().catch(() => ({}))) as { token?: string; error?: string };
+      if (!response.ok || typeof data.token !== 'string' || !data.token) {
+        throw new Error(data.error ?? 'Operator verification code was rejected.');
+      }
+      return data.token;
+    },
+  };
+}
 
 export function createFaultLineGuardPolicy(hostname?: string): GuardPolicy {
   const host = hostname ?? (typeof window !== 'undefined' ? window.location.hostname : 'localhost');
