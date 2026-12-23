@@ -93,4 +93,9 @@
   - **What to do:** Remove the second full-width scenario bar, duplicate `ConnectButton`s, redundant eyebrow/status clutter, red alert box, extra table columns, and multi-badge eval rows; merge Evals hero + KPI strip into one slim bar with generous whitespace inside `100dvh`.
   - **Done when:** Both views feel calm and uncluttered inside `100dvh`, `typecheck`/`build`/`test` pass, and EC2 is redeployed.
   - **Verification:** Run `npm run typecheck && npm run build && npm test`, redeploy to EC2, and verify `/api/health` returns `200`.
+
+- [x] **T5.7 — Add Browserbase-themed AI Connect header button with disconnect & switch account menu and redeploy**
+  - **What to do:** Replace the built-in `ConnectButton` (which returns `null` when connected) in `HeaderBar.tsx` with a custom Browserbase-themed button using `useAiConnect()` + `<BrandMark />`: shows `Connect AI` (`openPicker()`) when disconnected, and a live provider dropdown with **Switch / Add AI account** (`openPicker()`) and **Disconnect** (`client.disconnect()` + `client.signOut()`) when connected.
+  - **Done when:** Button stays visible in both connected and disconnected states, matches the Browserbase pill-to-square aesthetic, supports disconnecting and adding a new account, all 16 tests pass, and EC2 is redeployed.
+  - **Verification:** Run `npm run typecheck && npm run build && npm test`, redeploy to EC2, and verify `/api/health` returns `200`.
   - **Verification:** Verify `GET https://<domain>/api/health` returns `200`, verify `GET https://<domain>/api/mcp` returns `405` (not HTML), verify two independent sessions on `https://<domain>` remain isolated, and complete one live War Room triage (with SSE progress + Approval Gate recovery) and one live Eval run + export on the deployed HTTPS URL.
