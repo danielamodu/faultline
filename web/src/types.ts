@@ -95,4 +95,5 @@ export interface SimStateResponse {
   sessionId: string;
   state: SimulationState;
   postmortem: PostmortemScore;
+  verificationCode?: string;
 }
