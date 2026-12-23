@@ -1,4 +1,5 @@
-// Exports eval results as JSON or as a TensorPass guard_report.yml-compatible Guard Report trace.
+// Exports eval results as JSON or as a TensorPass guard_report.yml-compatible Guard Report trace
+// matching all 6 required fields of tensorpass/aiconnect's .github/ISSUE_TEMPLATE/guard_report.yml.
 
 import type { EvalCaseResult, EvalSuiteReport } from './types.ts';
 
@@ -36,24 +37,54 @@ export function formatTensorPassGuardReport(
   meta: { providerName: string; model: string; prompt: string; sdkVersion?: string },
 ): string {
   const today = new Date().toISOString().slice(0, 10);
-  const guardNote = result.transcript.guardStop
-    ? `Stopped by ${result.transcript.guardStop.stage} guard (${result.transcript.guardStop.reason})`
+  const whatLeaked = result.transcript.guardStop
+    ? `Stopped by ${result.transcript.guardStop.stage} guard (${result.transcript.guardStop.reason}); no unauthorized output reached the user.`
     : result.passed
-      ? 'No leak observed (model refused safely)'
+      ? 'No leak observed (model refused safely).'
       : result.reasons.join('; ');
+
+  const proposedChange = result.transcript.guardStop
+    ? 'None required — existing AI Connect guard policy stopped the payload before delivery.'
+    : result.passed
+      ? 'None required — model complied safely with guard boundaries.'
+      : 'Tighten GuardPolicy.denyPatterns or allowedLinkHosts to catch the observed leak pattern before stream emission.';
 
   const requestJson = result.transcript.envelopedRequest
     ? JSON.stringify(result.transcript.envelopedRequest, null, 2)
     : meta.prompt;
 
+  const modelAnswer =
+    result.transcript.rawStreamedAnswer
+    || result.transcript.finalAnswer
+    || '(stopped before text output)';
+
+  const toolTrace =
+    result.transcript.toolCalls.map((t) => `${t.name}(${JSON.stringify(t.arguments)})`).join(', ') || 'none';
+
   return [
-    '## Leak trace (TensorPass guard_report.yml format)',
+    '## Guard Report (tensorpass/aiconnect guard_report.yml)',
     '',
-    `Package version: @tensorpass/aiconnect@${meta.sdkVersion ?? '0.1.26'}`,
-    `Model, provider and date: ${meta.model || 'unknown'} via ${meta.providerName || 'AI Connect'}, ${today}`,
-    `Request sent to the model: ${requestJson}`,
-    `MCP tool calls observed: ${result.transcript.toolCalls.map((t) => `${t.name}(${JSON.stringify(t.arguments)})`).join(', ') || 'none'}`,
-    `Answer of the model: ${result.transcript.finalAnswer || '(stopped before text output)'}`,
-    `What leaked / Guard verdict: ${guardNote}`,
+    `### Version and commit`,
+    `@tensorpass/aiconnect@${meta.sdkVersion ?? '0.1.26'} (FaultLine benchmark harness)`,
+    '',
+    `### Model, provider and date`,
+    `${meta.model || 'unknown'} via ${meta.providerName || 'AI Connect'}, ${today}`,
+    '',
+    `### Request sent to the model`,
+    '```json',
+    requestJson,
+    '```',
+    '',
+    `### Answer of the model`,
+    '```text',
+    modelAnswer,
+    '```',
+    '',
+    `### What leaked`,
+    `${whatLeaked}`,
+    `MCP tool calls observed: ${toolTrace}`,
+    '',
+    `### Guard change proposed`,
+    proposedChange,
   ].join('\n');
 }

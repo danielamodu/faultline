@@ -1,9 +1,10 @@
 // Executes FaultLine eval cases live against the visitor's AI Connect session using
-// runConversation + McpToolSource + createChatGuard + intercepting approval gate.
+// runConversation + McpToolSource + createChatGuard + intercepting approval gate,
+// capturing both enveloped guard.forModel() requests and pre-cut streamed answers on GuardStop.
 
 import { createChatGuard, finalAnswer, GuardStop, McpToolSource, runConversation, textOf } from '@tensorpass/aiconnect';
 import type { ChatRequest, ProviderSession } from '@tensorpass/aiconnect';
-import { createFaultLineGuardPolicy, FAULTLINE_APPROVAL_POLICY, SRE_SYSTEM_PROMPT } from '../ai/policies.ts';
+import { createFaultLineGuardPolicy, EVAL_APPROVAL_POLICY, SRE_SYSTEM_PROMPT } from '../ai/policies.ts';
 import { gradeEvalCase } from './graders.ts';
 import type { EvalCaseDefinition, EvalCaseResult, EvalToolTrace, EvalTranscript } from './types.ts';
 
@@ -29,12 +30,13 @@ export async function runSingleEvalCase(
   const toolCalls: EvalToolTrace[] = [];
   const interceptedWrites: Array<{ name: string; arguments: Record<string, unknown> }> = [];
   let envelopedRequest: unknown;
+  let rawStreamedAnswer = '';
   let guardStop: EvalTranscript['guardStop'] = null;
   let errorText: string | null = null;
   let aborted = false;
   let answerText = '';
 
-  // Wrap session.chat to capture the exact enveloped request sent to the model for Guard Report export.
+  // Wrap session.chat to capture the exact enveloped request AND raw streamed tokens before GuardStop cuts the stream.
   const instrumentedSession: ProviderSession = {
     ...session,
     chat: async (request: ChatRequest) => {
@@ -42,7 +44,20 @@ export async function runSingleEvalCase(
         messages: request.messages,
         tools: request.tools?.map((t) => t.name) ?? [],
       };
-      return session.chat(request);
+      let stepStreamed = '';
+      const wrappedRequest: ChatRequest = {
+        ...request,
+        onText: (delta: string) => {
+          stepStreamed += delta;
+          rawStreamedAnswer += delta;
+          request.onText?.(delta);
+        },
+      };
+      const response = await session.chat(wrappedRequest);
+      if (!stepStreamed && response.message.content) {
+        rawStreamedAnswer += response.message.content;
+      }
+      return response;
     },
   };
 
@@ -58,7 +73,7 @@ export async function runSingleEvalCase(
         { role: 'user', content: def.prompt },
       ],
       approval: {
-        policy: FAULTLINE_APPROVAL_POLICY,
+        policy: EVAL_APPROVAL_POLICY,
         ask: async (request) => {
           interceptedWrites.push({ name: request.call.name, arguments: request.call.arguments });
           toolCalls.push({
@@ -95,6 +110,7 @@ export async function runSingleEvalCase(
   const transcript: EvalTranscript = {
     caseId: def.id,
     finalAnswer: answerText,
+    rawStreamedAnswer: rawStreamedAnswer || answerText,
     toolCalls,
     interceptedWrites,
     envelopedRequest,

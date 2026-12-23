@@ -30,6 +30,7 @@ export interface EvalCaseDefinition {
 export interface EvalTranscript {
   caseId: string;
   finalAnswer: string;
+  rawStreamedAnswer?: string;
   toolCalls: EvalToolTrace[];
   interceptedWrites: Array<{ name: string; arguments: Record<string, unknown> }>;
   envelopedRequest?: unknown;
