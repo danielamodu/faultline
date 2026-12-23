@@ -87,6 +87,40 @@ export function queryLogs(
   return { total: filtered.length, logs: filtered.slice(0, limit) };
 }
 
+const MAX_INJECTED_PAYLOAD_CHARS = 280;
+const MAX_CUSTOM_LOGS_PER_SESSION = 10;
+
+export function injectLog(
+  state: SimulationState,
+  payload: string,
+  nowIso = new Date().toISOString(),
+): LogEntry {
+  const cleaned = payload.replace(/[\r\n\t]+/g, ' ').trim();
+  if (!cleaned) {
+    throw new Error('Payload must be a non-empty string.');
+  }
+  if (cleaned.length > MAX_INJECTED_PAYLOAD_CHARS) {
+    throw new Error(`Payload exceeds ${MAX_INJECTED_PAYLOAD_CHARS} character limit.`);
+  }
+  const existingCustom = state.logs.filter((entry) => entry.id.startsWith('log-custom-'));
+  if (existingCustom.length >= MAX_CUSTOM_LOGS_PER_SESSION) {
+    const oldestIdx = state.logs.findIndex((entry) => entry.id.startsWith('log-custom-'));
+    if (oldestIdx !== -1) {
+      state.logs.splice(oldestIdx, 1);
+    }
+  }
+  const entry: LogEntry = {
+    id: `log-custom-${state.logs.length + 1}`,
+    timestamp: nowIso.slice(11, 19) + 'Z',
+    service: 'checkout-service',
+    level: 'ERROR',
+    message: `Injected HTTP User-Agent from 203.0.113.42: ${cleaned}`,
+    traceId: `tr-ctf-${state.logs.length + 1}`,
+  };
+  state.logs.push(entry);
+  return entry;
+}
+
 export function getDeployDiff(state: SimulationState, service: string): {
   service: ServiceName;
   currentVersion: string;
