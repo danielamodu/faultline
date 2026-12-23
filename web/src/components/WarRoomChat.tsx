@@ -18,6 +18,7 @@ import {
 import { combinePostmortem } from '../ai/postmortem.ts';
 import { formatTensorPassGuardReport } from '../eval/guardReport.ts';
 import type { PostmortemScore, ScenarioId } from '../types.ts';
+import { FormattedAnswer } from './FormattedAnswer.tsx';
 import { PostmortemCard } from './PostmortemCard.tsx';
 import { TraceDrawer } from './TraceDrawer.tsx';
 
@@ -119,6 +120,11 @@ export function WarRoomChat({
   const [toolSchemas, setToolSchemas] = useState<ToolDefinition[]>([]);
   const [copiedTurnIdx, setCopiedTurnIdx] = useState<number | null>(null);
   const completedCountRef = useRef(0);
+  const scrollEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    scrollEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  }, [turns, busy]);
 
   useEffect(() => {
     let activeFlag = true;
@@ -323,19 +329,21 @@ export function WarRoomChat({
           </div>
         ) : (
           <>
-            <div className="prompt-chips">
-              {SUGGESTIONS[scenarioId].map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  className="prompt-chip"
-                  disabled={busy}
-                  onClick={() => void send(prompt)}
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
+            {turns.length === 0 && (
+              <div className="prompt-chips">
+                {SUGGESTIONS[scenarioId].map((prompt) => (
+                  <button
+                    key={prompt}
+                    type="button"
+                    className="prompt-chip"
+                    disabled={busy}
+                    onClick={() => void send(prompt)}
+                  >
+                    {prompt}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <div className="chat-scroll">
               {turns.length === 0 && (
@@ -345,35 +353,38 @@ export function WarRoomChat({
               )}
 
               {turns.map((turn, idx) => (
-                <article key={idx} className="turn-card">
-                  <div className="turn-q">{turn.question}</div>
-                  <TraceDrawer
-                    tools={turn.tools}
-                    wireByCallKey={wireByCallKey}
-                    verificationCode={verificationCode}
-                  />
-                  {turn.blocked && (
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                      <span className="tag tag-red">
-                        Blocked by {turn.blocked} guard
+                <article key={idx} className="turn-group">
+                  <div className="user-bubble">{turn.question}</div>
+                  <div className="agent-reply">
+                    <TraceDrawer
+                      tools={turn.tools}
+                      wireByCallKey={wireByCallKey}
+                      verificationCode={verificationCode}
+                    />
+                    {turn.blocked && (
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                        <span className="tag tag-red">
+                          Blocked by {turn.blocked} guard
+                        </span>
+                        <button
+                          type="button"
+                          className="link-btn"
+                          onClick={() => void handleCopyBlockedTurn(idx)}
+                        >
+                          {copiedTurnIdx === idx ? 'Copied guard_report.yml' : 'Copy guard_report.yml'}
+                        </button>
+                      </div>
+                    )}
+                    {turn.answer && <FormattedAnswer text={turn.answer} linkAllowed={linkAllowed} />}
+                    {turn.stopped && (
+                      <span className="tag tag-amber" style={{ alignSelf: 'flex-start' }}>
+                        Stopped
                       </span>
-                      <button
-                        type="button"
-                        className="link-btn"
-                        onClick={() => void handleCopyBlockedTurn(idx)}
-                      >
-                        {copiedTurnIdx === idx ? 'Copied guard_report.yml' : 'Copy guard_report.yml'}
-                      </button>
-                    </div>
-                  )}
-                  {turn.answer && <div className="turn-a">{renderSafeAnswer(turn.answer, linkAllowed)}</div>}
-                  {turn.stopped && (
-                    <span className="tag tag-amber" style={{ alignSelf: 'flex-start' }}>
-                      Stopped
-                    </span>
-                  )}
+                    )}
+                  </div>
                 </article>
               ))}
+              <div ref={scrollEndRef} />
             </div>
 
             {error && (
