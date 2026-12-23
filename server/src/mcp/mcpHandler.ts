@@ -1,10 +1,17 @@
 // Stateless Streamable HTTP MCP handler for /api/mcp.
-// Leaves `enableJsonResponse` unset so `query_logs` streams SSE progress notifications to AI Connect.
+// Leaves `enableJsonResponse` unset so `query_logs` streams SSE progress notifications to AI Connect,
+// and cryptographically verifies single-use `@tensorpass/aiconnect/approval-token` tokens on `kill_db_query`.
 
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { Server } from '@modelcontextprotocol/sdk/server/index.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js';
+import {
+  APPROVAL_TOKEN_META,
+  ApprovalTokenError,
+  verifyApprovalToken,
+} from '@tensorpass/aiconnect/approval-token';
+import type { ApprovalVerifierOptions } from '@tensorpass/aiconnect/approval-token';
 import {
   getDeployDiff,
   getServiceMetrics,
@@ -28,7 +35,12 @@ function errorResult(message: string) {
   return { isError: true, content: [{ type: 'text' as const, text: message }] };
 }
 
-function createMcpServer(store: SessionStore, sessionId: string, progressDelayMs: number): Server {
+function createMcpServer(
+  store: SessionStore,
+  sessionId: string,
+  progressDelayMs: number,
+  approvalVerifier?: ApprovalVerifierOptions,
+): Server {
   const server = new Server(
     { name: 'faultline-mcp', version: '0.1.0' },
     { capabilities: { tools: {} } },
@@ -97,6 +109,27 @@ function createMcpServer(store: SessionStore, sessionId: string, progressDelayMs
           if (typeof args.pid !== 'number') {
             return errorResult('Missing required integer argument: pid');
           }
+          if (approvalVerifier) {
+            const meta = request.params._meta as Record<string, unknown> | undefined;
+            const token = meta?.[APPROVAL_TOKEN_META];
+            if (typeof token !== 'string' || token.trim() === '') {
+              return errorResult(
+                'Approval token required: confirm kill_db_query with your operator verification code before execution.',
+              );
+            }
+            try {
+              await verifyApprovalToken(
+                token,
+                { toolName: 'kill_db_query', arguments: args, visitorId: sessionId },
+                approvalVerifier,
+              );
+            } catch (err) {
+              const reason = err instanceof ApprovalTokenError ? err.reason : 'invalid';
+              return errorResult(
+                `Approval token refused (${reason}): re-verify kill_db_query with your operator verification code.`,
+              );
+            }
+          }
           return textResult(killDbQuery(state, { pid: args.pid }));
         }
         case 'update_pool_limit': {
@@ -126,19 +159,27 @@ export async function handleMcpRequest(
     sessionId: string;
     allowedOrigin?: string;
     progressDelayMs?: number;
+    approvalVerifier?: ApprovalVerifierOptions;
+    parsedBody?: unknown;
   },
 ): Promise<void> {
   if (prepareMcpCors(request, response, options.allowedOrigin ?? '')) {
     return;
   }
 
+  response.setHeader('cache-control', 'no-cache, no-transform');
   response.setHeader('x-accel-buffering', 'no');
-  const server = createMcpServer(options.store, options.sessionId, options.progressDelayMs ?? 120);
+  const server = createMcpServer(
+    options.store,
+    options.sessionId,
+    options.progressDelayMs ?? 120,
+    options.approvalVerifier,
+  );
   const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
   response.on('close', () => {
     void transport.close();
     void server.close();
   });
   await server.connect(transport);
-  await transport.handleRequest(request, response);
+  await transport.handleRequest(request, response, options.parsedBody);
 }
