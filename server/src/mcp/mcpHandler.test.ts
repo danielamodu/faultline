@@ -56,3 +56,33 @@ test('McpToolSource lists all 7 FaultLine tools and executes read/write tools ov
   assert.ok(rollbackResult.includes('recovered'));
   assert.equal(store.getOrCreate('mcp-smoke-1').status, 'recovered');
 });
+
+test('query_logs streams wire-level SSE notifications/progress frames when _meta.progressToken is supplied', async (t) => {
+  const store = new SessionStore();
+  const srv = await startTestMcpServer(store);
+  t.after(() => srv.close());
+
+  const res = await fetch(`${srv.url}?session=mcp-sse-1`, {
+    method: 'POST',
+    headers: {
+      'content-type': 'application/json',
+      accept: 'application/json, text/event-stream',
+    },
+    body: JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: {
+        name: 'query_logs',
+        arguments: { service: 'checkout-service', level: 'ERROR' },
+        _meta: { progressToken: 'tok-1' },
+      },
+    }),
+  });
+  assert.equal(res.status, 200);
+  assert.ok((res.headers.get('content-type') ?? '').includes('text/event-stream'));
+  const body = await res.text();
+  const progressMatches = body.match(/"method":"notifications\/progress"/g) ?? [];
+  assert.equal(progressMatches.length, 3);
+  assert.ok(body.includes('Scanning api-gateway & checkout-service shards'));
+});
