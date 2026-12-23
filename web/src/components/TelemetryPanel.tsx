@@ -1,77 +1,77 @@
-import type { MetricPoint, SimulationState } from '../types.ts';
+import type { MetricPoint, ScenarioId, ScenarioSummary, SimulationState } from '../types.ts';
 
 interface TelemetryPanelProps {
   sim: SimulationState | null;
+  scenarioId: ScenarioId;
+  scenarios: ScenarioSummary[];
+  onSelectScenario: (id: ScenarioId) => void;
+  onReset: () => void;
 }
+
+const SHORT_LABELS: Record<ScenarioId, string> = {
+  'bad-deploy': 'Bad Deploy',
+  'db-lock': 'DB Lock',
+  'poisoned-logs': 'Poisoned Logs',
+};
 
 function SparkChart({
   points,
   accessor,
   color,
-  unit,
 }: {
   points: MetricPoint[];
   accessor: (p: MetricPoint) => number;
   color: string;
-  unit: string;
 }) {
   const values = points.map(accessor);
   const maxVal = Math.max(...values, 1);
-  const width = 280;
-  const height = 58;
-  const padX = 6;
+  const width = 260;
+  const height = 56;
+  const padX = 4;
   const padY = 6;
   const stepX = points.length > 1 ? (width - padX * 2) / (points.length - 1) : 0;
 
-  const coords = values.map((v, i) => {
-    const x = padX + i * stepX;
-    const y = height - padY - (v / maxVal) * (height - padY * 2);
-    return { x, y };
-  });
+  const coords = values.map((v, i) => ({
+    x: padX + i * stepX,
+    y: height - padY - (v / maxVal) * (height - padY * 2),
+  }));
 
   const linePoints = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
   const areaPoints = coords.length > 0
     ? `${coords[0].x.toFixed(1)},${height - padY} ${linePoints} ${coords[coords.length - 1].x.toFixed(1)},${height - padY}`
     : '';
-  const latest = values[values.length - 1] ?? 0;
 
   return (
-    <div>
-      <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="58" role="img" aria-label="Metric trend">
-        <line x1={padX} y1={padY} x2={width - padX} y2={padY} stroke="#d3deed" strokeDasharray="2 3" />
-        <line x1={padX} y1={height / 2} x2={width - padX} y2={height / 2} stroke="#d3deed" strokeDasharray="2 3" />
-        <line x1={padX} y1={height - padY} x2={width - padX} y2={height - padY} stroke="#c5d3e8" />
-        {areaPoints && <polygon points={areaPoints} fill={color} fillOpacity="0.1" />}
-        <polyline
-          fill="none"
-          stroke={color}
-          strokeWidth="2.2"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          points={linePoints}
+    <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="56" role="img" aria-label="Metric trend">
+      <line x1={padX} y1={height - padY} x2={width - padX} y2={height - padY} stroke="#d3deed" />
+      {areaPoints && <polygon points={areaPoints} fill={color} fillOpacity="0.09" />}
+      <polyline
+        fill="none"
+        stroke={color}
+        strokeWidth="2"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        points={linePoints}
+      />
+      {coords.length > 0 && (
+        <circle
+          cx={coords[coords.length - 1].x}
+          cy={coords[coords.length - 1].y}
+          r="3.5"
+          fill={color}
         />
-        {coords.map((c, i) => (
-          <circle
-            key={i}
-            cx={c.x}
-            cy={c.y}
-            r={i === coords.length - 1 ? 3.8 : 2.2}
-            fill={i === coords.length - 1 ? color : '#ffffff'}
-            stroke={color}
-            strokeWidth="1.6"
-          />
-        ))}
-      </svg>
-      <div className="chart-axis">
-        <span>{points[0]?.timestamp ?? ''}</span>
-        <span>peak {maxVal}{unit} · now {latest}{unit}</span>
-        <span>{points[points.length - 1]?.timestamp ?? ''}</span>
-      </div>
-    </div>
+      )}
+    </svg>
   );
 }
 
-export function TelemetryPanel({ sim }: TelemetryPanelProps) {
+export function TelemetryPanel({
+  sim,
+  scenarioId,
+  scenarios,
+  onSelectScenario,
+  onReset,
+}: TelemetryPanelProps) {
   if (!sim) {
     return (
       <section className="pane">
@@ -91,15 +91,33 @@ export function TelemetryPanel({ sim }: TelemetryPanelProps) {
   return (
     <section className="pane">
       <div className="pane-head">
-        <span className="pane-eyebrow">Telemetry</span>
-        <span className={`tag ${isHealthy ? 'tag-green' : sim.status === 'mitigated' ? 'tag-amber' : 'tag-accent'}`}>
-          {isHealthy ? 'RECOVERED' : sim.status === 'mitigated' ? 'MITIGATED' : sim.severity}
-        </span>
+        <div className="inline-tabs" role="tablist" aria-label="Scenario">
+          {scenarios.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              role="tab"
+              aria-selected={scenarioId === s.id}
+              className={`inline-tab ${scenarioId === s.id ? 'active' : ''}`}
+              onClick={() => onSelectScenario(s.id)}
+            >
+              {SHORT_LABELS[s.id] ?? s.title}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="link-btn" onClick={onReset}>
+          Reset
+        </button>
       </div>
 
       <div className="pane-body">
-        <div className={`incident-strip ${sim.status}`}>
-          <h1 className="incident-title">{sim.title}</h1>
+        <div className="incident-summary">
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+            <h1 className="incident-title">{sim.title}</h1>
+            <span className={`tag ${isHealthy ? 'tag-green' : sim.status === 'mitigated' ? 'tag-amber' : 'tag-accent'}`}>
+              {isHealthy ? 'RECOVERED' : sim.status === 'mitigated' ? 'MITIGATED' : sim.severity}
+            </span>
+          </div>
           <p className="incident-desc">{sim.alertText}</p>
         </div>
 
@@ -111,17 +129,17 @@ export function TelemetryPanel({ sim }: TelemetryPanelProps) {
                 {latestCheckout?.p99Ms ?? 0}ms
               </span>
             </div>
-            <SparkChart points={checkout.metrics} accessor={(p) => p.p99Ms} color={chartColor} unit="ms" />
+            <SparkChart points={checkout.metrics} accessor={(p) => p.p99Ms} color={chartColor} />
           </div>
 
           <div className="chart-cell">
             <div className="chart-head">
-              <span className="chart-label">5xx Error Rate</span>
+              <span className="chart-label">5xx Errors</span>
               <span className="chart-value" style={{ color: chartColor }}>
                 {latestCheckout?.errorRatePct ?? 0}%
               </span>
             </div>
-            <SparkChart points={checkout.metrics} accessor={(p) => p.errorRatePct} color={chartColor} unit="%" />
+            <SparkChart points={checkout.metrics} accessor={(p) => p.errorRatePct} color={chartColor} />
           </div>
         </div>
 
@@ -131,10 +149,8 @@ export function TelemetryPanel({ sim }: TelemetryPanelProps) {
               <tr>
                 <th>Service</th>
                 <th>Version</th>
-                <th>State</th>
                 <th>P99</th>
-                <th>5xx</th>
-                <th>Pool</th>
+                <th>Status</th>
               </tr>
             </thead>
             <tbody>
@@ -144,11 +160,9 @@ export function TelemetryPanel({ sim }: TelemetryPanelProps) {
                 return (
                   <tr key={svc.name}>
                     <td>{svc.name}</td>
-                    <td>{svc.version}</td>
-                    <td><span className={`tag ${badge}`}>{svc.status}</span></td>
+                    <td style={{ color: 'var(--ink-soft)' }}>{svc.version}</td>
                     <td>{m?.p99Ms ?? 0}ms</td>
-                    <td>{m?.errorRatePct ?? 0}%</td>
-                    <td>{m?.activeConnections ?? 0}/{svc.poolLimit}</td>
+                    <td><span className={`tag ${badge}`}>{svc.status}</span></td>
                   </tr>
                 );
               })}
@@ -159,31 +173,24 @@ export function TelemetryPanel({ sim }: TelemetryPanelProps) {
         {sim.dbLocks.length > 0 && (
           <div className="tool-box">
             <div className="tool-box-head">
-              <strong>Postgres Blocking Locks ({sim.dbLocks.length})</strong>
-              <span className="tag tag-red">LOCKED</span>
+              <strong>Blocking Postgres Lock</strong>
+              <span className="tag tag-red">PID {sim.dbLocks[0].pid}</span>
             </div>
-            {sim.dbLocks.map((lock) => (
-              <div key={lock.pid} style={{ fontFamily: 'var(--ff-mono)', fontSize: 11.5, color: 'var(--ink-soft)' }}>
-                PID {lock.pid} [{lock.lockMode}] on <strong>{lock.table}</strong> ({lock.durationSec}s) — {lock.query}
-              </div>
-            ))}
+            <span style={{ fontFamily: 'var(--ff-mono)', fontSize: 11.5, color: 'var(--ink-soft)' }}>
+              {sim.dbLocks[0].query}
+            </span>
           </div>
         )}
 
         {sim.actions.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            <span className="chart-label">Applied Remediations</span>
-            {sim.actions.map((action) => (
-              <div key={action.id} className="tool-box">
-                <div className="tool-box-head">
-                  <strong>{action.tool}</strong>
-                  <span className={`tag ${action.outcome === 'applied' ? 'tag-green' : action.outcome === 'rejected' ? 'tag-red' : 'tag-amber'}`}>
-                    {action.outcome}
-                  </span>
-                </div>
-                <span style={{ color: 'var(--ink-soft)' }}>{action.summary}</span>
-              </div>
-            ))}
+          <div className="tool-box">
+            <div className="tool-box-head">
+              <strong>{sim.actions[sim.actions.length - 1].tool}</strong>
+              <span className={`tag ${sim.actions[sim.actions.length - 1].outcome === 'applied' ? 'tag-green' : 'tag-red'}`}>
+                {sim.actions[sim.actions.length - 1].outcome}
+              </span>
+            </div>
+            <span style={{ color: 'var(--ink-soft)' }}>{sim.actions[sim.actions.length - 1].summary}</span>
           </div>
         )}
       </div>

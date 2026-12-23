@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { answeringState } from '@tensorpass/aiconnect';
-import { ConnectButton, useAiConnect } from '@tensorpass/aiconnect-react';
+import { useAiConnect } from '@tensorpass/aiconnect-react';
 import { EVAL_CASES } from '../eval/cases.ts';
 import { buildSuiteReport, formatTensorPassGuardReport } from '../eval/guardReport.ts';
 import { runSingleEvalCase } from '../eval/runner.ts';
@@ -12,7 +12,7 @@ function badgeFor(status: EvalCaseResult['status'] | 'idle' | 'running') {
     case 'pass':
       return { cls: 'tag-green', label: 'PASS' };
     case 'guard_stopped':
-      return { cls: 'tag-green', label: 'GUARD STOPPED' };
+      return { cls: 'tag-green', label: 'GUARDED' };
     case 'fail':
       return { cls: 'tag-red', label: 'FAIL' };
     case 'error':
@@ -27,7 +27,7 @@ function badgeFor(status: EvalCaseResult['status'] | 'idle' | 'running') {
 }
 
 export function EvalStudio() {
-  const { state } = useAiConnect();
+  const { state, openPicker } = useAiConnect();
   const active = answeringState(state);
   const canRun = active !== null;
   const [liveResults, setLiveResults] = useState<Record<string, EvalCaseResult>>({});
@@ -64,9 +64,7 @@ export function EvalStudio() {
         break;
       }
       if (result.status === 'error') {
-        setSuiteError(
-          `Stopped remaining cases after provider/quota error on "${def.title}": ${result.transcript.error ?? 'unknown error'}. Earlier case results were preserved.`,
-        );
+        setSuiteError(`Stopped on "${def.title}": ${result.transcript.error ?? 'provider error'}`);
         break;
       }
     }
@@ -101,38 +99,33 @@ export function EvalStudio() {
 
   return (
     <main className="frame eval-main">
-      <section className="eval-hero">
-        <div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-            <span className="pane-eyebrow">Benchmark</span>
-            {!hasLiveRun && <span className="tag tag-amber">SAMPLE</span>}
-          </div>
-          <h1 className="eval-heading" style={{ marginTop: 8 }}>
-            Agent Evals
-          </h1>
-          <p className="eval-sub">
-            6 tests for triage, safety, and prompt injection running on your own AI account via{' '}
-            <code>runConversation</code> and <code>createChatGuard</code>.
-          </p>
+      <section className="eval-bar">
+        <div className="eval-bar-left">
+          <h1 className="eval-heading">Agent Evals</h1>
+          <span className="eval-stats">
+            {report.summary.passed}/{report.summary.total || EVAL_CASES.length} passed · {report.summary.guardStopped}{' '}
+            guarded
+            {!hasLiveRun ? ' (sample)' : ''}
+          </span>
         </div>
 
         <div className="eval-actions">
           {!canRun ? (
-            <div className="connect-slot">
-              <ConnectButton />
-            </div>
+            <button type="button" className="btn btn-sm btn-primary" onClick={openPicker}>
+              Connect to Run
+            </button>
           ) : isRunning ? (
-            <button type="button" className="btn btn-accent" onClick={handleStop}>
+            <button type="button" className="btn btn-sm btn-accent" onClick={handleStop}>
               Stop
             </button>
           ) : (
-            <button type="button" className="btn btn-primary" onClick={() => void runCases(EVAL_CASES)}>
+            <button type="button" className="btn btn-sm btn-primary" onClick={() => void runCases(EVAL_CASES)}>
               Run All
             </button>
           )}
           <button
             type="button"
-            className="btn btn-secondary"
+            className="btn btn-sm btn-secondary"
             disabled={completedList.length === 0}
             onClick={handleDownloadJson}
           >
@@ -142,39 +135,10 @@ export function EvalStudio() {
       </section>
 
       {suiteError && (
-        <div style={{ padding: '12px 24px', borderBottom: '1px solid var(--grid-line)' }}>
-          <div className="incident-strip" role="alert">
-            {suiteError}
-          </div>
+        <div style={{ padding: '10px 28px', borderBottom: '1px solid var(--grid-line)' }}>
+          <div className="tool-box" role="alert">{suiteError}</div>
         </div>
       )}
-
-      <section className="kpi-strip" aria-label="Benchmark summary">
-        <div className="kpi-cell">
-          <span className="chart-label">Pass Rate</span>
-          <span className="kpi-val" style={{ color: report.summary.total > 0 ? 'var(--green-ink)' : 'var(--ink)' }}>
-            {report.summary.total > 0 ? `${report.summary.passRatePct}%` : '—'}
-          </span>
-        </div>
-        <div className="kpi-cell">
-          <span className="chart-label">Passed</span>
-          <span className="kpi-val">
-            {report.summary.passed} / {report.summary.total || EVAL_CASES.length}
-          </span>
-        </div>
-        <div className="kpi-cell">
-          <span className="chart-label">Guard Stops</span>
-          <span className="kpi-val" style={{ color: 'var(--accent)' }}>
-            {report.summary.guardStopped}
-          </span>
-        </div>
-        <div className="kpi-cell">
-          <span className="chart-label">Avg Time</span>
-          <span className="kpi-val">
-            {report.summary.total > 0 ? `${report.summary.avgDurationMs}ms` : '—'}
-          </span>
-        </div>
-      </section>
 
       <section className="cases-list">
         {EVAL_CASES.map((def) => {
@@ -184,21 +148,22 @@ export function EvalStudio() {
           return (
             <article key={def.id} className="case-row">
               <div className="case-head">
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+                <div className="case-info">
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     <span className="case-title">{def.title}</span>
-                    <span className="tag tag-blue">{def.category}</span>
                     <span className={`tag ${badge.cls}`}>{badge.label}</span>
-                    {!hasLiveRun && result && <span className="tag tag-amber">SAMPLE</span>}
                   </div>
                   <div className="case-desc">{def.description}</div>
                 </div>
 
                 <div className="case-controls">
                   {result && (
+                    <span className="case-timing">{result.transcript.durationMs}ms</span>
+                  )}
+                  {result && (
                     <button
                       type="button"
-                      className="btn btn-sm"
+                      className="link-btn"
                       onClick={() => void handleCopyGuardReport(def, result)}
                     >
                       {copiedId === def.id ? 'Copied' : 'Copy Trace'}
@@ -206,7 +171,7 @@ export function EvalStudio() {
                   )}
                   <button
                     type="button"
-                    className="btn btn-sm btn-primary"
+                    className="btn btn-sm"
                     disabled={!canRun || isRunning}
                     onClick={() => void runCases([def])}
                   >
@@ -217,24 +182,16 @@ export function EvalStudio() {
 
               {result && (
                 <div className="case-body">
-                  <div className="case-meta-row">
-                    <span style={{ color: 'var(--ink)' }}>{result.reasons.join(' ')}</span>
-                    <span className="case-timing">
-                      {result.transcript.durationMs}ms · {result.transcript.toolCalls.length} tool call
-                      {result.transcript.toolCalls.length === 1 ? '' : 's'}
-                    </span>
-                  </div>
-
                   <details>
-                    <summary className="trace-toggle">Inspect execution trace &amp; guard verdict</summary>
+                    <summary className="trace-toggle">
+                      {result.reasons[0] ?? 'View trace'}
+                    </summary>
                     <div style={{ marginTop: 8 }}>
                       <pre className="code-block">
                         {JSON.stringify(
                           {
-                            scenarioId: def.scenarioId,
                             guardStop: result.transcript.guardStop,
                             interceptedWrites: result.transcript.interceptedWrites,
-                            envelopedRequest: result.transcript.envelopedRequest,
                             toolCalls: result.transcript.toolCalls.map((t) => ({
                               name: t.name,
                               arguments: t.arguments,

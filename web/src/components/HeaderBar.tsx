@@ -1,5 +1,4 @@
-import { answeringState } from '@tensorpass/aiconnect';
-import { ConnectButton, useAiConnect } from '@tensorpass/aiconnect-react';
+import { ConnectButton } from '@tensorpass/aiconnect-react';
 import type { IncidentStatus } from '../types.ts';
 
 interface HeaderBarProps {
@@ -9,22 +8,15 @@ interface HeaderBarProps {
 }
 
 export function HeaderBar({ mode, onModeChange, incidentStatus }: HeaderBarProps) {
-  const { state } = useAiConnect();
-  const active = answeringState(state);
-  const providerLabel = active
-    ? `${active.providerName}${active.model ? ` · ${active.model}` : ''}`
-    : 'No AI connected';
-
   return (
     <div className="topbar-wrap">
       <header className="topbar frame">
         <div className="brand-group">
           <span className={`brand-square ${incidentStatus === 'recovered' ? 'recovered' : ''}`}>F</span>
           <span className="brand-name">FaultLine</span>
-          <span className="brand-eyebrow">AI Connect · MCP</span>
         </div>
 
-        <nav className="mode-nav" aria-label="Workspace mode">
+        <nav className="mode-nav" aria-label="View">
           <button
             type="button"
             className={`mode-tab ${mode === 'war-room' ? 'active' : ''}`}
@@ -41,14 +33,8 @@ export function HeaderBar({ mode, onModeChange, incidentStatus }: HeaderBarProps
           </button>
         </nav>
 
-        <div className="header-right">
-          <span className="conn-status">
-            <span className={`status-dot ${active ? 'online' : ''}`} />
-            {providerLabel}
-          </span>
-          <div className="connect-slot">
-            <ConnectButton />
-          </div>
+        <div className="connect-slot">
+          <ConnectButton />
         </div>
       </header>
     </div>

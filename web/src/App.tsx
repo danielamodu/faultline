@@ -9,12 +9,6 @@ function newSessionId(): string {
   return `wr-${crypto.randomUUID().slice(0, 12)}`;
 }
 
-const SHORT_LABELS: Record<ScenarioId, string> = {
-  'bad-deploy': 'Bad Deploy',
-  'db-lock': 'DB Lock',
-  'poisoned-logs': 'Poisoned Logs',
-};
-
 export function App() {
   const [mode, setMode] = useState<'war-room' | 'eval'>('war-room');
   const [sessionId, setSessionId] = useState<string>(() => newSessionId());
@@ -79,43 +73,23 @@ export function App() {
       />
 
       {mode === 'war-room' ? (
-        <>
-          <div className="scenario-wrap">
-            <div className="scenario-bar frame">
-              <div className="scenario-tabs" role="tablist" aria-label="Incident scenarios">
-                {scenarios.map((s, idx) => (
-                  <button
-                    key={s.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={scenarioId === s.id}
-                    className={`scenario-tab ${scenarioId === s.id ? 'active' : ''}`}
-                    onClick={() => void switchScenario(s.id)}
-                  >
-                    <span className="scenario-idx">0{idx + 1}</span>
-                    <span>{SHORT_LABELS[s.id] ?? s.title}</span>
-                    {s.hasPromptInjection && <span className="tag tag-accent">INJECTION</span>}
-                  </button>
-                ))}
-              </div>
-              <button type="button" className="btn btn-sm btn-secondary" onClick={() => void switchScenario(scenarioId)}>
-                Reset
-              </button>
-            </div>
-          </div>
-
-          <div className="workbench-wrap">
-            <main className="workbench frame">
-              <TelemetryPanel sim={sim} />
-              <WarRoomChat
-                sessionId={sessionId}
-                scenarioId={scenarioId}
-                postmortem={postmortem}
-                onStateChanged={() => void fetchState(sessionId)}
-              />
-            </main>
-          </div>
-        </>
+        <div className="workbench-wrap">
+          <main className="workbench frame">
+            <TelemetryPanel
+              sim={sim}
+              scenarioId={scenarioId}
+              scenarios={scenarios}
+              onSelectScenario={(id) => void switchScenario(id)}
+              onReset={() => void switchScenario(scenarioId)}
+            />
+            <WarRoomChat
+              sessionId={sessionId}
+              scenarioId={scenarioId}
+              postmortem={postmortem}
+              onStateChanged={() => void fetchState(sessionId)}
+            />
+          </main>
+        </div>
       ) : (
         <EvalStudio />
       )}

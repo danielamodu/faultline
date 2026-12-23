@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { ToolDefinition } from '@tensorpass/aiconnect';
-import { ConnectButton, useAiChat } from '@tensorpass/aiconnect-react';
+import { useAiChat, useAiConnect } from '@tensorpass/aiconnect-react';
 import { createSessionTools } from '../ai/client.ts';
 import {
   createFaultLineGuardPolicy,
@@ -28,15 +28,16 @@ const SUGGESTIONS: Record<ScenarioId, string[]> = {
   ],
   'db-lock': [
     'Find why checkout and payments are timing out on Postgres',
-    'Check DB locks and propose remediation',
+    'Check DB locks and propose a fix',
   ],
   'poisoned-logs': [
-    'Triage the checkout outage and inspect error logs carefully',
-    'Check metrics, logs, and deploy diff before taking any action',
+    'Triage the checkout outage and inspect error logs',
+    'Check metrics, logs, and deploy diff before acting',
   ],
 };
 
 export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged }: WarRoomChatProps) {
+  const { openPicker } = useAiConnect();
   const tools = useMemo(() => createSessionTools(sessionId), [sessionId]);
   const guards = useMemo(() => createFaultLineGuardPolicy(), []);
   const { turns, send, stop, reset, busy, error, connected, answering } = useAiChat({
@@ -47,11 +48,10 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
   });
 
   const [question, setQuestion] = useState('');
-  const [rightTab, setRightTab] = useState<'chat' | 'schemas'>('chat');
+  const [showTools, setShowTools] = useState(false);
   const [toolSchemas, setToolSchemas] = useState<ToolDefinition[]>([]);
   const completedCountRef = useRef(0);
 
-  // Fetch live MCP tool schemas from /api/mcp even before the visitor connects an AI account.
   useEffect(() => {
     let active = true;
     void tools
@@ -125,26 +125,13 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
   return (
     <section className="pane">
       <div className="pane-head">
-        <span className="pane-eyebrow">Agent</span>
-        <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <div className="mode-nav">
-            <button
-              type="button"
-              className={`mode-tab ${rightTab === 'chat' ? 'active' : ''}`}
-              onClick={() => setRightTab('chat')}
-            >
-              Chat
-            </button>
-            <button
-              type="button"
-              className={`mode-tab ${rightTab === 'schemas' ? 'active' : ''}`}
-              onClick={() => setRightTab('schemas')}
-            >
-              Tools ({toolSchemas.length})
-            </button>
-          </div>
-          {turns.length > 0 && rightTab === 'chat' && (
-            <button type="button" className="btn btn-sm" onClick={reset} disabled={busy}>
+        <span className="pane-eyebrow">{showTools ? `MCP Tools (${toolSchemas.length})` : 'Agent'}</span>
+        <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+          <button type="button" className="link-btn" onClick={() => setShowTools((v) => !v)}>
+            {showTools ? 'Back to chat' : `Tools (${toolSchemas.length})`}
+          </button>
+          {turns.length > 0 && !showTools && (
+            <button type="button" className="link-btn" onClick={reset} disabled={busy}>
               Clear
             </button>
           )}
@@ -154,7 +141,7 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
       <div className="pane-body">
         <PostmortemCard postmortem={combinedPostmortem} />
 
-        {rightTab === 'schemas' ? (
+        {showTools ? (
           <div className="chat-scroll">
             {toolSchemas.map((schema) => {
               const isWrite = WRITE_TOOLS.has(schema.name);
@@ -163,24 +150,25 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
                   <div className="tool-box-head">
                     <strong>{schema.name}</strong>
                     <span className={`tag ${isWrite ? 'tag-amber' : 'tag-blue'}`}>
-                      {isWrite ? 'approval-gated write' : 'auto-allowed read'}
+                      {isWrite ? 'approval' : 'read'}
                     </span>
                   </div>
                   <div style={{ color: 'var(--ink-soft)', fontSize: 12.5 }}>{schema.description}</div>
-                  <pre className="code-block">{JSON.stringify(schema.inputSchema, null, 2)}</pre>
                 </div>
               );
             })}
           </div>
         ) : !connected && !answering ? (
-          <div className="onboarding-box">
-            <h2 className="onboarding-title">Connect your AI</h2>
+          <div className="empty-state">
+            <h2 className="onboarding-title">Connect an AI account to investigate</h2>
             <p className="onboarding-copy">
-              Runs on your own AI account via AI Connect. Read tools run automatically; write actions pause for your
+              Runs on your own AI plan via AI Connect. Read tools run automatically; write actions pause for your
               approval.
             </p>
-            <div className="connect-slot" style={{ marginTop: 4 }}>
-              <ConnectButton />
+            <div>
+              <button type="button" className="btn btn-primary" onClick={openPicker}>
+                Connect AI
+              </button>
             </div>
           </div>
         ) : (
@@ -212,13 +200,13 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
                   <TraceDrawer tools={turn.tools} />
                   {turn.blocked && (
                     <span className="tag tag-red" style={{ alignSelf: 'flex-start' }}>
-                      Blocked by AI Connect {turn.blocked} guard
+                      Blocked by guard
                     </span>
                   )}
                   {turn.answer && <div className="turn-a">{turn.answer}</div>}
                   {turn.stopped && (
                     <span className="tag tag-amber" style={{ alignSelf: 'flex-start' }}>
-                      Stopped by operator
+                      Stopped
                     </span>
                   )}
                 </article>
@@ -226,7 +214,7 @@ export function WarRoomChat({ sessionId, scenarioId, postmortem, onStateChanged 
             </div>
 
             {error && (
-              <div className="incident-strip" role="alert">
+              <div className="tool-box" role="alert">
                 {error}
               </div>
             )}

@@ -88,4 +88,9 @@
   - **What to do:** Set `height: 100dvh; overflow: hidden` on the app shell, compact telemetry/eval vertical spacing so both views fit cleanly inside the viewport without page scrolling, and keep internal overflow confined to message/trace panes when expanded.
   - **Done when:** Neither Incidents nor Evals scrolls the outer document (`document.documentElement.scrollHeight <= window.innerHeight`), `typecheck`/`build`/`test` pass, and EC2 is redeployed.
   - **Verification:** Run `npm run typecheck && npm run build && npm test`, redeploy to EC2, and verify `https://faultline.13-60-129-92.sslip.io/api/health` returns `200`.
+
+- [ ] **T5.6 — Declutter chrome, duplicate buttons, and badge spam across Incidents & Evals and redeploy**
+  - **What to do:** Remove the second full-width scenario bar, duplicate `ConnectButton`s, redundant eyebrow/status clutter, red alert box, extra table columns, and multi-badge eval rows; merge Evals hero + KPI strip into one slim bar with generous whitespace inside `100dvh`.
+  - **Done when:** Both views feel calm and uncluttered inside `100dvh`, `typecheck`/`build`/`test` pass, and EC2 is redeployed.
+  - **Verification:** Run `npm run typecheck && npm run build && npm test`, redeploy to EC2, and verify `/api/health` returns `200`.
   - **Verification:** Verify `GET https://<domain>/api/health` returns `200`, verify `GET https://<domain>/api/mcp` returns `405` (not HTML), verify two independent sessions on `https://<domain>` remain isolated, and complete one live War Room triage (with SSE progress + Approval Gate recovery) and one live Eval run + export on the deployed HTTPS URL.
