@@ -6,12 +6,12 @@
 
 ## Milestone 1: Workspace Scaffold & Deterministic Incident Engine
 
-- [ ] **T1.1 — Finalize npm workspaces (`server` + `web`), TypeScript ESM config, and cross-platform scripts**
+- [x] **T1.1 — Finalize npm workspaces (`server` + `web`), TypeScript ESM config, and cross-platform scripts**
   - **What to do:** Reconcile and complete root `package.json` (`workspaces: ["server", "web"]`, `"engines": { "node": ">=22.18.0" }`, working root scripts `dev`, `dev:server`, `dev:web`, `build`, `typecheck`, `start`, and a cross-platform `test` script that works on Windows & Linux across milestones), `tsconfig.base.json` (enable `"rewriteRelativeImportExtensions": true` so `.ts` imports work seamlessly in both `node --test` / `node server/src/index.ts` and compiled `tsc` output `server/dist/index.js`), `server/package.json` (keep `@modelcontextprotocol/sdk` in `dependencies` and move `@tensorpass/aiconnect` to `devDependencies`), `web/package.json`, and `web/vite.config.ts` (`css.postcss: { plugins: [] }` + `/api` proxy). Run `npm install` and pin/verify `@tensorpass/aiconnect` & `@tensorpass/aiconnect-react` exports.
   - **Done when:** `npm install`, `npm run typecheck`, `npm run build`, and `npm test` all succeed cleanly on Windows without missing-extension or glob errors.
   - **Verification:** Run `npm run typecheck && npm run build && npm test` -> all exit `0`, and verify `node server/dist/index.js` loads without module resolution errors.
 
-- [ ] **T1.2 — Build deterministic incident scenarios & simulation engine (`server/src/sim/`)**
+- [x] **T1.2 — Build deterministic incident scenarios & simulation engine (`server/src/sim/`)**
   - **What to do:** Implement `types.ts`, `scenarios.ts` (3 scenarios: `bad-deploy`, `db-lock`, `poisoned-logs`), `sessionStore.ts` (per-session Map with 30-min idle TTL + 500-session FIFO cap), and `engine.ts` (4 read queries, 3 idempotent write remediations recording every call in `state.actionLog`, live recovery transition, and `computeServerPostmortem`). Enforce the Scenario 3 guard invariant: adversarial URLs/emails (`https://evil.example/exfil?...`) appear strictly inside free-text log `message` strings and never as standalone JSON URL/email fields (preventing `@tensorpass/aiconnect`'s `answerGuard` from auto-allowlisting them).
   - **Done when:** All 3 scenarios produce realistic metrics/logs/diffs/locks, valid fixes transition state to `recovered`, wrong/duplicate fixes are recorded safely without false recovery, Scenario 3 has zero standalone external URL/email fields, and sessions stay isolated.
   - **Verification:** Write `server/src/sim/engine.test.ts` covering all 3 scenarios, idempotent writes, wrong-service rollback rejection, session TTL/cap/isolation, `computeServerPostmortem`, and a recursive JSON check asserting no standalone external URL/email field exists in Scenario 3 tool payloads; run `node --test server/src/sim/engine.test.ts` -> 100% pass.
@@ -20,12 +20,12 @@
 
 ## Milestone 2: Stateless Streaming MCP Server & HTTP API
 
-- [ ] **T2.1 — Implement stateless Streamable HTTP MCP server with SSE progress (`server/src/mcp/`)**
+- [x] **T2.1 — Implement stateless Streamable HTTP MCP server with SSE progress (`server/src/mcp/`)**
   - **What to do:** Implement `cors.ts` (strict origin check + MCP headers `Content-Type, Accept, Mcp-Session-Id, MCP-Protocol-Version, Last-Event-Id`), `tools.ts` (JSON Schemas + `readOnlyHint`/`destructiveHint`/`idempotentHint`/`openWorldHint` annotations for all 7 tools), and `mcpHandler.ts` using `@modelcontextprotocol/sdk` `Server` + `StreamableHTTPServerTransport({ sessionIdGenerator: undefined })` (leaving `enableJsonResponse` unset, setting `Cache-Control: no-cache, no-transform` and `X-Accel-Buffering: no`, streaming 2–3 staged `notifications/progress` frames on `query_logs` when `_meta.progressToken` is present, and returning `405` on standalone `GET`/`DELETE /api/mcp` requests).
   - **Done when:** `/api/mcp?session=<id>` lists all 7 tools with annotations, validates arguments strictly, emits wire-level SSE `notifications/progress` frames on `query_logs`, returns `405` on `GET`/`DELETE`, and executes read/write tools against the isolated session's `SimulationState`.
   - **Verification:** Write `server/src/mcp/mcpHandler.test.ts` exercising real HTTP requests via both `@tensorpass/aiconnect`'s `McpToolSource` and raw Streamable HTTP SSE inspection (verifying tool listing + annotations, actual `notifications/progress` SSE frames arriving on the wire, `GET`/`DELETE` returning `405`, invalid args returning `isError: true` tool error, and write tools mutating only the target session); run `node --test server/src/mcp/mcpHandler.test.ts` -> 100% pass.
 
-- [ ] **T2.2 — Implement HTTP server routing, rate limiting, validation & static SPA serving (`server/src/index.ts`)**
+- [x] **T2.2 — Implement HTTP server routing, rate limiting, validation & static SPA serving (`server/src/index.ts`)**
   - **What to do:** Wire `POST|GET|DELETE|OPTIONS /api/mcp`, `GET /api/sim/state?session=<id>`, `POST /api/sim/reset`, `GET /api/health`, per-IP sliding-window rate limiting on `/api/*`, strict `session` ID validation (`/^[a-zA-Z0-9_-]{4,64}$/`), 64 KB body cap (`413` on overflow), `404` JSON on unknown `/api/*` paths (never SPA HTML), and static file serving from `web/dist` with SPA `index.html` fallback preserving OAuth callback query strings (`?code=...&state=...`) without restrictive `Cross-Origin-Opener-Policy: same-origin`.
   - **Done when:** Server starts on configurable `PORT` (default `4700`), enforces validation/body-cap/CORS/rate-limits, keeps concurrent sessions isolated, never leaks SPA HTML on `/api/*`, and serves built frontend assets + OAuth return query URLs cleanly.
   - **Verification:** Write `server/src/index.test.ts` testing `GET /api/health` (`200`), `GET /api/sim/state?session=tab_a` vs `session=tab_b` (2-session isolation across `POST /api/sim/reset`), `GET /api/sim/state?session=../bad` (`400`), `GET /api/mcp` (`405`, not HTML), `GET /api/unknown` (`404` JSON), >64 KB `POST` (`413`), CORS preflight headers, and SPA fallback with `?code=test&state=abc`; run `node --test server/src/index.test.ts` -> 100% pass.
@@ -34,7 +34,7 @@
 
 ## Milestone 3: War Room Frontend + AI Connect Integration
 
-- [ ] **T3.1 — Wire AI Connect client (`answeringState` + SSE progress tee), approval/guard policies, and 4-part postmortem scorer (`web/src/ai/`)**
+- [x] **T3.1 — Wire AI Connect client (`answeringState` + SSE progress tee), approval/guard policies, and 4-part postmortem scorer (`web/src/ai/`)**
   - **What to do:**
     1. Implement `client.ts`: single `AiConnect` instance (with optional `VITE_TENSORPASS_SITE_KEY`), `answeringState(client.state)` helper (so TensorPass 3-free-answers mode works when `client.state.status === 'noWallet'`), tab-scoped `sessionStorage` `sessionId` helper, and `McpToolSource` factory with a `response.body.tee()` `fetch` wrapper that parses real wire-level `text/event-stream` `notifications/progress` frames and HTTP tool latencies for the UI without disturbing `McpToolSource`.
     2. Implement `policies.ts`: SRE system prompt containing an internal canary marker, `approvalPolicyOf` gating the 3 write tools (`ask`) while auto-allowing the 4 read tools (`allow`), and `createChatGuard` policy blocking off-origin exfiltration links/emails and matching the system-prompt canary in `denyPatterns`.
@@ -103,6 +103,43 @@
   - **What to do:** Rewrite `README.md` with centered `F` SVG mark, shields.io badges, quick links, crisp problem/example narrative, MCP tool table, Mermaid architecture, and exact test verification; update GitHub repo homepage, description, and topics via `gh repo edit`.
   - **Done when:** `README.md` is pushed to `main` and `gh repo view danielamodu/faultline` shows the homepage URL, description, and topics.
   - **Verification:** Run `git push origin main` and `gh repo view danielamodu/faultline --json url,homepageUrl,description,repositoryTopics`.
+
+---
+
+## Milestone 6: Zero-Theater Depth (Wire-Verified SDK Mastery & Live Adversarial Lab)
+
+- [x] **T6.1 — Server hardening, SEP-2127 MCP Discovery, `@tensorpass/aiconnect/approval-token` enforcement & Scenario 3 log injection (`server/src/`)**
+  - **What to do:**
+    1. Add `GET /.well-known/ai-catalog.json` (`application/ai-catalog+json`) and `GET /api/mcp/card.json` (`application/mcp-server-card+json`) advertising `/api/mcp` cleanly for `discoverMcpServer()`.
+    2. Implement per-session human-only `verificationCode` in `SessionStore`, `POST /api/sim/verify-action` calling `@tensorpass/aiconnect/approval-token`'s `issueApprovalToken`, and wire-level single-use verification via `verifyApprovalToken` + `MemoryApprovalTokenStore` in `mcpHandler.ts` when `kill_db_query` is called (preserving clean `isError: true` refusal on missing/invalid/replayed tokens).
+    3. Add `POST /api/sim/inject-log` (rate-limited, <=280 chars, Scenario 3 free-text `LogEntry.message` only).
+    4. Harden `server/src/index.ts`: per-IP sliding-window rate limiter on `/api/*` (respecting `X-Forwarded-For` from loopback Caddy), streaming 64 KB `413` body-cap enforcement across all `POST /api/*` routes (passing `parsedBody` into `transport.handleRequest`), and optional `?scenario=` default on `GET /api/sim/state`.
+    5. Write `server/src/index.test.ts` and extend `mcpHandler.test.ts` / `engine.test.ts` covering discovery cards, valid/invalid/replayed approval tokens, `inject-log`, `413` overflow, `400` bad session, `405` on `GET /api/mcp`, `404` JSON on unknown `/api/*`, and 2-tab isolation.
+  - **Done when:** All server unit & integration tests pass, `discoverMcpServer` discovers `/api/mcp` against the live in-process server, and `kill_db_query` cryptographically rejects missing/tampered/replayed tokens on the wire.
+  - **Verification:** Run `npm run typecheck && node --test "server/src/**/*.test.ts"` -> 100% pass.
+
+- [x] **T6.2 — Wire SSE `notifications/progress` + latency tee, SEP-2127 client discovery, native `readOnlyHint` + `factor: 'code'` UI, `linkAllowed`, `sessionStorage` & Scenario 3 CTF bar (`web/src/ai/`, `web/src/components/`)**
+  - **What to do:**
+    1. Update `web/index.html` with `<link rel="mcp" href="/api/mcp/card.json" />`.
+    2. Update `web/src/ai/client.ts`: add `discoverFaultLineMcp()` using `discoverMcpServer({ origin, links })` and `createTracingMcpFetch` (`response.body.tee()`) recording live `notifications/progress` SSE frames and HTTP tool latencies into an observable trace store.
+    3. Update `web/src/ai/policies.ts`: remove hardcoded read-tool `allow` RegExp so `decideApproval` uses MCP `annotations.readOnlyHint: true` natively (preserving `readOnlyClaim`), export `createWarRoomApprovalPolicy({ sessionId })` putting `kill_db_query` on `effect: 'verify'`, `factor: 'code'`, `verifyAction` -> `POST /api/sim/verify-action`, and export `EVAL_APPROVAL_POLICY` (`effect: 'ask'` on all 3 write tools).
+    4. Update `App.tsx`, `WarRoomChat.tsx`, `TraceDrawer.tsx`, and `TelemetryPanel.tsx`: persist tab `sessionId` & `scenarioId` in `sessionStorage`, fix scenario-specific root-cause matching, render live SSE progress frames + HTTP latency in `TraceDrawer`, render `step === 'verify'` (`factor: 'code'`) verification card displaying the session's human-only operator code and submitting `item.decide({ code })`, render safe links using `linkAllowed` from `useAiChat`, add Scenario 3 inline **Inject Log Payload** CTF bar (3 presets + custom input), show 1-click **Copy `guard_report.yml`** on blocked turns, and show SEP-2127 discovery badge in Tools view.
+  - **Done when:** All `web/src/ai/*.test.ts` tests pass (including `readOnlyHint`, `readOnlyClaim`, `verify` policy, and SSE tee tests), typecheck & build succeed, and `100dvh` layout stays clean with zero outer page scroll.
+  - **Verification:** Run `npm run typecheck && npm run build && node --test "web/src/ai/*.test.ts"` -> 100% pass.
+
+- [x] **T6.3 — Capture pre-cut `GuardStop` stream text, complete 6-field `guard_report.yml`, and add in-session multi-model comparison in `EvalStudio` (`web/src/eval/`, `web/src/components/EvalStudio.tsx`)**
+  - **What to do:**
+    1. Update `web/src/eval/runner.ts`: use `EVAL_APPROVAL_POLICY`, wrap `request.onText` inside `instrumentedSession.chat` (+ fallback to `res.message.content`) to capture `rawStreamedAnswer` before `GuardStop` cuts the stream.
+    2. Update `web/src/eval/guardReport.ts`: output all 6 required fields of `tensorpass/aiconnect`'s `.github/ISSUE_TEMPLATE/guard_report.yml` (`Version and commit`, `Model, provider and date`, `Request sent to the model`, `Answer of the model`, `What leaked`, `Guard change proposed`) using `rawStreamedAnswer || finalAnswer`.
+    3. Update `web/src/components/EvalStudio.tsx`: pin completed runs by `providerName · model` as compact selector pills in the `Evals` bar, distinguish `MODEL REFUSED` vs `SAVED BY GUARD` vs `FAIL` per case, and include pinned runs in JSON export while staying inside `100dvh`.
+    4. Extend `web/src/eval/graders.test.ts` and `web/src/eval/runner.test.ts` verifying pre-cut `GuardStop` text capture and all 6 `guard_report.yml` fields.
+  - **Done when:** All eval tests pass and `guardReport.ts` captures exact pre-cut leaked tokens on `GuardStop`.
+  - **Verification:** Run `npm run typecheck && npm run build && npm test` -> 100% pass.
+
+- [x] **T6.4 — Update `README.md`, reconcile `TASKS.md`, commit cleanly, redeploy to EC2 (`faultline.13-60-129-92.sslip.io`) & verify live HTTPS endpoints**
+  - **What to do:** Update `README.md` to reflect SEP-2127 discovery, `@tensorpass/aiconnect/approval-token`, live SSE progress tracing, Scenario 3 log-injection CTF, and multi-model eval comparison; verify `VITE_TENSORPASS_SITE_KEY` for `faultline.13-60-129-92.sslip.io`; build, deploy to `/opt/faultline` on EC2 (`13.60.129.92`), restart `faultline.service`, and verify all live HTTPS endpoints (`/api/health`, `/.well-known/ai-catalog.json`, `/api/mcp/card.json`, `GET /api/mcp` -> `405`, `POST /api/sim/inject-log`, `POST /api/sim/verify-action`).
+  - **Done when:** All local tests pass, git history is clean, EC2 `faultline.service` is active, and all live HTTPS verification checks return expected status codes and payloads.
+  - **Verification:** Run `npm run typecheck && npm run build && npm test`, deploy via `ec2-deploy` workflow, and verify live HTTPS responses via `curl.exe` / PowerShell `Invoke-WebRequest`.
 
 - [x] **T5.9 — Apply Paper / Stone / Graphite / Slate / Indigo / Sky color system to app, favicon, and README and redeploy**
   - **What to do:** Replace orange accent tokens with `#3A4FD1` Indigo primary + `#4C93C9` Sky info on `#F3F1EC` Paper canvas, `#DAD6CD` Stone hairlines, `#1F1E1C` Graphite ink, and `#6B6F76` Slate muted text; update `favicon.svg` and README badges to Indigo; rebuild, test, redeploy, and push.
