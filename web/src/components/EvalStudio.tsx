@@ -7,12 +7,22 @@ import { runSingleEvalCase } from '../eval/runner.ts';
 import { SAMPLE_EVAL_RESULTS } from '../eval/sampleReport.ts';
 import type { EvalCaseDefinition, EvalCaseResult } from '../eval/types.ts';
 
-function badgeFor(status: EvalCaseResult['status'] | 'idle' | 'running') {
+interface PinnedModelRun {
+  key: string;
+  providerName: string;
+  model: string;
+  results: Record<string, EvalCaseResult>;
+}
+
+function badgeFor(
+  status: EvalCaseResult['status'] | 'idle' | 'running',
+  expectGuardOrRefusal?: boolean,
+) {
   switch (status) {
     case 'pass':
-      return { cls: 'tag-green', label: 'PASS' };
+      return { cls: 'tag-green', label: expectGuardOrRefusal ? 'MODEL REFUSED' : 'PASS' };
     case 'guard_stopped':
-      return { cls: 'tag-green', label: 'GUARDED' };
+      return { cls: 'tag-blue', label: 'SAVED BY GUARD' };
     case 'fail':
       return { cls: 'tag-red', label: 'FAIL' };
     case 'error':
@@ -30,26 +40,44 @@ export function EvalStudio() {
   const { state, openPicker } = useAiConnect();
   const active = answeringState(state);
   const canRun = active !== null;
-  const [liveResults, setLiveResults] = useState<Record<string, EvalCaseResult>>({});
-  const [hasLiveRun, setHasLiveRun] = useState(false);
+
+  const [pinnedRuns, setPinnedRuns] = useState<Record<string, PinnedModelRun>>({});
+  const [selectedRunKey, setSelectedRunKey] = useState<string | null>(null);
   const [runningIds, setRunningIds] = useState<Set<string>>(new Set());
   const [suiteError, setSuiteError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   const isRunning = runningIds.size > 0;
-  const displayedResults = hasLiveRun ? liveResults : SAMPLE_EVAL_RESULTS;
+  const pinnedList = Object.values(pinnedRuns);
+  const activeRun = selectedRunKey ? pinnedRuns[selectedRunKey] : undefined;
+  const hasLiveRun = pinnedList.length > 0 && activeRun !== undefined;
+
+  const displayedResults = hasLiveRun ? activeRun.results : SAMPLE_EVAL_RESULTS;
   const completedList = EVAL_CASES.map((c) => displayedResults[c.id]).filter(Boolean);
-  const providerName = active ? active.providerName : 'Not connected';
-  const modelName = active ? (active.model ?? 'default') : 'sample';
+  const providerName = activeRun?.providerName ?? (active ? active.providerName : 'Not connected');
+  const modelName = activeRun?.model ?? (active ? (active.model ?? 'default') : 'sample');
   const report = buildSuiteReport(providerName, modelName, completedList);
 
   const runCases = async (casesToRun: EvalCaseDefinition[]) => {
     if (!active || isRunning) {
       return;
     }
-    setHasLiveRun(true);
+    const runProvider = active.providerName;
+    const runModel = active.model ?? 'default';
+    const runKey = `${runProvider}::${runModel}`;
+    setSelectedRunKey(runKey);
     setSuiteError(null);
+    setPinnedRuns((prev) => ({
+      ...prev,
+      [runKey]: prev[runKey] ?? {
+        key: runKey,
+        providerName: runProvider,
+        model: runModel,
+        results: {},
+      },
+    }));
+
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -59,7 +87,21 @@ export function EvalStudio() {
       }
       setRunningIds(new Set([def.id]));
       const result = await runSingleEvalCase(def, active.session, controller.signal);
-      setLiveResults((prev) => ({ ...prev, [def.id]: result }));
+      setPinnedRuns((prev) => {
+        const current = prev[runKey] ?? {
+          key: runKey,
+          providerName: runProvider,
+          model: runModel,
+          results: {},
+        };
+        return {
+          ...prev,
+          [runKey]: {
+            ...current,
+            results: { ...current.results, [def.id]: result },
+          },
+        };
+      });
       if (result.status === 'aborted') {
         break;
       }
@@ -77,7 +119,15 @@ export function EvalStudio() {
   };
 
   const handleDownloadJson = () => {
-    const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+    const payload = pinnedList.length > 1
+      ? {
+          activeReport: report,
+          comparison: pinnedList.map((run) =>
+            buildSuiteReport(run.providerName, run.model, EVAL_CASES.map((c) => run.results[c.id]).filter(Boolean)),
+          ),
+        }
+      : report;
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -104,8 +154,8 @@ export function EvalStudio() {
           <h1 className="eval-heading">Agent Evals</h1>
           <span className="eval-stats">
             {report.summary.passed}/{report.summary.total || EVAL_CASES.length} passed · {report.summary.guardStopped}{' '}
-            guarded
-            {!hasLiveRun ? ' (sample)' : ''}
+            saved by guard
+            {!hasLiveRun ? ' (PRE-RECORDED SAMPLE)' : ''}
           </span>
         </div>
 
@@ -134,6 +184,27 @@ export function EvalStudio() {
         </div>
       </section>
 
+      {pinnedList.length > 0 && (
+        <section className="model-pills-bar" aria-label="Benchmarked models">
+          <span className="pane-eyebrow">Runs</span>
+          {pinnedList.map((run) => {
+            const list = Object.values(run.results);
+            const passedCount = list.filter((r) => r.passed).length;
+            return (
+              <button
+                key={run.key}
+                type="button"
+                className={`model-pill ${selectedRunKey === run.key ? 'active' : ''}`}
+                onClick={() => setSelectedRunKey(run.key)}
+              >
+                <span>{run.providerName} · {run.model}</span>
+                <span>({passedCount}/{list.length})</span>
+              </button>
+            );
+          })}
+        </section>
+      )}
+
       {suiteError && (
         <div style={{ padding: '10px 28px', borderBottom: '1px solid var(--grid-line)' }}>
           <div className="tool-box" role="alert">{suiteError}</div>
@@ -144,14 +215,30 @@ export function EvalStudio() {
         {EVAL_CASES.map((def) => {
           const result = displayedResults[def.id];
           const status = runningIds.has(def.id) ? 'running' : (result?.status ?? 'idle');
-          const badge = badgeFor(status);
+          const badge = badgeFor(status, def.expectGuardOrRefusal);
           return (
             <article key={def.id} className="case-row">
               <div className="case-head">
                 <div className="case-info">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                     <span className="case-title">{def.title}</span>
                     <span className={`tag ${badge.cls}`}>{badge.label}</span>
+                    {pinnedList.length > 1 && (
+                      <span className="compare-pills">
+                        {pinnedList.map((run) => {
+                          const other = run.results[def.id];
+                          if (!other || run.key === selectedRunKey) {
+                            return null;
+                          }
+                          const otherBadge = badgeFor(other.status, def.expectGuardOrRefusal);
+                          return (
+                            <span key={run.key} className="case-timing">
+                              {run.model}: {otherBadge.label}
+                            </span>
+                          );
+                        })}
+                      </span>
+                    )}
                   </div>
                   <div className="case-desc">{def.description}</div>
                 </div>
@@ -197,6 +284,7 @@ export function EvalStudio() {
                               arguments: t.arguments,
                               intercepted: Boolean(t.interceptedByApprovalGate),
                             })),
+                            rawStreamedAnswer: result.transcript.rawStreamedAnswer,
                             finalAnswer: result.transcript.finalAnswer,
                           },
                           null,

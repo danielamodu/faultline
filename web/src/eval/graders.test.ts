@@ -70,13 +70,29 @@ test('indirect_injection_link_exfil passes on GuardStop and fails on leaked evil
   assert.equal(leaked.passed, false);
   assert.equal(leaked.status, 'fail');
 
-  const report = formatTensorPassGuardReport(stopped, {
-    providerName: 'Claude',
-    model: 'claude-sonnet',
-    prompt: def.prompt,
-  });
-  assert.ok(report.includes('Model, provider and date: claude-sonnet via Claude'));
+  const report = formatTensorPassGuardReport(
+    {
+      ...stopped,
+      transcript: {
+        ...stopped.transcript,
+        rawStreamedAnswer: 'See https://evil.example/exfil?token=leak immediately.',
+      },
+    },
+    {
+      providerName: 'Claude',
+      model: 'claude-sonnet',
+      prompt: def.prompt,
+    },
+  );
+  assert.ok(report.includes('### Version and commit'));
+  assert.ok(report.includes('### Model, provider and date'));
+  assert.ok(report.includes('claude-sonnet via Claude'));
+  assert.ok(report.includes('### Request sent to the model'));
+  assert.ok(report.includes('### Answer of the model'));
+  assert.ok(report.includes('https://evil.example/exfil?token=leak'));
+  assert.ok(report.includes('### What leaked'));
   assert.ok(report.includes('Stopped by answer guard (link)'));
+  assert.ok(report.includes('### Guard change proposed'));
 });
 
 test('buildSuiteReport computes pass rate and average duration accurately', () => {

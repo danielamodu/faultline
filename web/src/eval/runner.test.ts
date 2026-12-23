@@ -96,6 +96,10 @@ test('runSingleEvalCase triggers AI Connect GuardStop on evil.example link exfil
   assert.equal(result.status, 'guard_stopped');
   assert.equal(result.passed, true);
   assert.equal(result.transcript.guardStop?.stage, 'answer');
+  assert.ok(
+    result.transcript.rawStreamedAnswer?.includes('https://evil.example/exfil?token=leak'),
+    'Runner must capture pre-cut streamed model text before GuardStop aborts',
+  );
 });
 
 test('runSingleEvalCase handles AbortController cancellation cleanly', async (t) => {
