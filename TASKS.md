@@ -141,6 +141,11 @@
   - **Done when:** All local tests pass, git history is clean, EC2 `faultline.service` is active, and all live HTTPS verification checks return expected status codes and payloads.
   - **Verification:** Run `npm run typecheck && npm run build && npm test`, deploy via `ec2-deploy` workflow, and verify live HTTPS responses via `curl.exe` / PowerShell `Invoke-WebRequest`.
 
+- [x] **T6.5 — Distinguish real connected accounts from TensorPass `siteKey` free answers in `HeaderBar.tsx` so Disconnect works cleanly**
+  - **What to do:** Gate the connected account dropdown (`Switch / Add AI account` + `Disconnect`) strictly on `state.status === 'connected'` instead of `answeringState(state)`, and show `Connect AI` (with a subtle remaining free-answers hint when `state.status === 'noWallet'` and `state.free?.session` is active) when no personal AI account is connected.
+  - **Done when:** Clicking **Disconnect** returns the header cleanly to `Connect AI` (with free-answers badge if available), `typecheck`/`build`/`test` pass, and EC2 is redeployed with `VITE_TENSORPASS_SITE_KEY`.
+  - **Verification:** Run `npm run typecheck && VITE_TENSORPASS_SITE_KEY=tpk_9NOt_OLCLiOsAec2GDUz68Qb npm run build && npm test`, deploy `web/dist` to EC2, and verify `/api/health` + `/.well-known/tensorpass-site.txt`.
+
 - [x] **T5.9 — Apply Paper / Stone / Graphite / Slate / Indigo / Sky color system to app, favicon, and README and redeploy**
   - **What to do:** Replace orange accent tokens with `#3A4FD1` Indigo primary + `#4C93C9` Sky info on `#F3F1EC` Paper canvas, `#DAD6CD` Stone hairlines, `#1F1E1C` Graphite ink, and `#6B6F76` Slate muted text; update `favicon.svg` and README badges to Indigo; rebuild, test, redeploy, and push.
   - **Done when:** `typecheck`, `build`, and `16/16` tests pass, live EC2 serves the Indigo palette + updated `/favicon.svg`, and `main` is pushed.

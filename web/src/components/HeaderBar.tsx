@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import { answeringState } from '@tensorpass/aiconnect';
 import { BrandMark, useAiConnect } from '@tensorpass/aiconnect-react';
 import type { IncidentStatus } from '../types.ts';
 
@@ -11,7 +10,8 @@ interface HeaderBarProps {
 
 export function HeaderBar({ mode, onModeChange, incidentStatus }: HeaderBarProps) {
   const { client, state, openPicker } = useAiConnect();
-  const active = answeringState(state);
+  const connectedAccount = state.status === 'connected' ? state : null;
+  const freeSession = state.status === 'noWallet' && state.free?.session ? state.free : null;
   const [menuOpen, setMenuOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -79,7 +79,7 @@ export function HeaderBar({ mode, onModeChange, incidentStatus }: HeaderBarProps
         </nav>
 
         <div className="account-menu-wrap" ref={menuRef}>
-          {active ? (
+          {connectedAccount ? (
             <>
               <button
                 type="button"
@@ -89,15 +89,15 @@ export function HeaderBar({ mode, onModeChange, incidentStatus }: HeaderBarProps
                 onClick={() => setMenuOpen((open) => !open)}
               >
                 <span className="account-dot" />
-                <span>{active.providerName}</span>
+                <span>{connectedAccount.providerName}</span>
                 <span className="account-caret" aria-hidden="true">▾</span>
               </button>
 
               {menuOpen && (
                 <div className="account-dropdown" role="menu">
                   <div className="account-dropdown-meta">
-                    <strong>{active.providerName}</strong>
-                    {active.model && <span>{active.model}</span>}
+                    <strong>{connectedAccount.providerName}</strong>
+                    {connectedAccount.model && <span>{connectedAccount.model}</span>}
                   </div>
                   <button
                     type="button"
@@ -120,10 +120,17 @@ export function HeaderBar({ mode, onModeChange, incidentStatus }: HeaderBarProps
               )}
             </>
           ) : (
-            <button type="button" className="btn btn-sm btn-primary connect-ai-btn" onClick={openPicker}>
-              <BrandMark className="connect-brand-mark" />
-              <span>Connect AI</span>
-            </button>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+              {freeSession && (
+                <span className="tag tag-green" title="TensorPass free answers available before connecting an account">
+                  {freeSession.left !== null ? `${freeSession.left} free` : 'Free answers'}
+                </span>
+              )}
+              <button type="button" className="btn btn-sm btn-primary connect-ai-btn" onClick={openPicker}>
+                <BrandMark className="connect-brand-mark" />
+                <span>Connect AI</span>
+              </button>
+            </div>
           )}
         </div>
       </header>
