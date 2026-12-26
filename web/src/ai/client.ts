@@ -5,14 +5,24 @@ import { AiConnect, discoverMcpServer, McpToolSource } from '@tensorpass/aiconne
 import type { DiscoveredMcpServer, McpFetch } from '@tensorpass/aiconnect';
 import { parseSseProgressEvents } from './policies.ts';
 import type { ProgressFrame } from './policies.ts';
+import { hydrateSdkFreeState, installFreeGuardFetch } from './freeGuard.ts';
 import type { ScenarioId } from '../types.ts';
 
-const siteKey = typeof import.meta !== 'undefined' && import.meta.env
+const rawSiteKey = typeof import.meta !== 'undefined' && import.meta.env
   ? (import.meta.env.VITE_TENSORPASS_SITE_KEY as string | undefined)
   : undefined;
+const siteKey = rawSiteKey?.trim() ?? '';
+
+// Restore free-answer exhaustion for the full gateway window and observe free
+// gateway responses before the SDK client is created, so a refresh cannot make
+// the app offer free answers again after they were used.
+if (siteKey && typeof window !== 'undefined') {
+  hydrateSdkFreeState(siteKey);
+  installFreeGuardFetch(siteKey);
+}
 
 export const aiConnectClient = new AiConnect(
-  siteKey && siteKey.trim().length > 0 ? { siteKey: siteKey.trim() } : undefined,
+  siteKey.length > 0 ? { siteKey } : undefined,
 );
 
 const TAB_SESSION_KEY = 'faultline:tab-session-v1';
