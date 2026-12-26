@@ -57,7 +57,9 @@ export function HeaderBar({ mode, onModeChange, incidentStatus }: HeaderBarProps
     <div className="topbar-wrap">
       <header className="topbar frame">
         <div className="brand-group">
-          <span className={`brand-square ${incidentStatus === 'recovered' ? 'recovered' : ''}`}>F</span>
+          <span className={`brand-square ${incidentStatus === 'recovered' ? 'recovered' : ''}`}>
+            <img src="/favicon.svg?v=3" alt="" className="brand-logo" width={24} height={24} />
+          </span>
           <span className="brand-name">FaultLine</span>
         </div>
 

@@ -2,7 +2,7 @@
 
 <br />
 
-<img src="./web/public/favicon.svg" alt="FaultLine logo" width="64" height="64" />
+<img src="./web/public/faultline-mark.png" alt="FaultLine logo" width="64" height="64" />
 
 # FAULTLINE
 

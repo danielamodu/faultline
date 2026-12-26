@@ -171,3 +171,8 @@
   - **What to do:** Strip `<value#...>\n` prefixes from tool arguments and coerce numeric fields (`pid`, `maxConnections`, `limit`) on the server before MCP execution and approval-token verification; use plain string property schemas in `FAULTLINE_TOOLS` so the TensorPass gateway stops rejecting placeholder values; mirror normalization on the client for approval verification, trace/history display, eval traces, and guard grading; prompt the model not to emit placeholders.
   - **Done when:** Free/connected War Room tool calls for read and write tools execute with placeholder-wrapped arguments, `kill_db_query` approval tokens bind to normalized arguments, and `typecheck`, `build`, and all 43 tests pass.
   - **Verification:** `npm run typecheck && npm run build && npm test` (43/43 passing, 8 new normalization/schema/token tests), redeploy `server/dist` + `web/dist` to EC2, and verify live MCP placeholder tool calls and approval-token verification.
+
+- [x] **T5.14 - Replace the generic `F` logo with the new blue FaultLine mark in the app, favicon, and README**
+  - **What to do:** Replace the old indigo-square `F` brand mark and favicon with the new blue geometric mark, regenerate the raster logo (`web/public/faultline-mark.png`), point the README at the new mark, and remove the legacy `faultline-logo.png`.
+  - **Done when:** Header brand mark, browser favicon, and README all show the new mark; `typecheck`, `build`, and tests pass; EC2 serves the updated bundle and assets.
+  - **Verification:** `npm run typecheck && npm run build && npm test`; deploy `web/dist` to EC2; verify live `/favicon.svg`, `/faultline-mark.png`, and bundle assets.

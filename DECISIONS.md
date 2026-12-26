@@ -1,9 +1,10 @@
-# FaultLine — Decision Log (`DECISIONS.md`)
+﻿# FaultLine â€” Decision Log (`DECISIONS.md`)
 
 Log every architectural, scope, or implementation deviation here with the date and reason.
 
 | Date | Decision | Reason |
 | --- | --- | --- |
+| 2026-12-26 | Replace the generic indigo `F` brand mark with the new blue geometric mark across `HeaderBar`, `favicon.svg`, README (`faultline-mark.png`), and remove legacy `faultline-logo.png` | Requested brand refresh so the app header, browser tab favicon, README, and static assets all use the same custom FaultLine logo instead of the placeholder `F`. |
 | 2026-12-26 | Publish FaultLine MCP tool properties as plain strings (allowed values documented in descriptions) and normalize tool arguments server/client-side (`server/src/mcp/args.ts`, `web/src/ai/toolArgs.ts`) | TensorPass's free model prefixes argument values with internal placeholder tokens (`"<value#ae34f533>\ncheckout-service"`), and the plan gateway validates arguments against the published schema before forwarding them, causing `not in enum` / `expected integer, got string` failures. Stripping the prefix and coercing numeric fields server-side restores both read and guarded write tool calls, and the same normalization keeps approval tokens, traces, eval traces, and saved history aligned. |
 | 2026-12-26 | Move live domain to `faultline.amodu.dev` (subdomain of `amodu.dev`) with new TensorPass site key `tpk_hJIi8XqMwnB6WcZ-ufrAZdMP`, A record `13.60.129.92`, `_tensorpass` TXT record, and rebuilt/deployed `web/dist` | Updated README/TASKS domain links, Caddy site block on EC2, faultline systemd unit env, and `.env*` gitignore; verified HTTPS `/api/health`, `/.well-known/tensorpass-site.txt`, and live bundle. |
 | 2026-12-26 | Add `web/src/ai/freeGuard.ts` (`faultline:free-answers-v1`) to keep free-answer exhaustion for the full 24h gateway window and observe `/_plan/free/*` responses via a `fetch` wrapper | The TensorPass SDK only kept its local refusal for 1 hour (`REFUSAL_KEPT_MS`) while the gateway enforces the 3 free answers per visitor for 24h; when the SDK state expired, a refresh made the app offer free answers again until the next request was refused. The guard hydrates the SDK kept state before client construction and treats `x-tensorpass-free-left: 0` / `plan_free_used` refusals as authoritative. |
