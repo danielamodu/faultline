@@ -1,0 +1,141 @@
+import type { SVGProps } from 'react';
+
+type IconProps = SVGProps<SVGSVGElement>;
+
+function strokeIcon({ children, ...props }: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      width={16}
+      height={16}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.8}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+      {...props}
+    >
+      {children}
+    </svg>
+  );
+}
+
+export function HistoryIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3 8.5" />
+        <path d="M3 3.5v5h5" />
+        <path d="M12 7.5V12l3 2" />
+      </>
+    ),
+  });
+}
+
+export function ChatIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H7l-4 2V11.5a8.5 8.5 0 0 1 8.5-8.5h1A8.5 8.5 0 0 1 21 11.5Z" />
+    ),
+  });
+}
+
+export function ToolsIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3" />
+        <path d="M1.5 14h5M9.5 8h5M17.5 16h5" />
+      </>
+    ),
+  });
+}
+
+export function TrashIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <path d="M3.5 6h17" />
+        <path d="M8.5 6V4h7v2" />
+        <path d="M6 6l1 14h10l1-14" />
+        <path d="M10 11v5M14 11v5" />
+      </>
+    ),
+  });
+}
+
+export function CloseIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: <path d="M6 6l12 12M18 6L6 18" />,
+  });
+}
+
+export function ArrowLeftIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <path d="M19 12H5" />
+        <path d="M11 18l-6-6 6-6" />
+      </>
+    ),
+  });
+}
+
+export function ArrowRightIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <path d="M5 12h14" />
+        <path d="M13 6l6 6-6 6" />
+      </>
+    ),
+  });
+}
+
+export function HelpIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.5 9.2a2.6 2.6 0 1 1 4.3 2c-.8.7-1.8 1.1-1.8 2.3" />
+        <path d="M12 17h.01" />
+      </>
+    ),
+  });
+}
+
+export function ShieldIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <path d="M12 3l7 3v5.2c0 4.4-2.9 7.8-7 9.8-4.1-2-7-5.4-7-9.8V6l7-3Z" />
+        <path d="M9 12l2 2 4-4" />
+      </>
+    ),
+  });
+}
+
+export function CheckIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: <path d="M5 12.5l4.2 4.2L19 6.5" />,
+  });
+}
+
+export function SparkIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />,
+  });
+}

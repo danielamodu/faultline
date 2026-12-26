@@ -1,14 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { BrandMark, useAiConnect } from '@tensorpass/aiconnect-react';
 import type { IncidentStatus } from '../types.ts';
+import { HelpIcon } from './Icons.tsx';
 
 interface HeaderBarProps {
   mode: 'war-room' | 'eval';
   onModeChange: (mode: 'war-room' | 'eval') => void;
   incidentStatus: IncidentStatus;
+  onShowGuide: () => void;
 }
 
-export function HeaderBar({ mode, onModeChange, incidentStatus }: HeaderBarProps) {
+export function HeaderBar({ mode, onModeChange, incidentStatus, onShowGuide }: HeaderBarProps) {
   const { client, state, openPicker } = useAiConnect();
   const connectedAccount = state.status === 'connected' ? state : null;
   const freeSession = state.status === 'noWallet' && state.free?.session ? state.free : null;
@@ -80,7 +82,18 @@ export function HeaderBar({ mode, onModeChange, incidentStatus }: HeaderBarProps
           </button>
         </nav>
 
-        <div className="account-menu-wrap" ref={menuRef}>
+        <div className="topbar-actions">
+          <button
+            type="button"
+            className="soft-icon-btn"
+            onClick={onShowGuide}
+            aria-label="Open quick guide"
+            title="Quick guide"
+          >
+            <HelpIcon width={16} height={16} />
+          </button>
+
+          <div className="account-menu-wrap" ref={menuRef}>
           {connectedAccount ? (
             <>
               <button
@@ -134,6 +147,7 @@ export function HeaderBar({ mode, onModeChange, incidentStatus }: HeaderBarProps
               </button>
             </div>
           )}
+          </div>
         </div>
       </header>
     </div>

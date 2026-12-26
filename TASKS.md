@@ -176,3 +176,30 @@
   - **What to do:** Replace the old indigo-square `F` brand mark and favicon with the new blue geometric mark, regenerate the raster logo (`web/public/faultline-mark.png`), point the README at the new mark, and remove the legacy `faultline-logo.png`.
   - **Done when:** Header brand mark, browser favicon, and README all show the new mark; `typecheck`, `build`, and tests pass; EC2 serves the updated bundle and assets.
   - **Verification:** `npm run typecheck && npm run build && npm test`; deploy `web/dist` to EC2; verify live `/favicon.svg`, `/faultline-mark.png`, and bundle assets.
+
+## Milestone 7: Competition Round - Persistence, Landing, Onboarding & History Rail
+
+- [x] **T7.1 - Upgrade `@tensorpass/aiconnect` & `@tensorpass/aiconnect-react` to 0.1.27; durable session persistence**
+  - **What to do:** Bump both SDK packages to `0.1.27` (exact). Replace tab-only `sessionStorage` (`faultline:tab-session-v1`) in `web/src/ai/client.ts` with durable `localStorage` (`faultline:session-v1`) via new `web/src/ai/deviceState.ts`, keeping legacy-tab-session migration so open tabs don't lose progress. `switchScenario` resets intentionally; two independent sessions stay isolated.
+  - **Done when:** `npm run typecheck`, `npm run build`, and `npm test` pass; reload/reopen/new-tab keeps active `sessionId`/`scenarioId`.
+  - **Verification:** `web/src/ai/deviceState.test.ts` (session/onboarding/landing helpers) + existing 43 tests.
+
+- [x] **T7.2 - Right-side chat history rail with soft icons**
+  - **What to do:** Add `web/src/components/Icons.tsx` (stroke soft icons). Rebuild `WarRoomChat.tsx` layout into an `agent-layout` with a fixed right-side `history-rail` (`ChatHistoryRail.tsx`) showing saved chats as soft icon cards (scenario-colored icon, turn count, time, current-session dot, delete). Keep saved-chat viewing and current transcript intact; soft-icon buttons for History/Tools/Clear in the pane head.
+  - **Done when:** History visibly placed on the right with soft icons and clear visibility; `100dvh` layout stays clean.
+  - **Verification:** typecheck/build/test pass; live history rail renders saved chats.
+
+- [x] **T7.3 - Minimal 1–2 section landing page for first-time visitors**
+  - **What to do:** Add `web/src/components/LandingPage.tsx` (hero + how-it-works sections) using the new brand mark, concise value prop, single primary CTA into app. First-visit state persisted via `faultline:entered-app-v1` so returning users go straight to the app; other paths and existing sessions bypass landing.
+  - **Done when:** Landing page shows only on first visit to `/`; returning visitors go straight to the app.
+  - **Verification:** `shouldShowLanding` unit tests; live root path shows landing on fresh browser.
+
+- [x] **T7.4 - Short dismissible post-entry onboarding (3–4 steps)**
+  - **What to do:** Add `web/src/components/Onboarding.tsx` (4 compact steps: pick incident, ask the agent, approve writes, return to session) with completion persisted via `faultline:onboarding-v1`. Dismissible via close/Skip/Escape; does not block existing flows. Triggered from HeaderBar "Quick guide" and auto-shown once after entering the app.
+  - **Done when:** Onboarding shows once, is dismissible, and persists completion so it won't reappear.
+  - **Verification:** typecheck/build/test pass; onboarding dismisses and stays dismissed on reload.
+
+- [x] **T7.5 - Commit, push, redeploy to EC2 & verify live flows**
+  - **What to do:** Update `README.md`/`TASKS.md`/`DECISIONS.md`, commit cleanly, push, deploy `web/dist` + `server/dist` to EC2 (`/opt/faultline`), restart `faultline.service`, and verify live HTTPS (`/api/health` 200, `/favicon.svg` 200, `/faultline-mark.png` 200, `GET /api/mcp` 405).
+  - **Done when:** git history clean, EC2 service active, live HTTPS assets/flows verified.
+  - **Verification:** `npm run typecheck && npm run build && npm test`; deploy; live curl checks return expected codes.

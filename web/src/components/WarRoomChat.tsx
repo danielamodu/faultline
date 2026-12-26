@@ -30,6 +30,8 @@ import { normalizeToolArguments } from '../ai/toolArgs.ts';
 import { FormattedAnswer } from './FormattedAnswer.tsx';
 import { PostmortemCard } from './PostmortemCard.tsx';
 import { TraceDrawer } from './TraceDrawer.tsx';
+import { ChatHistoryRail } from './ChatHistoryRail.tsx';
+import { ArrowLeftIcon, HistoryIcon, ToolsIcon, TrashIcon } from './Icons.tsx';
 
 interface WarRoomChatProps {
   sessionId: string;
@@ -282,6 +284,7 @@ export function WarRoomChat({
       skipSaveRef.current = true;
       setSelectedChatId(null);
       setSavedFallbackAllowed(true);
+      setView('chat');
       tracing.clear();
       reset();
     }
@@ -323,6 +326,16 @@ export function WarRoomChat({
   const handleDeleteChat = (id: string) => {
     setHistory(deleteChat(id));
     setSelectedChatId((current) => (current === id ? null : current));
+  };
+
+  const handleSelectSavedChat = (chat: SavedChat) => {
+    if (chat.sessionId === sessionId) {
+      setSelectedChatId(null);
+      setView('chat');
+      return;
+    }
+    setSelectedChatId(chat.sessionId);
+    setView('history');
   };
 
   const handleClear = () => {
@@ -384,40 +397,75 @@ export function WarRoomChat({
   };
 
   return (
-    <section className="pane">
-      <div className="pane-head">
-        <span className="pane-eyebrow">
-          {showTools ? `MCP Tools (${toolSchemas.length})` : showHistory ? 'Chat history' : 'Agent'}
-        </span>
-        <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-          {(history.length > 0 || showHistory) && (
-            <button
-              type="button"
-              className="link-btn"
-              onClick={() => {
-                setSelectedChatId(null);
-                setView(showHistory ? 'chat' : 'history');
-              }}
-            >
-              {showHistory ? 'Back to chat' : `History (${history.length})`}
-            </button>
-          )}
-          <button
-            type="button"
-            className="link-btn"
-            onClick={() => setView(showTools ? 'chat' : 'tools')}
-          >
-            {showTools ? 'Back to chat' : `Tools (${toolSchemas.length})`}
-          </button>
-          {turns.length > 0 && view === 'chat' && (
-            <button type="button" className="link-btn" onClick={handleClear} disabled={busy}>
-              Clear
-            </button>
-          )}
-        </div>
-      </div>
+    <section className="pane agent-pane">
+      <div className="agent-layout">
+        <div className="agent-main">
+          <div className="pane-head">
+            <span className="pane-eyebrow">
+              {showTools
+                ? `MCP Tools (${toolSchemas.length})`
+                : showHistory
+                  ? selectedChat
+                    ? 'Saved chat'
+                    : 'Chat history'
+                  : 'Agent'}
+            </span>
+            <div className="pane-actions">
+              {(showTools || showHistory) && (
+                <button
+                  type="button"
+                  className="soft-text-btn"
+                  onClick={() => {
+                    setSelectedChatId(null);
+                    setView('chat');
+                  }}
+                >
+                  <ArrowLeftIcon width={13} height={13} />
+                  <span>Back to chat</span>
+                </button>
+              )}
+              {!showTools && !showHistory && (
+                <>
+                  <button
+                    type="button"
+                    className="soft-icon-btn"
+                    onClick={() => {
+                      setSelectedChatId(null);
+                      setView('history');
+                    }}
+                    aria-label={`Chat history (${history.length} saved)`}
+                    title={`Chat history (${history.length} saved)`}
+                  >
+                    <HistoryIcon width={15} height={15} />
+                    {history.length > 0 && <span className="soft-icon-badge">{history.length}</span>}
+                  </button>
+                  <button
+                    type="button"
+                    className="soft-icon-btn"
+                    onClick={() => setView('tools')}
+                    aria-label={`MCP tools (${toolSchemas.length})`}
+                    title={`MCP tools (${toolSchemas.length})`}
+                  >
+                    <ToolsIcon width={15} height={15} />
+                  </button>
+                  {turns.length > 0 && (
+                    <button
+                      type="button"
+                      className="soft-icon-btn danger"
+                      onClick={handleClear}
+                      disabled={busy}
+                      aria-label="Clear conversation"
+                      title="Clear conversation"
+                    >
+                      <TrashIcon width={15} height={15} />
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
 
-      <div className="pane-body">
+          <div className="pane-body">
         <PostmortemCard postmortem={combinedPostmortem} />
 
         {showTools ? (
@@ -540,7 +588,14 @@ export function WarRoomChat({
                       Past chat · {currentSaved.turns.length} {currentSaved.turns.length === 1 ? 'turn' : 'turns'}
                       {currentSaved.providerName ? ` · ${currentSaved.providerName}` : ''}
                     </span>
-                    <button type="button" className="link-btn" onClick={() => setView('history')}>
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => {
+                        setSelectedChatId(null);
+                        setView('history');
+                      }}
+                    >
                       All history
                     </button>
                   </div>
@@ -631,6 +686,16 @@ export function WarRoomChat({
             )}
           </>
         )}
+          </div>
+        </div>
+
+        <ChatHistoryRail
+          chats={history}
+          currentSessionId={sessionId}
+          selectedChatId={selectedChatId}
+          onSelect={handleSelectSavedChat}
+          onDelete={handleDeleteChat}
+        />
       </div>
     </section>
   );

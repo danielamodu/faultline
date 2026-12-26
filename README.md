@@ -55,12 +55,12 @@ flowchart LR
     AC <--> AI["Visitor's AI Account\n(AI Wallet / OpenRouter / TensorPass)"]
     AC <--> MCP["McpToolSource\n(/api/mcp?session=ID)"]
     MCP <--> SRV["Node.js MCP Server\n(Streamable HTTP + SSE)"]
-    SRV --> SIM["Incident Simulation Engine\n(Isolated Per-Tab Sessions)"]
+    SRV --> SIM["Incident Simulation Engine\n(Durable Per-Visitor Sessions)"]
 ```
 
 <br />
 
-Every browser tab gets its own isolated cluster session — two people testing different outages never overwrite each other.
+Every visitor keeps a durable incident session on this device (`sessionId` + `scenarioId`), so reopening FaultLine resumes the same outage instead of starting over. Two people testing different outages on different devices never overwrite each other.
 
 <br />
 
@@ -175,8 +175,10 @@ All **43 automated tests** run locally with zero external API keys:
 ```bash
 npm run typecheck   # 0 errors across server and web
 npm run build       # compiles server/dist and bundles web/dist
-npm test            # 43 / 43 passing
+npm test            # 52 / 52 passing
 ```
+
+- **Device state** (`web/src/ai/deviceState.test.ts`) - durable incident session in `localStorage` (with legacy `tab-session` migration), onboarding completion, entered-app/landing gating, and storage-failure safety
 
 - **Simulation engine** (`server/src/sim/engine.test.ts`) — all 3 scenarios, idempotent fixes, TTL session isolation
 - **MCP server** (`server/src/mcp/mcpHandler.test.ts`) — live `McpToolSource` calls and wire-level SSE progress frames

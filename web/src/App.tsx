@@ -1,7 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
-import { loadOrCreateTabSession, saveTabSession } from './ai/client.ts';
+import {
+  isOnboardingComplete,
+  LEGACY_TAB_SESSION_KEY,
+  loadOrCreateSession,
+  markEnteredApp,
+  markOnboardingComplete,
+  saveStoredSession,
+  shouldShowLanding,
+} from './ai/deviceState.ts';
 import { EvalStudio } from './components/EvalStudio.tsx';
 import { HeaderBar } from './components/HeaderBar.tsx';
+import { LandingPage } from './components/LandingPage.tsx';
+import { Onboarding } from './components/Onboarding.tsx';
 import { TelemetryPanel } from './components/TelemetryPanel.tsx';
 import { WarRoomChat } from './components/WarRoomChat.tsx';
 import type { PostmortemScore, ScenarioId, ScenarioSummary, SimStateResponse, SimulationState } from './types.ts';
@@ -10,15 +20,55 @@ function newSessionId(): string {
   return `wr-${crypto.randomUUID().slice(0, 12)}`;
 }
 
+function hasLegacyTabSession(): boolean {
+  try {
+    return Boolean(window.sessionStorage.getItem(LEGACY_TAB_SESSION_KEY));
+  } catch {
+    return false;
+  }
+}
+
+function initialRoute(): 'landing' | 'app' {
+  if (typeof window === 'undefined') {
+    return 'app';
+  }
+  return shouldShowLanding({
+    pathname: window.location.pathname,
+    legacySession: hasLegacyTabSession(),
+  })
+    ? 'landing'
+    : 'app';
+}
+
 export function App() {
-  const [initialTab] = useState(() => loadOrCreateTabSession());
+  const [route] = useState<'landing' | 'app'>(() => initialRoute());
+
+  if (route === 'landing') {
+    return <LandingPage onEnter={markEnteredApp} />;
+  }
+
+  return <FaultLineApp />;
+}
+
+function FaultLineApp() {
+  const [initialSession] = useState(() => loadOrCreateSession());
   const [mode, setMode] = useState<'war-room' | 'eval'>('war-room');
-  const [sessionId, setSessionId] = useState<string>(initialTab.sessionId);
-  const [scenarioId, setScenarioId] = useState<ScenarioId>(initialTab.scenarioId);
+  const [sessionId, setSessionId] = useState<string>(initialSession.sessionId);
+  const [scenarioId, setScenarioId] = useState<ScenarioId>(initialSession.scenarioId);
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
   const [sim, setSim] = useState<SimulationState | null>(null);
   const [postmortem, setPostmortem] = useState<PostmortemScore | null>(null);
   const [verificationCode, setVerificationCode] = useState<string>('');
+  const [showOnboarding, setShowOnboarding] = useState<boolean>(() => !isOnboardingComplete());
+
+  const finishOnboarding = useCallback(() => {
+    markOnboardingComplete();
+    setShowOnboarding(false);
+  }, []);
+
+  useEffect(() => {
+    markEnteredApp();
+  }, []);
 
   const fetchState = useCallback(async (sid: string, sc: ScenarioId) => {
     const res = await fetch(`/api/sim/state?session=${encodeURIComponent(sid)}&scenario=${encodeURIComponent(sc)}`);
@@ -41,7 +91,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    saveTabSession(sessionId, scenarioId);
+    saveStoredSession({ sessionId, scenarioId });
     void fetchState(sessionId, scenarioId);
   }, [sessionId, scenarioId, fetchState]);
 
@@ -59,7 +109,7 @@ export function App() {
     const nextSid = newSessionId();
     setScenarioId(nextScenario);
     setSessionId(nextSid);
-    saveTabSession(nextSid, nextScenario);
+    saveStoredSession({ sessionId: nextSid, scenarioId: nextScenario });
     const res = await fetch('/api/sim/reset', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -99,6 +149,7 @@ export function App() {
         mode={mode}
         onModeChange={setMode}
         incidentStatus={sim?.status ?? 'active'}
+        onShowGuide={() => setShowOnboarding(true)}
       />
 
       {mode === 'war-room' ? (
@@ -124,6 +175,8 @@ export function App() {
       ) : (
         <EvalStudio />
       )}
+
+      {showOnboarding && <Onboarding onDone={finishOnboarding} />}
     </div>
   );
 }

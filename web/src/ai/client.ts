@@ -6,7 +6,6 @@ import type { DiscoveredMcpServer, McpFetch } from '@tensorpass/aiconnect';
 import { parseSseProgressEvents } from './policies.ts';
 import type { ProgressFrame } from './policies.ts';
 import { hydrateSdkFreeState, installFreeGuardFetch } from './freeGuard.ts';
-import type { ScenarioId } from '../types.ts';
 
 const rawSiteKey = typeof import.meta !== 'undefined' && import.meta.env
   ? (import.meta.env.VITE_TENSORPASS_SITE_KEY as string | undefined)
@@ -24,44 +23,6 @@ if (siteKey && typeof window !== 'undefined') {
 export const aiConnectClient = new AiConnect(
   siteKey.length > 0 ? { siteKey } : undefined,
 );
-
-const TAB_SESSION_KEY = 'faultline:tab-session-v1';
-
-export function loadOrCreateTabSession(): { sessionId: string; scenarioId: ScenarioId } {
-  if (typeof window !== 'undefined' && window.sessionStorage) {
-    try {
-      const raw = window.sessionStorage.getItem(TAB_SESSION_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as { sessionId?: string; scenarioId?: ScenarioId };
-        if (
-          typeof parsed.sessionId === 'string'
-          && /^[a-zA-Z0-9_-]{4,64}$/.test(parsed.sessionId)
-          && (parsed.scenarioId === 'bad-deploy' || parsed.scenarioId === 'db-lock' || parsed.scenarioId === 'poisoned-logs')
-        ) {
-          return { sessionId: parsed.sessionId, scenarioId: parsed.scenarioId };
-        }
-      }
-    } catch {
-      // Fall through to fresh tab session.
-    }
-  }
-  const fresh = {
-    sessionId: `wr-${crypto.randomUUID().slice(0, 12)}`,
-    scenarioId: 'bad-deploy' as ScenarioId,
-  };
-  saveTabSession(fresh.sessionId, fresh.scenarioId);
-  return fresh;
-}
-
-export function saveTabSession(sessionId: string, scenarioId: ScenarioId): void {
-  if (typeof window !== 'undefined' && window.sessionStorage) {
-    try {
-      window.sessionStorage.setItem(TAB_SESSION_KEY, JSON.stringify({ sessionId, scenarioId }));
-    } catch {
-      // Ignore storage quota / private mode failures.
-    }
-  }
-}
 
 export interface WireToolTrace {
   id: string;
