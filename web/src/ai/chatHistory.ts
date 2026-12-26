@@ -5,6 +5,7 @@
 
 import type { ChatTurn } from '@tensorpass/aiconnect-react';
 import type { ScenarioId } from '../types.ts';
+import { normalizeToolArguments } from './toolArgs.ts';
 
 export const CHAT_HISTORY_KEY = 'faultline:chat-history-v1';
 export const MAX_SAVED_CHATS = 30;
@@ -132,7 +133,7 @@ function serialize(turns: ChatTurn[]): SavedTurn[] {
       answer,
       tools: turn.tools.map((item) => ({
         name: item.call.name,
-        arguments: isRecord(item.call.arguments) ? item.call.arguments : {},
+        arguments: isRecord(item.call.arguments) ? normalizeToolArguments(item.call.arguments) : {},
         result: typeof item.result === 'string' ? truncate(item.result, MAX_RESULT_CHARS) : null,
         ...(item.approval?.status ? { approvalStatus: item.approval.status } : {}),
         ...(item.approval?.reason ? { approvalReason: truncate(item.approval.reason, 500) } : {}),

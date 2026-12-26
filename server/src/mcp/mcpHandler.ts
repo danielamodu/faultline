@@ -22,6 +22,7 @@ import {
   updatePoolLimit,
 } from '../sim/engine.ts';
 import type { SessionStore } from '../sim/sessionStore.ts';
+import { normalizeToolArguments } from './args.ts';
 import { prepareMcpCors } from './cors.ts';
 import { FAULTLINE_TOOLS } from './tools.ts';
 
@@ -52,7 +53,11 @@ function createMcpServer(
 
   server.setRequestHandler(CallToolRequestSchema, async (request, extra) => {
     const { name, arguments: rawArgs } = request.params;
-    const args = (rawArgs ?? {}) as Record<string, unknown>;
+    const args = normalizeToolArguments(
+      typeof rawArgs === 'object' && rawArgs !== null && !Array.isArray(rawArgs)
+        ? (rawArgs as Record<string, unknown>)
+        : {},
+    );
     const state = store.getOrCreate(sessionId);
 
     try {

@@ -90,6 +90,41 @@ test('kill_db_query enforces single-use @tensorpass/aiconnect/approval-token on 
   assert.ok(typeof replayResult === 'string' && replayResult.includes('replayed'));
 });
 
+test('verify-action and kill_db_query bind approval tokens to normalized arguments', async (t) => {
+  const srv = await startServer();
+  t.after(() => srv.close());
+
+  const sessionId = 'sec-verify-placeholder';
+  const resetRes = await fetch(`${srv.baseUrl}/api/sim/reset`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ sessionId, scenarioId: 'db-lock' }),
+  });
+  const { verificationCode } = (await resetRes.json()) as { verificationCode: string };
+
+  const verify = await fetch(`${srv.baseUrl}/api/sim/verify-action`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      sessionId,
+      toolName: 'kill_db_query',
+      arguments: { pid: '<value#5ebdf729>\n4821' },
+      code: verificationCode,
+    }),
+  });
+  assert.equal(verify.status, 200);
+  const { token } = (await verify.json()) as { token: string };
+
+  const source = new McpToolSource(`${srv.baseUrl}/api/mcp?session=${sessionId}`);
+  const result = await source.callTool(
+    'kill_db_query',
+    { pid: '<value#5ebdf729>\n4821' },
+    { approvalToken: token },
+  );
+  assert.ok(typeof result === 'string');
+  assert.ok(result.includes('Terminated blocking migration PID 4821'));
+});
+
 test('POST /api/sim/inject-log appends bounded custom log payloads and never exposes verificationCode via MCP', async (t) => {
   const srv = await startServer();
   t.after(() => srv.close());

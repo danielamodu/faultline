@@ -20,6 +20,7 @@ import {
 } from '@tensorpass/aiconnect/approval-token';
 import type { ApprovalTokenKey } from '@tensorpass/aiconnect/approval-token';
 import { handleMcpRequest } from './mcp/mcpHandler.ts';
+import { normalizeToolArguments } from './mcp/args.ts';
 import { computePostmortem, injectLog } from './sim/engine.ts';
 import { isScenarioId, SCENARIOS } from './sim/scenarios.ts';
 import { SessionStore } from './sim/sessionStore.ts';
@@ -366,13 +367,14 @@ export function createFaultLineServer(options?: {
         }
         const toolName = typeof body.toolName === 'string' ? body.toolName : '';
         const code = typeof body.code === 'string' ? body.code : '';
-        const args = typeof body.arguments === 'object' && body.arguments !== null && !Array.isArray(body.arguments)
-          ? body.arguments
+        const rawArgs = typeof body.arguments === 'object' && body.arguments !== null && !Array.isArray(body.arguments)
+          ? (body.arguments as Record<string, unknown>)
           : null;
-        if (!toolName || !args) {
+        if (!toolName || !rawArgs) {
           sendJson(response, 400, { error: 'Missing required fields: toolName and arguments object.' });
           return;
         }
+        const args = normalizeToolArguments(rawArgs);
         const expectedCode = store.getVerificationCode(sessionId);
         if (!constantTimeCodeEqual(code, expectedCode)) {
           sendJson(response, 403, { error: 'Invalid operator verification code.' });

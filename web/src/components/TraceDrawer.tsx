@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { ToolActivity } from '@tensorpass/aiconnect-react';
 import type { WireToolTrace } from '../ai/client.ts';
+import { normalizeToolArguments } from '../ai/toolArgs.ts';
 import { WRITE_TOOLS } from '../ai/policies.ts';
 
 interface TraceDrawerProps {
@@ -82,7 +83,7 @@ export function TraceDrawer({ tools, wireByCallKey, verificationCode }: TraceDra
             <div className="tool-box-head">
               <span>
                 <strong>{item.call.name}</strong>
-                <span className="tool-args"> {JSON.stringify(item.call.arguments)}</span>
+                <span className="tool-args"> {JSON.stringify(normalizeToolArguments(item.call.arguments))}</span>
               </span>
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
                 {wire?.durationMs !== null && wire?.durationMs !== undefined && (

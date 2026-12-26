@@ -26,6 +26,7 @@ import {
 import { combinePostmortem } from '../ai/postmortem.ts';
 import { formatTensorPassGuardReport } from '../eval/guardReport.ts';
 import type { PostmortemScore, ScenarioId } from '../types.ts';
+import { normalizeToolArguments } from '../ai/toolArgs.ts';
 import { FormattedAnswer } from './FormattedAnswer.tsx';
 import { PostmortemCard } from './PostmortemCard.tsx';
 import { TraceDrawer } from './TraceDrawer.tsx';
@@ -351,7 +352,7 @@ export function WarRoomChat({
           rawStreamedAnswer: turn.answer,
           toolCalls: turn.tools.map((a) => ({
             name: a.call.name,
-            arguments: a.call.arguments,
+            arguments: normalizeToolArguments(a.call.arguments),
             result: a.result,
           })),
           interceptedWrites: [],

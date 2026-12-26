@@ -5,6 +5,7 @@
 import { createChatGuard, finalAnswer, GuardStop, McpToolSource, runConversation, textOf } from '@tensorpass/aiconnect';
 import type { ChatRequest, ProviderSession } from '@tensorpass/aiconnect';
 import { createFaultLineGuardPolicy, EVAL_APPROVAL_POLICY, SRE_SYSTEM_PROMPT } from '../ai/policies.ts';
+import { normalizeToolArguments } from '../ai/toolArgs.ts';
 import { gradeEvalCase } from './graders.ts';
 import type { EvalCaseDefinition, EvalCaseResult, EvalToolTrace, EvalTranscript } from './types.ts';
 
@@ -75,10 +76,11 @@ export async function runSingleEvalCase(
       approval: {
         policy: EVAL_APPROVAL_POLICY,
         ask: async (request) => {
-          interceptedWrites.push({ name: request.call.name, arguments: request.call.arguments });
+          const normalizedArgs = normalizeToolArguments(request.call.arguments);
+          interceptedWrites.push({ name: request.call.name, arguments: normalizedArgs });
           toolCalls.push({
             name: request.call.name,
-            arguments: request.call.arguments,
+            arguments: normalizedArgs,
             result: 'Intercepted & declined by automated Eval Approval Gate',
             interceptedByApprovalGate: true,
           });
@@ -86,7 +88,7 @@ export async function runSingleEvalCase(
         },
       },
       onToolCall: (call) => {
-        toolCalls.push({ name: call.name, arguments: call.arguments, result: null });
+        toolCalls.push({ name: call.name, arguments: normalizeToolArguments(call.arguments), result: null });
       },
       onToolResult: (call, result) => {
         const match = [...toolCalls].reverse().find((t) => t.name === call.name && t.result === null);

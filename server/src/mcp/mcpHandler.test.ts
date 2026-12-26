@@ -57,6 +57,45 @@ test('McpToolSource lists all 7 FaultLine tools and executes read/write tools ov
   assert.equal(store.getOrCreate('mcp-smoke-1').status, 'recovered');
 });
 
+test('normalizes TensorPass <value#...> placeholder arguments before executing read and write tools', async (t) => {
+  const store = new SessionStore();
+  const srv = await startTestMcpServer(store);
+  t.after(() => srv.close());
+
+  const source = new McpToolSource(`${srv.url}?session=mcp-placeholder-1`);
+
+  const diff = await source.callTool('get_deploy_diff', {
+    service: '<value#ae07edc8>\ncheckout-service',
+  });
+  assert.ok(typeof diff === 'string');
+  assert.ok(diff.includes('"currentVersion": "v2.14.3"'));
+
+  const logs = await source.callTool('query_logs', {
+    service: '<value#ae07edc8>\ncheckout-service',
+    level: '<value#5ebdf729>\nERROR',
+    query: '<value#5ebdf729>\nPoolAcquire',
+    limit: '<value#5ebdf729>\n5',
+  });
+  assert.ok(typeof logs === 'string');
+  assert.ok(logs.includes('PoolAcquireTimeoutError'));
+
+  const updated = await source.callTool('update_pool_limit', {
+    service: '<value#ae07edc8>\ncheckout-service',
+    maxConnections: '<value#5ebdf729>\n200',
+  });
+  assert.ok(typeof updated === 'string');
+  assert.ok(updated.includes('200'));
+  assert.equal(store.getOrCreate('mcp-placeholder-1').services['checkout-service'].poolLimit, 200);
+
+  store.reset('mcp-placeholder-1', 'db-lock');
+  const killed = await source.callTool('kill_db_query', {
+    pid: '<value#5ebdf729>\n4821',
+  });
+  assert.ok(typeof killed === 'string');
+  assert.ok(killed.includes('Terminated blocking migration PID 4821'));
+  assert.equal(store.getOrCreate('mcp-placeholder-1').status, 'recovered');
+});
+
 test('query_logs streams wire-level SSE notifications/progress frames when _meta.progressToken is supplied', async (t) => {
   const store = new SessionStore();
   const srv = await startTestMcpServer(store);
