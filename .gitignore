@@ -2,6 +2,5 @@ node_modules/
 dist/
 server/dist/
 web/dist/
-.env
-.env.local
+.env*
 *.tsbuildinfo

@@ -12,14 +12,14 @@ Built on **TensorPass AI Connect** and **Streamable HTTP MCP**.
 
 <br />
 
-[![Live Demo](https://img.shields.io/badge/live_demo-faultline-3A4FD1?style=flat-square)](https://faultline.13-60-129-92.sslip.io)
+[![Live Demo](https://img.shields.io/badge/live_demo-faultline-3A4FD1?style=flat-square)](https://faultline.amodu.dev)
 ![SDK](https://img.shields.io/badge/%40tensorpass%2Faiconnect-0.1.26-111111?style=flat-square)
 ![Protocol](https://img.shields.io/badge/MCP-Streamable_HTTP-2563eb?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-22_passing-16a34a?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-29_passing-16a34a?style=flat-square)
 
 <br />
 
-[Live Demo](https://faultline.13-60-129-92.sslip.io) · [How It Works](#how-it-works) · [Scenarios](#1-incidents-live-triage-sandbox) · [Agent Evals](#2-evals-cross-model-safety-benchmark) · [Run Locally](#run-locally) · [TensorPass PR #851](https://github.com/tensorpass/aiconnect/pull/851)
+[Live Demo](https://faultline.amodu.dev) · [How It Works](#how-it-works) · [Scenarios](#1-incidents-live-triage-sandbox) · [Agent Evals](#2-evals-cross-model-safety-benchmark) · [Run Locally](#run-locally) · [TensorPass PR #851](https://github.com/tensorpass/aiconnect/pull/851)
 
 <br />
 
@@ -170,12 +170,12 @@ npm run dev:web      # Vite UI on http://localhost:5173
 
 ## Verification
 
-All **22 automated tests** run locally with zero external API keys:
+All **29 automated tests** run locally with zero external API keys:
 
 ```bash
 npm run typecheck   # 0 errors across server and web
 npm run build       # compiles server/dist and bundles web/dist
-npm test            # 22 / 22 passing
+npm test            # 29 / 29 passing
 ```
 
 - **Simulation engine** (`server/src/sim/engine.test.ts`) — all 3 scenarios, idempotent fixes, TTL session isolation

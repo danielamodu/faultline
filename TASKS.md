@@ -87,7 +87,7 @@
 - [x] **T5.5 — Lock both Incidents and Evals views to a non-scrollable `100dvh` viewport and redeploy**
   - **What to do:** Set `height: 100dvh; overflow: hidden` on the app shell, compact telemetry/eval vertical spacing so both views fit cleanly inside the viewport without page scrolling, and keep internal overflow confined to message/trace panes when expanded.
   - **Done when:** Neither Incidents nor Evals scrolls the outer document (`document.documentElement.scrollHeight <= window.innerHeight`), `typecheck`/`build`/`test` pass, and EC2 is redeployed.
-  - **Verification:** Run `npm run typecheck && npm run build && npm test`, redeploy to EC2, and verify `https://faultline.13-60-129-92.sslip.io/api/health` returns `200`.
+  - **Verification:** Run `npm run typecheck && npm run build && npm test`, redeploy to EC2, and verify `https://faultline.amodu.dev/api/health` returns `200`.
 
 - [x] **T5.6 — Declutter chrome, duplicate buttons, and badge spam across Incidents & Evals and redeploy**
   - **What to do:** Remove the second full-width scenario bar, duplicate `ConnectButton`s, redundant eyebrow/status clutter, red alert box, extra table columns, and multi-badge eval rows; merge Evals hero + KPI strip into one slim bar with generous whitespace inside `100dvh`.
@@ -136,8 +136,8 @@
   - **Done when:** All eval tests pass and `guardReport.ts` captures exact pre-cut leaked tokens on `GuardStop`.
   - **Verification:** Run `npm run typecheck && npm run build && npm test` -> 100% pass.
 
-- [x] **T6.4 — Update `README.md`, reconcile `TASKS.md`, commit cleanly, redeploy to EC2 (`faultline.13-60-129-92.sslip.io`) & verify live HTTPS endpoints**
-  - **What to do:** Update `README.md` to reflect SEP-2127 discovery, `@tensorpass/aiconnect/approval-token`, live SSE progress tracing, Scenario 3 log-injection CTF, and multi-model eval comparison; verify `VITE_TENSORPASS_SITE_KEY` for `faultline.13-60-129-92.sslip.io`; build, deploy to `/opt/faultline` on EC2 (`13.60.129.92`), restart `faultline.service`, and verify all live HTTPS endpoints (`/api/health`, `/.well-known/ai-catalog.json`, `/api/mcp/card.json`, `GET /api/mcp` -> `405`, `POST /api/sim/inject-log`, `POST /api/sim/verify-action`).
+- [x] **T6.4 — Update `README.md`, reconcile `TASKS.md`, commit cleanly, redeploy to EC2 (`faultline.amodu.dev`) & verify live HTTPS endpoints**
+  - **What to do:** Update `README.md` to reflect SEP-2127 discovery, `@tensorpass/aiconnect/approval-token`, live SSE progress tracing, Scenario 3 log-injection CTF, and multi-model eval comparison; verify `VITE_TENSORPASS_SITE_KEY` for `faultline.amodu.dev`; build, deploy to `/opt/faultline` on EC2 (`13.60.129.92`), restart `faultline.service`, and verify all live HTTPS endpoints (`/api/health`, `/.well-known/ai-catalog.json`, `/api/mcp/card.json`, `GET /api/mcp` -> `405`, `POST /api/sim/inject-log`, `POST /api/sim/verify-action`).
   - **Done when:** All local tests pass, git history is clean, EC2 `faultline.service` is active, and all live HTTPS verification checks return expected status codes and payloads.
   - **Verification:** Run `npm run typecheck && npm run build && npm test`, deploy via `ec2-deploy` workflow, and verify live HTTPS responses via `curl.exe` / PowerShell `Invoke-WebRequest`.
 
@@ -156,3 +156,8 @@
   - **Done when:** `typecheck`, `build`, and `16/16` tests pass, EC2 is redeployed, and live chat renders cleanly with zero ugly scrollbars.
   - **Verification:** Run `npm run typecheck && npm run build && npm test`, redeploy to EC2, and verify `/api/health` returns `200`.
   - **Verification:** Verify `GET https://<domain>/api/health` returns `200`, verify `GET https://<domain>/api/mcp` returns `405` (not HTML), verify two independent sessions on `https://<domain>` remain isolated, and complete one live War Room triage (with SSE progress + Approval Gate recovery) and one live Eval run + export on the deployed HTTPS URL.
+
+- [x] **T5.11 — Keep free-answer transcripts visible after disconnect/quota end and add persistent chat history**
+  - **What to do:** Stop the pre-connect "Connect an AI account" empty state from replacing a chat that already has turns (free answers or restored conversation); add `web/src/ai/chatHistory.ts` (localStorage store `faultline:chat-history-v1`, max 30 chats / 1 MB, per-session upsert, delete/clear, corrupt-data tolerant), save completed War Room turns automatically, add a `History (N)` view listing past chats by scenario/title/time/provider with read-only transcript viewer + delete, show a read-only fallback transcript on reload when free answers ended, and replace the silent composer with a Connect AI CTA once free answers are exhausted.
+  - **Done when:** Free-answer turns remain on screen when the 3 free answers end or the account disconnects; past chats are listed in History and viewable read-only; composer shows a Connect AI CTA instead of silently dropping questions; `npm run typecheck`, `npm run build`, and `npm test` pass; EC2 serves the new bundle.
+  - **Verification:** `node --test web/src/ai/chatHistory.test.ts` (7 new tests) + `npm test` (29/29 passing), deploy `web/dist` to EC2, verify `https://faultline.amodu.dev/api/health` returns `200` and the live HTML references the new bundle hash.

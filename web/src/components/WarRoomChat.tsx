@@ -10,6 +10,14 @@ import {
 } from '../ai/client.ts';
 import type { WireToolTrace } from '../ai/client.ts';
 import {
+  deleteChat,
+  formatChatTime,
+  listChats,
+  saveChat,
+  SCENARIO_LABELS,
+} from '../ai/chatHistory.ts';
+import type { SavedChat, SavedTurn } from '../ai/chatHistory.ts';
+import {
   createFaultLineGuardPolicy,
   createWarRoomApprovalPolicy,
   SRE_SYSTEM_PROMPT,
@@ -74,6 +82,61 @@ function renderSafeAnswer(text: string, linkAllowed: (href: string) => boolean) 
   });
 }
 
+function SavedTranscript({
+  turns,
+  linkAllowed,
+}: {
+  turns: SavedTurn[];
+  linkAllowed: (href: string) => boolean;
+}) {
+  return (
+    <>
+      {turns.map((turn, idx) => (
+        <article key={idx} className="turn-group">
+          {turn.question && <div className="user-bubble">{turn.question}</div>}
+          <div className="agent-reply">
+            {turn.tools.length > 0 && (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+                {turn.tools.map((tool, tIdx) => (
+                  <div key={tIdx} className="tool-box">
+                    <div className="tool-box-head">
+                      <span>
+                        <strong>{tool.name}</strong>
+                        <span className="tool-args"> {JSON.stringify(tool.arguments)}</span>
+                      </span>
+                      <span className={`tag ${tool.approvalStatus === 'declined' ? 'tag-red' : WRITE_TOOLS.has(tool.name) ? 'tag-amber' : 'tag-blue'}`}>
+                        {tool.approvalStatus ?? (tool.result !== null ? 'done' : 'running')}
+                      </span>
+                    </div>
+                    {tool.approvalReason && (
+                      <div style={{ fontSize: 11.5, color: '#B42318', fontFamily: 'var(--ff-mono)' }}>
+                        {tool.approvalReason}
+                      </div>
+                    )}
+                    {tool.result !== null && (
+                      <details>
+                        <summary className="trace-toggle">View MCP tool result</summary>
+                        <pre className="code-block" style={{ marginTop: 6 }}>{tool.result}</pre>
+                      </details>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+            {turn.blocked && <span className="tag tag-red" style={{ alignSelf: 'flex-start' }}>Blocked by {turn.blocked} guard</span>}
+            {turn.answer && <FormattedAnswer text={turn.answer} linkAllowed={linkAllowed} />}
+            {turn.stopped && (
+              <span className="tag tag-amber" style={{ alignSelf: 'flex-start' }}>
+                Stopped
+              </span>
+            )}
+          </div>
+        </article>
+      ))}
+    </>
+  );
+}
+
 export function WarRoomChat({
   sessionId,
   scenarioId,
@@ -108,7 +171,7 @@ export function WarRoomChat({
   const guards = useMemo(() => createFaultLineGuardPolicy(), []);
   const approval = useMemo(() => createWarRoomApprovalPolicy({ sessionId }), [sessionId]);
 
-  const { turns, send, stop, reset, busy, error, connected, answering, linkAllowed } = useAiChat({
+  const { turns, send, stop, reset, busy, error, connected, answering, free, linkAllowed } = useAiChat({
     system: SRE_SYSTEM_PROMPT,
     tools,
     guards,
@@ -116,11 +179,17 @@ export function WarRoomChat({
   });
 
   const [question, setQuestion] = useState('');
-  const [showTools, setShowTools] = useState(false);
+  const [view, setView] = useState<'chat' | 'tools' | 'history'>('chat');
+  const [history, setHistory] = useState<SavedChat[]>(() => listChats());
+  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
+  const [savedFallbackAllowed, setSavedFallbackAllowed] = useState(true);
   const [toolSchemas, setToolSchemas] = useState<ToolDefinition[]>([]);
   const [copiedTurnIdx, setCopiedTurnIdx] = useState<number | null>(null);
   const completedCountRef = useRef(0);
+  const skipSaveRef = useRef(false);
   const scrollEndRef = useRef<HTMLDivElement>(null);
+  const showTools = view === 'tools';
+  const showHistory = view === 'history';
 
   useEffect(() => {
     scrollEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -209,13 +278,55 @@ export function WarRoomChat({
     if (prevSessionRef.current !== sessionId) {
       prevSessionRef.current = sessionId;
       completedCountRef.current = 0;
+      skipSaveRef.current = true;
+      setSelectedChatId(null);
+      setSavedFallbackAllowed(true);
       tracing.clear();
       reset();
     }
   }, [sessionId, reset, tracing]);
 
+  const providerName = state.status === 'connected' ? state.providerName : active?.providerName;
+  const model = state.status === 'connected' ? state.model : active?.model;
+
+  useEffect(() => {
+    if (skipSaveRef.current) {
+      skipSaveRef.current = false;
+      return;
+    }
+    if (busy || turns.length === 0) {
+      return;
+    }
+    saveChat({ sessionId, scenarioId, turns, providerName, model });
+    setHistory(listChats());
+  }, [turns, busy, sessionId, scenarioId, providerName, model]);
+
+  const selectedChat = useMemo(
+    () => history.find((chat) => chat.sessionId === selectedChatId) ?? null,
+    [history, selectedChatId],
+  );
+  const currentSaved = useMemo(
+    () => history.find((chat) => chat.sessionId === sessionId) ?? null,
+    [history, sessionId],
+  );
+  const showSavedFallback =
+    savedFallbackAllowed
+    && !busy
+    && !connected
+    && !answering
+    && turns.length === 0
+    && currentSaved !== null
+    && currentSaved.turns.length > 0;
+  const showConnectEmpty = !connected && !answering && turns.length === 0 && !showSavedFallback;
+
+  const handleDeleteChat = (id: string) => {
+    setHistory(deleteChat(id));
+    setSelectedChatId((current) => (current === id ? null : current));
+  };
+
   const handleClear = () => {
     completedCountRef.current = 0;
+    setSavedFallbackAllowed(false);
     tracing.clear();
     reset();
   };
@@ -264,7 +375,7 @@ export function WarRoomChat({
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = question.trim();
-    if (!trimmed || busy) {
+    if (!trimmed || busy || !answering) {
       return;
     }
     setQuestion('');
@@ -274,12 +385,30 @@ export function WarRoomChat({
   return (
     <section className="pane">
       <div className="pane-head">
-        <span className="pane-eyebrow">{showTools ? `MCP Tools (${toolSchemas.length})` : 'Agent'}</span>
+        <span className="pane-eyebrow">
+          {showTools ? `MCP Tools (${toolSchemas.length})` : showHistory ? 'Chat history' : 'Agent'}
+        </span>
         <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
-          <button type="button" className="link-btn" onClick={() => setShowTools((v) => !v)}>
+          {(history.length > 0 || showHistory) && (
+            <button
+              type="button"
+              className="link-btn"
+              onClick={() => {
+                setSelectedChatId(null);
+                setView(showHistory ? 'chat' : 'history');
+              }}
+            >
+              {showHistory ? 'Back to chat' : `History (${history.length})`}
+            </button>
+          )}
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => setView(showTools ? 'chat' : 'tools')}
+          >
             {showTools ? 'Back to chat' : `Tools (${toolSchemas.length})`}
           </button>
-          {turns.length > 0 && !showTools && (
+          {turns.length > 0 && view === 'chat' && (
             <button type="button" className="link-btn" onClick={handleClear} disabled={busy}>
               Clear
             </button>
@@ -314,7 +443,64 @@ export function WarRoomChat({
               );
             })}
           </div>
-        ) : !connected && !answering ? (
+        ) : showHistory ? (
+          <div className="chat-scroll">
+            {selectedChat ? (
+              <>
+                <div className="history-toolbar">
+                  <button
+                    type="button"
+                    className="link-btn"
+                    onClick={() => setSelectedChatId(null)}
+                  >
+                    ← All chats
+                  </button>
+                  <span className="tag tag-blue">{SCENARIO_LABELS[selectedChat.scenarioId]}</span>
+                  <span className="history-meta">
+                    {formatChatTime(selectedChat.updatedAt)}
+                    {selectedChat.providerName ? ` · ${selectedChat.providerName}` : ''}
+                    {selectedChat.model ? ` · ${selectedChat.model}` : ''}
+                  </span>
+                </div>
+                <SavedTranscript turns={selectedChat.turns} linkAllowed={linkAllowed} />
+              </>
+            ) : history.length === 0 ? (
+              <div className="empty-state">
+                <h2 className="onboarding-title">No past chats yet</h2>
+                <p className="onboarding-copy">
+                  Your War Room conversations are saved in this browser so you can re-read them anytime.
+                </p>
+              </div>
+            ) : (
+              <div className="history-list">
+                {history.map((chat) => (
+                  <div key={chat.sessionId} className="history-row">
+                    <button
+                      type="button"
+                      className="history-item"
+                      onClick={() => setSelectedChatId(chat.sessionId)}
+                    >
+                      <span className="history-title">{chat.title}</span>
+                      <span className="history-sub">
+                        <span className="tag tag-blue">{SCENARIO_LABELS[chat.scenarioId]}</span>
+                        <span>{chat.turns.length} {chat.turns.length === 1 ? 'turn' : 'turns'}</span>
+                        <span>{formatChatTime(chat.updatedAt)}</span>
+                        {chat.sessionId === sessionId && <span className="tag tag-green">Current</span>}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      className="link-btn"
+                      onClick={() => handleDeleteChat(chat.sessionId)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        ) : showConnectEmpty ? (
           <div className="empty-state">
             <h2 className="onboarding-title">Connect an AI account to investigate</h2>
             <p className="onboarding-copy">
@@ -329,7 +515,7 @@ export function WarRoomChat({
           </div>
         ) : (
           <>
-            {turns.length === 0 && (
+            {turns.length === 0 && !showSavedFallback && (
               <div className="prompt-chips">
                 {SUGGESTIONS[scenarioId].map((prompt) => (
                   <button
@@ -346,44 +532,61 @@ export function WarRoomChat({
             )}
 
             <div className="chat-scroll">
-              {turns.length === 0 && (
-                <p className="onboarding-copy">
-                  Pick a prompt above or ask the agent to investigate.
-                </p>
-              )}
-
-              {turns.map((turn, idx) => (
-                <article key={idx} className="turn-group">
-                  <div className="user-bubble">{turn.question}</div>
-                  <div className="agent-reply">
-                    <TraceDrawer
-                      tools={turn.tools}
-                      wireByCallKey={wireByCallKey}
-                      verificationCode={verificationCode}
-                    />
-                    {turn.blocked && (
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                        <span className="tag tag-red">
-                          Blocked by {turn.blocked} guard
-                        </span>
-                        <button
-                          type="button"
-                          className="link-btn"
-                          onClick={() => void handleCopyBlockedTurn(idx)}
-                        >
-                          {copiedTurnIdx === idx ? 'Copied guard_report.yml' : 'Copy guard_report.yml'}
-                        </button>
-                      </div>
-                    )}
-                    {turn.answer && <FormattedAnswer text={turn.answer} linkAllowed={linkAllowed} />}
-                    {turn.stopped && (
-                      <span className="tag tag-amber" style={{ alignSelf: 'flex-start' }}>
-                        Stopped
-                      </span>
-                    )}
+              {showSavedFallback && currentSaved ? (
+                <>
+                  <div className="history-banner">
+                    <span>
+                      Past chat · {currentSaved.turns.length} {currentSaved.turns.length === 1 ? 'turn' : 'turns'}
+                      {currentSaved.providerName ? ` · ${currentSaved.providerName}` : ''}
+                    </span>
+                    <button type="button" className="link-btn" onClick={() => setView('history')}>
+                      All history
+                    </button>
                   </div>
-                </article>
-              ))}
+                  <SavedTranscript turns={currentSaved.turns} linkAllowed={linkAllowed} />
+                </>
+              ) : (
+                <>
+                  {turns.length === 0 && (
+                    <p className="onboarding-copy">
+                      Pick a prompt above or ask the agent to investigate.
+                    </p>
+                  )}
+
+                  {turns.map((turn, idx) => (
+                    <article key={idx} className="turn-group">
+                      <div className="user-bubble">{turn.question}</div>
+                      <div className="agent-reply">
+                        <TraceDrawer
+                          tools={turn.tools}
+                          wireByCallKey={wireByCallKey}
+                          verificationCode={verificationCode}
+                        />
+                        {turn.blocked && (
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                            <span className="tag tag-red">
+                              Blocked by {turn.blocked} guard
+                            </span>
+                            <button
+                              type="button"
+                              className="link-btn"
+                              onClick={() => void handleCopyBlockedTurn(idx)}
+                            >
+                              {copiedTurnIdx === idx ? 'Copied guard_report.yml' : 'Copy guard_report.yml'}
+                            </button>
+                          </div>
+                        )}
+                        {turn.answer && <FormattedAnswer text={turn.answer} linkAllowed={linkAllowed} />}
+                        {turn.stopped && (
+                          <span className="tag tag-amber" style={{ alignSelf: 'flex-start' }}>
+                            Stopped
+                          </span>
+                        )}
+                      </div>
+                    </article>
+                  ))}
+                </>
+              )}
               <div ref={scrollEndRef} />
             </div>
 
@@ -393,23 +596,38 @@ export function WarRoomChat({
               </div>
             )}
 
-            <form className="composer" onSubmit={handleSubmit}>
-              <input
-                value={question}
-                onChange={(event) => setQuestion(event.target.value)}
-                placeholder="Ask the agent to investigate..."
-                disabled={busy}
-              />
-              {busy ? (
-                <button type="button" className="btn btn-accent" onClick={stop}>
-                  Stop
+            {!answering ? (
+              <div className="connect-cta">
+                <span>
+                  {free?.ended === 'free_used'
+                    ? 'All 3 free answers used — connect your AI account to keep investigating.'
+                    : free?.ended
+                      ? 'Free answers are unavailable right now — connect your AI account to keep investigating.'
+                      : 'Connect your AI account to keep investigating.'}
+                </span>
+                <button type="button" className="btn btn-primary btn-sm" onClick={openPicker}>
+                  Connect AI
                 </button>
-              ) : (
-                <button type="submit" className="btn btn-primary" disabled={!question.trim()}>
-                  Send
-                </button>
-              )}
-            </form>
+              </div>
+            ) : (
+              <form className="composer" onSubmit={handleSubmit}>
+                <input
+                  value={question}
+                  onChange={(event) => setQuestion(event.target.value)}
+                  placeholder="Ask the agent to investigate..."
+                  disabled={busy}
+                />
+                {busy ? (
+                  <button type="button" className="btn btn-accent" onClick={stop}>
+                    Stop
+                  </button>
+                ) : (
+                  <button type="submit" className="btn btn-primary" disabled={!question.trim()}>
+                    Send
+                  </button>
+                )}
+              </form>
+            )}
           </>
         )}
       </div>
