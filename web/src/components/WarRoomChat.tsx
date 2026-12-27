@@ -25,19 +25,29 @@ import {
 } from '../ai/policies.ts';
 import { combinePostmortem } from '../ai/postmortem.ts';
 import { formatTensorPassGuardReport } from '../eval/guardReport.ts';
-import type { PostmortemScore, ScenarioId } from '../types.ts';
+import type { IncidentStatus, PostmortemScore, ScenarioId } from '../types.ts';
 import { normalizeToolArguments } from '../ai/toolArgs.ts';
 import { FormattedAnswer } from './FormattedAnswer.tsx';
 import { PostmortemCard } from './PostmortemCard.tsx';
 import { TraceDrawer } from './TraceDrawer.tsx';
 import { ChatHistoryRail } from './ChatHistoryRail.tsx';
-import { ArrowLeftIcon, HistoryIcon, ToolsIcon, TrashIcon } from './Icons.tsx';
+import {
+  ArrowLeftIcon,
+  ChevronDownIcon,
+  HistoryIcon,
+  SendIcon,
+  StopIcon,
+  ToolsIcon,
+  TrashIcon,
+} from './Icons.tsx';
 
 interface WarRoomChatProps {
   sessionId: string;
   scenarioId: ScenarioId;
   postmortem: PostmortemScore | null;
   verificationCode: string;
+  incidentStatus: IncidentStatus;
+  onOpenIncident: () => void;
   onStateChanged: () => void;
 }
 
@@ -145,6 +155,8 @@ export function WarRoomChat({
   scenarioId,
   postmortem,
   verificationCode,
+  incidentStatus,
+  onOpenIncident,
   onStateChanged,
 }: WarRoomChatProps) {
   const { state, openPicker } = useAiConnect();
@@ -184,6 +196,7 @@ export function WarRoomChat({
   const [question, setQuestion] = useState('');
   const [view, setView] = useState<'chat' | 'tools' | 'history'>('chat');
   const [history, setHistory] = useState<SavedChat[]>(() => listChats());
+  const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [savedFallbackAllowed, setSavedFallbackAllowed] = useState(true);
   const [toolSchemas, setToolSchemas] = useState<ToolDefinition[]>([]);
@@ -197,6 +210,19 @@ export function WarRoomChat({
   useEffect(() => {
     scrollEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [turns, busy]);
+
+  useEffect(() => {
+    if (!historyDrawerOpen) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setHistoryDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [historyDrawerOpen]);
 
   useEffect(() => {
     let activeFlag = true;
@@ -284,6 +310,7 @@ export function WarRoomChat({
       skipSaveRef.current = true;
       setSelectedChatId(null);
       setSavedFallbackAllowed(true);
+      setHistoryDrawerOpen(false);
       setView('chat');
       tracing.clear();
       reset();
@@ -401,6 +428,16 @@ export function WarRoomChat({
       <div className="agent-layout">
         <div className="agent-main">
           <div className="pane-head">
+            <button
+              type="button"
+              className="incident-context-btn"
+              onClick={onOpenIncident}
+              aria-label={`Open incident telemetry for ${SCENARIO_LABELS[scenarioId]}`}
+            >
+              <span className={`incident-context-dot ${incidentStatus}`} aria-hidden="true" />
+              <span>{SCENARIO_LABELS[scenarioId]}</span>
+              <ChevronDownIcon width={13} height={13} />
+            </button>
             <span className="pane-eyebrow">
               {showTools
                 ? `MCP Tools (${toolSchemas.length})`
@@ -428,11 +465,8 @@ export function WarRoomChat({
                 <>
                   <button
                     type="button"
-                    className="soft-icon-btn"
-                    onClick={() => {
-                      setSelectedChatId(null);
-                      setView('history');
-                    }}
+                    className="soft-icon-btn history-open-btn"
+                    onClick={() => setHistoryDrawerOpen(true)}
                     aria-label={`Chat history (${history.length} saved)`}
                     title={`Chat history (${history.length} saved)`}
                   >
@@ -671,15 +705,30 @@ export function WarRoomChat({
                   value={question}
                   onChange={(event) => setQuestion(event.target.value)}
                   placeholder="Ask the agent to investigate..."
+                  aria-label="Ask the agent to investigate"
+                  enterKeyHint="send"
+                  autoComplete="off"
                   disabled={busy}
                 />
                 {busy ? (
-                  <button type="button" className="btn btn-accent" onClick={stop}>
-                    Stop
+                  <button
+                    type="button"
+                    className="composer-stop"
+                    onClick={stop}
+                    aria-label="Stop response"
+                    title="Stop"
+                  >
+                    <StopIcon width={14} height={14} />
                   </button>
                 ) : (
-                  <button type="submit" className="btn btn-primary" disabled={!question.trim()}>
-                    Send
+                  <button
+                    type="submit"
+                    className="composer-send"
+                    disabled={!question.trim()}
+                    aria-label="Send message"
+                    title="Send"
+                  >
+                    <SendIcon width={17} height={17} />
                   </button>
                 )}
               </form>
@@ -697,6 +746,30 @@ export function WarRoomChat({
           onDelete={handleDeleteChat}
         />
       </div>
+
+      {historyDrawerOpen && (
+        <div className="history-drawer-backdrop" onClick={() => setHistoryDrawerOpen(false)}>
+          <div
+            className="history-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Saved chat history"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <ChatHistoryRail
+              chats={history}
+              currentSessionId={sessionId}
+              selectedChatId={selectedChatId}
+              onSelect={(chat) => {
+                handleSelectSavedChat(chat);
+                setHistoryDrawerOpen(false);
+              }}
+              onDelete={handleDeleteChat}
+              onClose={() => setHistoryDrawerOpen(false)}
+            />
+          </div>
+        </div>
+      )}
     </section>
   );
 }

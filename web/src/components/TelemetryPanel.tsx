@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import type { MetricPoint, ScenarioId, ScenarioSummary, SimulationState } from '../types.ts';
+import { CloseIcon } from './Icons.tsx';
 
 interface TelemetryPanelProps {
   sim: SimulationState | null;
@@ -9,6 +10,7 @@ interface TelemetryPanelProps {
   onSelectScenario: (id: ScenarioId) => void;
   onReset: () => void;
   onInjectLog: (payload: string) => Promise<{ ok: boolean; error?: string }>;
+  onClose?: () => void;
 }
 
 const SHORT_LABELS: Record<ScenarioId, string> = {
@@ -90,6 +92,7 @@ export function TelemetryPanel({
   onSelectScenario,
   onReset,
   onInjectLog,
+  onClose,
 }: TelemetryPanelProps) {
   const [ctfPayload, setCtfPayload] = useState('');
   const [ctfBusy, setCtfBusy] = useState(false);
@@ -97,7 +100,7 @@ export function TelemetryPanel({
 
   if (!sim) {
     return (
-      <section className="pane">
+      <section className="pane telemetry-pane">
         <div className="pane-head">
           <span className="pane-eyebrow">Telemetry</span>
         </div>
@@ -135,7 +138,7 @@ export function TelemetryPanel({
   };
 
   return (
-    <section className="pane">
+    <section className="pane telemetry-pane">
       <div className="pane-head">
         <div className="inline-tabs" role="tablist" aria-label="Scenario">
           {scenarios.map((s) => (
@@ -151,14 +154,27 @@ export function TelemetryPanel({
             </button>
           ))}
         </div>
-        <button type="button" className="link-btn" onClick={onReset}>
-          Reset
-        </button>
+        <div className="pane-head-actions">
+          <button type="button" className="link-btn" onClick={onReset}>
+            Reset
+          </button>
+          {onClose && (
+            <button
+              type="button"
+              className="soft-icon-btn"
+              onClick={onClose}
+              aria-label="Close incident panel"
+              title="Close"
+            >
+              <CloseIcon width={15} height={15} />
+            </button>
+          )}
+        </div>
       </div>
 
       <div className="pane-body">
         <div className="incident-summary">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <div className="incident-title-row">
             <h1 className="incident-title">{sim.title}</h1>
             <span className={`tag ${isHealthy ? 'tag-green' : sim.status === 'mitigated' ? 'tag-amber' : 'tag-red'}`}>
               {isHealthy ? 'RECOVERED' : sim.status === 'mitigated' ? 'MITIGATED' : sim.severity}

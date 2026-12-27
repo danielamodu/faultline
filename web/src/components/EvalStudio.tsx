@@ -206,7 +206,7 @@ export function EvalStudio() {
       )}
 
       {suiteError && (
-        <div style={{ padding: '10px 28px', borderBottom: '1px solid var(--grid-line)' }}>
+        <div className="eval-error">
           <div className="tool-box" role="alert">{suiteError}</div>
         </div>
       )}

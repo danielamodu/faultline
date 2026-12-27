@@ -104,7 +104,7 @@ export function HeaderBar({ mode, onModeChange, incidentStatus, onShowGuide }: H
                 onClick={() => setMenuOpen((open) => !open)}
               >
                 <span className="account-dot" />
-                <span>{connectedAccount.providerName}</span>
+                <span className="account-provider">{connectedAccount.providerName}</span>
                 <span className="account-caret" aria-hidden="true">▾</span>
               </button>
 
@@ -135,9 +135,9 @@ export function HeaderBar({ mode, onModeChange, incidentStatus, onShowGuide }: H
               )}
             </>
           ) : (
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
+            <div className="header-connect-group">
               {freeSession && (
-                <span className="tag tag-green" title="TensorPass free answers available before connecting an account">
+                <span className="tag tag-green free-tag" title="TensorPass free answers available before connecting an account">
                   {freeSession.left !== null ? `${freeSession.left} free` : 'Free answers'}
                 </span>
               )}

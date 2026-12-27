@@ -60,6 +60,7 @@ function FaultLineApp() {
   const [postmortem, setPostmortem] = useState<PostmortemScore | null>(null);
   const [verificationCode, setVerificationCode] = useState<string>('');
   const [showOnboarding, setShowOnboarding] = useState<boolean>(() => !isOnboardingComplete());
+  const [incidentOpen, setIncidentOpen] = useState(false);
 
   const finishOnboarding = useCallback(() => {
     markOnboardingComplete();
@@ -105,6 +106,19 @@ function FaultLineApp() {
     return () => window.clearInterval(timer);
   }, [mode, sessionId, scenarioId, sim?.status, fetchState]);
 
+  useEffect(() => {
+    if (!incidentOpen) {
+      return;
+    }
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIncidentOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [incidentOpen]);
+
   const switchScenario = async (nextScenario: ScenarioId) => {
     const nextSid = newSessionId();
     setScenarioId(nextScenario);
@@ -143,6 +157,15 @@ function FaultLineApp() {
     return { ok: true };
   };
 
+  const telemetryProps = {
+    sim,
+    scenarioId,
+    scenarios,
+    onSelectScenario: (id: ScenarioId) => void switchScenario(id),
+    onReset: () => void switchScenario(scenarioId),
+    onInjectLog: injectLogPayload,
+  };
+
   return (
     <div className="app-shell">
       <HeaderBar
@@ -153,25 +176,37 @@ function FaultLineApp() {
       />
 
       {mode === 'war-room' ? (
-        <div className="workbench-wrap">
-          <main className="workbench frame">
-            <TelemetryPanel
-              sim={sim}
-              scenarioId={scenarioId}
-              scenarios={scenarios}
-              onSelectScenario={(id) => void switchScenario(id)}
-              onReset={() => void switchScenario(scenarioId)}
-              onInjectLog={injectLogPayload}
-            />
-            <WarRoomChat
-              sessionId={sessionId}
-              scenarioId={scenarioId}
-              postmortem={postmortem}
-              verificationCode={verificationCode}
-              onStateChanged={() => void fetchState(sessionId, scenarioId)}
-            />
-          </main>
-        </div>
+        <>
+          <div className="workbench-wrap">
+            <main className="workbench frame">
+              <TelemetryPanel {...telemetryProps} />
+              <WarRoomChat
+                sessionId={sessionId}
+                scenarioId={scenarioId}
+                postmortem={postmortem}
+                verificationCode={verificationCode}
+                incidentStatus={sim?.status ?? 'active'}
+                onOpenIncident={() => setIncidentOpen(true)}
+                onStateChanged={() => void fetchState(sessionId, scenarioId)}
+              />
+            </main>
+          </div>
+
+          {incidentOpen && (
+            <div className="sheet-backdrop" onClick={() => setIncidentOpen(false)}>
+              <div
+                className="incident-sheet"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Incident telemetry"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="sheet-grab" aria-hidden="true" />
+                <TelemetryPanel {...telemetryProps} onClose={() => setIncidentOpen(false)} />
+              </div>
+            </div>
+          )}
+        </>
       ) : (
         <EvalStudio />
       )}

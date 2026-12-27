@@ -101,6 +101,32 @@ export function ArrowRightIcon(props: IconProps) {
   });
 }
 
+export function ChevronDownIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: <path d="M6 9l6 6 6-6" />,
+  });
+}
+
+export function SendIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <path d="M12 19V5" />
+        <path d="M6 11l6-6 6 6" />
+      </>
+    ),
+  });
+}
+
+export function StopIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none" />,
+  });
+}
+
 export function HelpIcon(props: IconProps) {
   return strokeIcon({
     ...props,

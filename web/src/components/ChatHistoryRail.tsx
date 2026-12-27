@@ -1,6 +1,6 @@
 import { SCENARIO_LABELS, formatChatTime } from '../ai/chatHistory.ts';
 import type { SavedChat } from '../ai/chatHistory.ts';
-import { ChatIcon, HistoryIcon, TrashIcon } from './Icons.tsx';
+import { ChatIcon, CloseIcon, HistoryIcon, TrashIcon } from './Icons.tsx';
 
 interface ChatHistoryRailProps {
   chats: SavedChat[];
@@ -8,6 +8,7 @@ interface ChatHistoryRailProps {
   selectedChatId: string | null;
   onSelect: (chat: SavedChat) => void;
   onDelete: (sessionId: string) => void;
+  onClose?: () => void;
 }
 
 export function ChatHistoryRail({
@@ -16,6 +17,7 @@ export function ChatHistoryRail({
   selectedChatId,
   onSelect,
   onDelete,
+  onClose,
 }: ChatHistoryRailProps) {
   const activeId = selectedChatId ?? currentSessionId;
 
@@ -26,8 +28,21 @@ export function ChatHistoryRail({
           <HistoryIcon width={14} height={14} />
           <span>History</span>
         </span>
-        <span className="history-count-pill" aria-label={`${chats.length} saved chats`}>
-          {chats.length}
+        <span className="history-rail-head-end">
+          <span className="history-count-pill" aria-label={`${chats.length} saved chats`}>
+            {chats.length}
+          </span>
+          {onClose && (
+            <button
+              type="button"
+              className="soft-icon-btn history-rail-close"
+              onClick={onClose}
+              aria-label="Close history"
+              title="Close"
+            >
+              <CloseIcon width={15} height={15} />
+            </button>
+          )}
         </span>
       </div>
 

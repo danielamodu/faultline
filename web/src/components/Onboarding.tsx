@@ -23,7 +23,7 @@ const STEPS: OnboardingStep[] = [
     icon: ToolsIcon,
     title: 'Pick an incident',
     copy:
-      'Choose Bad Deploy, DB Lock, or Poisoned Logs on the left. Each one is a live, stateful checkout outage with real telemetry and logs.',
+      'Choose Bad Deploy, DB Lock, or Poisoned Logs from the incident switcher. Each one is a live, stateful checkout outage with real telemetry and logs.',
   },
   {
     icon: ChatIcon,
@@ -41,7 +41,7 @@ const STEPS: OnboardingStep[] = [
     icon: HistoryIcon,
     title: 'Come back to your session',
     copy:
-      'Every conversation is saved to the History rail on the right. Your active incident and sign-in are kept on this device, so reopening FaultLine picks up where you left off.',
+      'Every conversation is saved to History on this device. Your active incident and sign-in are kept too, so reopening FaultLine picks up where you left off.',
   },
 ];
 
