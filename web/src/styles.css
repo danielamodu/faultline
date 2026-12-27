@@ -1313,8 +1313,8 @@ body,
 .history-rail {
   display: flex;
   flex-direction: column;
-  width: 244px;
-  flex: 0 0 244px;
+  width: 220px;
+  flex: 0 0 220px;
   min-height: 0;
   overflow: hidden;
   border-left: 1px solid var(--grid-line);
@@ -1332,6 +1332,10 @@ body,
   border-bottom: 1px solid var(--grid-line);
 }
 
+.history-rail-head:hover {
+  background: var(--surface-cool-2);
+}
+
 .history-rail-title {
   display: inline-flex;
   align-items: center;
@@ -1342,10 +1346,14 @@ body,
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-meta);
+  width: 16px;
+  padding-right: 4px;
 }
 
 .history-rail-title svg {
   color: var(--accent);
+  width: 14px;
+  height: 14px;
 }
 
 .history-count-pill {
@@ -1494,6 +1502,7 @@ body,
   display: flex;
   flex-direction: column;
   gap: 3px;
+  max-width: 170px;
 }
 
 .history-card-title {
@@ -1503,6 +1512,7 @@ body,
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 160px;
 }
 
 .history-card-meta {
@@ -1514,6 +1524,7 @@ body,
   letter-spacing: 0.03em;
   text-transform: uppercase;
   color: var(--ink-meta);
+  max-width: 160px;
 }
 
 .history-card-time {
@@ -1523,6 +1534,7 @@ body,
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 150px;
 }
 
 .history-current-dot {
@@ -2143,13 +2155,6 @@ body,
 
 .landing-footer-copy a:hover {
   text-decoration: underline;
-}
-
-@media (max-width: 1120px) {
-  .history-rail {
-    width: 220px;
-    flex-basis: 220px;
-  }
 }
 
 @media (max-width: 1020px) {
