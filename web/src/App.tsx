@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useAiConnect } from '@tensorpass/aiconnect-react';
 import {
   isOnboardingComplete,
   LEGACY_TAB_SESSION_KEY,
@@ -8,6 +9,8 @@ import {
   saveStoredSession,
   shouldShowLanding,
 } from './ai/deviceState.ts';
+import type { SavedChat } from './ai/chatHistory.ts';
+import { resumeAnswererFromState, seedSavedChatResume } from './ai/resumeChat.ts';
 import { EvalStudio } from './components/EvalStudio.tsx';
 import { HeaderBar } from './components/HeaderBar.tsx';
 import { LandingPage } from './components/LandingPage.tsx';
@@ -51,10 +54,13 @@ export function App() {
 }
 
 function FaultLineApp() {
+  const { state: aiState } = useAiConnect();
   const [initialSession] = useState(() => loadOrCreateSession());
   const [mode, setMode] = useState<'war-room' | 'eval'>('war-room');
   const [sessionId, setSessionId] = useState<string>(initialSession.sessionId);
   const [scenarioId, setScenarioId] = useState<ScenarioId>(initialSession.scenarioId);
+  const [chatInstance, setChatInstance] = useState(0);
+  const [pendingResume, setPendingResume] = useState<SavedChat | null>(null);
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
   const [sim, setSim] = useState<SimulationState | null>(null);
   const [postmortem, setPostmortem] = useState<PostmortemScore | null>(null);
@@ -121,6 +127,7 @@ function FaultLineApp() {
 
   const switchScenario = async (nextScenario: ScenarioId) => {
     const nextSid = newSessionId();
+    setPendingResume(null);
     setScenarioId(nextScenario);
     setSessionId(nextSid);
     saveStoredSession({ sessionId: nextSid, scenarioId: nextScenario });
@@ -138,6 +145,37 @@ function FaultLineApp() {
       }
     }
   };
+
+  const openSavedChat = (chat: SavedChat) => {
+    const answerer = resumeAnswererFromState(aiState);
+    if (answerer && seedSavedChatResume(chat, answerer)) {
+      setPendingResume(null);
+    } else {
+      // No AI answers the page yet (free answers exhausted / not connected).
+      // Keep the transcript visible and seed it as soon as a connection appears.
+      setPendingResume(chat);
+    }
+    setSessionId(chat.sessionId);
+    setScenarioId(chat.scenarioId);
+    saveStoredSession({ sessionId: chat.sessionId, scenarioId: chat.scenarioId });
+    setChatInstance((current) => current + 1);
+    void fetchState(chat.sessionId, chat.scenarioId);
+  };
+
+  useEffect(() => {
+    if (!pendingResume) {
+      return;
+    }
+    const answerer = resumeAnswererFromState(aiState);
+    if (!answerer) {
+      return;
+    }
+    const pending = pendingResume;
+    setPendingResume(null);
+    if (seedSavedChatResume(pending, answerer)) {
+      setChatInstance((current) => current + 1);
+    }
+  }, [aiState, pendingResume]);
 
   const injectLogPayload = async (payload: string): Promise<{ ok: boolean; error?: string }> => {
     const res = await fetch('/api/sim/inject-log', {
@@ -181,12 +219,14 @@ function FaultLineApp() {
             <main className="workbench frame">
               <TelemetryPanel {...telemetryProps} />
               <WarRoomChat
+                key={`${sessionId}:${chatInstance}`}
                 sessionId={sessionId}
                 scenarioId={scenarioId}
                 postmortem={postmortem}
                 verificationCode={verificationCode}
                 incidentStatus={sim?.status ?? 'active'}
                 onOpenIncident={() => setIncidentOpen(true)}
+                onOpenSavedChat={openSavedChat}
                 onStateChanged={() => void fetchState(sessionId, scenarioId)}
               />
             </main>

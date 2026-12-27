@@ -41,7 +41,7 @@ const STEPS: OnboardingStep[] = [
     icon: HistoryIcon,
     title: 'Come back to your session',
     copy:
-      'Every conversation is saved to History on this device. Your active incident and sign-in are kept too, so reopening FaultLine picks up where you left off.',
+      'Every conversation is saved to History in the chat header on this device. Pick one to load its transcript and keep going, and your active incident and sign-in are kept too.',
   },
 ];
 

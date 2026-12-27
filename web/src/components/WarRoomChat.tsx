@@ -30,7 +30,6 @@ import { normalizeToolArguments } from '../ai/toolArgs.ts';
 import { FormattedAnswer } from './FormattedAnswer.tsx';
 import { PostmortemCard } from './PostmortemCard.tsx';
 import { TraceDrawer } from './TraceDrawer.tsx';
-import { ChatHistoryRail } from './ChatHistoryRail.tsx';
 import {
   ArrowLeftIcon,
   ChevronDownIcon,
@@ -48,6 +47,7 @@ interface WarRoomChatProps {
   verificationCode: string;
   incidentStatus: IncidentStatus;
   onOpenIncident: () => void;
+  onOpenSavedChat: (chat: SavedChat) => void;
   onStateChanged: () => void;
 }
 
@@ -157,6 +157,7 @@ export function WarRoomChat({
   verificationCode,
   incidentStatus,
   onOpenIncident,
+  onOpenSavedChat,
   onStateChanged,
 }: WarRoomChatProps) {
   const { state, openPicker } = useAiConnect();
@@ -196,8 +197,6 @@ export function WarRoomChat({
   const [question, setQuestion] = useState('');
   const [view, setView] = useState<'chat' | 'tools' | 'history'>('chat');
   const [history, setHistory] = useState<SavedChat[]>(() => listChats());
-  const [historyDrawerOpen, setHistoryDrawerOpen] = useState(false);
-  const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
   const [savedFallbackAllowed, setSavedFallbackAllowed] = useState(true);
   const [toolSchemas, setToolSchemas] = useState<ToolDefinition[]>([]);
   const [copiedTurnIdx, setCopiedTurnIdx] = useState<number | null>(null);
@@ -210,19 +209,6 @@ export function WarRoomChat({
   useEffect(() => {
     scrollEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
   }, [turns, busy]);
-
-  useEffect(() => {
-    if (!historyDrawerOpen) {
-      return;
-    }
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setHistoryDrawerOpen(false);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [historyDrawerOpen]);
 
   useEffect(() => {
     let activeFlag = true;
@@ -308,9 +294,7 @@ export function WarRoomChat({
       prevSessionRef.current = sessionId;
       completedCountRef.current = 0;
       skipSaveRef.current = true;
-      setSelectedChatId(null);
       setSavedFallbackAllowed(true);
-      setHistoryDrawerOpen(false);
       setView('chat');
       tracing.clear();
       reset();
@@ -332,10 +316,6 @@ export function WarRoomChat({
     setHistory(listChats());
   }, [turns, busy, sessionId, scenarioId, providerName, model]);
 
-  const selectedChat = useMemo(
-    () => history.find((chat) => chat.sessionId === selectedChatId) ?? null,
-    [history, selectedChatId],
-  );
   const currentSaved = useMemo(
     () => history.find((chat) => chat.sessionId === sessionId) ?? null,
     [history, sessionId],
@@ -352,17 +332,17 @@ export function WarRoomChat({
 
   const handleDeleteChat = (id: string) => {
     setHistory(deleteChat(id));
-    setSelectedChatId((current) => (current === id ? null : current));
   };
 
-  const handleSelectSavedChat = (chat: SavedChat) => {
-    if (chat.sessionId === sessionId) {
-      setSelectedChatId(null);
-      setView('chat');
+  const handleOpenSavedChat = (chat: SavedChat) => {
+    if (busy) {
       return;
     }
-    setSelectedChatId(chat.sessionId);
-    setView('history');
+    setView('chat');
+    if (chat.sessionId === sessionId && turns.length > 0) {
+      return;
+    }
+    onOpenSavedChat(chat);
   };
 
   const handleClear = () => {
@@ -425,81 +405,74 @@ export function WarRoomChat({
 
   return (
     <section className="pane agent-pane">
-      <div className="agent-layout">
-        <div className="agent-main">
-          <div className="pane-head">
+      <div className="pane-head">
+        <button
+          type="button"
+          className="incident-context-btn"
+          onClick={onOpenIncident}
+          aria-label={`Open incident telemetry for ${SCENARIO_LABELS[scenarioId]}`}
+        >
+          <span className={`incident-context-dot ${incidentStatus}`} aria-hidden="true" />
+          <span>{SCENARIO_LABELS[scenarioId]}</span>
+          <ChevronDownIcon width={13} height={13} />
+        </button>
+        <span className="pane-eyebrow">
+          {showTools
+            ? `MCP Tools (${toolSchemas.length})`
+            : showHistory
+              ? 'Chat history'
+              : 'Agent'}
+        </span>
+        <div className="pane-actions">
+          {(showTools || showHistory) && (
             <button
               type="button"
-              className="incident-context-btn"
-              onClick={onOpenIncident}
-              aria-label={`Open incident telemetry for ${SCENARIO_LABELS[scenarioId]}`}
+              className="soft-text-btn"
+              onClick={() => setView('chat')}
             >
-              <span className={`incident-context-dot ${incidentStatus}`} aria-hidden="true" />
-              <span>{SCENARIO_LABELS[scenarioId]}</span>
-              <ChevronDownIcon width={13} height={13} />
+              <ArrowLeftIcon width={13} height={13} />
+              <span>Back to chat</span>
             </button>
-            <span className="pane-eyebrow">
-              {showTools
-                ? `MCP Tools (${toolSchemas.length})`
-                : showHistory
-                  ? selectedChat
-                    ? 'Saved chat'
-                    : 'Chat history'
-                  : 'Agent'}
-            </span>
-            <div className="pane-actions">
-              {(showTools || showHistory) && (
+          )}
+          {!showTools && !showHistory && (
+            <>
+              <button
+                type="button"
+                className="soft-icon-btn history-open-btn"
+                onClick={() => setView('history')}
+                aria-label={`Chat history (${history.length} saved)`}
+                title={`Chat history (${history.length} saved)`}
+              >
+                <HistoryIcon width={15} height={15} />
+                {history.length > 0 && <span className="soft-icon-badge">{history.length}</span>}
+              </button>
+              <button
+                type="button"
+                className="soft-icon-btn"
+                onClick={() => setView('tools')}
+                aria-label={`MCP tools (${toolSchemas.length})`}
+                title={`MCP tools (${toolSchemas.length})`}
+              >
+                <ToolsIcon width={15} height={15} />
+              </button>
+              {turns.length > 0 && (
                 <button
                   type="button"
-                  className="soft-text-btn"
-                  onClick={() => {
-                    setSelectedChatId(null);
-                    setView('chat');
-                  }}
+                  className="soft-icon-btn danger"
+                  onClick={handleClear}
+                  disabled={busy}
+                  aria-label="Clear conversation"
+                  title="Clear conversation"
                 >
-                  <ArrowLeftIcon width={13} height={13} />
-                  <span>Back to chat</span>
+                  <TrashIcon width={15} height={15} />
                 </button>
               )}
-              {!showTools && !showHistory && (
-                <>
-                  <button
-                    type="button"
-                    className="soft-icon-btn history-open-btn"
-                    onClick={() => setHistoryDrawerOpen(true)}
-                    aria-label={`Chat history (${history.length} saved)`}
-                    title={`Chat history (${history.length} saved)`}
-                  >
-                    <HistoryIcon width={15} height={15} />
-                    {history.length > 0 && <span className="soft-icon-badge">{history.length}</span>}
-                  </button>
-                  <button
-                    type="button"
-                    className="soft-icon-btn"
-                    onClick={() => setView('tools')}
-                    aria-label={`MCP tools (${toolSchemas.length})`}
-                    title={`MCP tools (${toolSchemas.length})`}
-                  >
-                    <ToolsIcon width={15} height={15} />
-                  </button>
-                  {turns.length > 0 && (
-                    <button
-                      type="button"
-                      className="soft-icon-btn danger"
-                      onClick={handleClear}
-                      disabled={busy}
-                      aria-label="Clear conversation"
-                      title="Clear conversation"
-                    >
-                      <TrashIcon width={15} height={15} />
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-          </div>
+            </>
+          )}
+        </div>
+      </div>
 
-          <div className="pane-body">
+      <div className="pane-body">
         <PostmortemCard postmortem={combinedPostmortem} />
 
         {showTools ? (
@@ -528,26 +501,7 @@ export function WarRoomChat({
           </div>
         ) : showHistory ? (
           <div className="chat-scroll">
-            {selectedChat ? (
-              <>
-                <div className="history-toolbar">
-                  <button
-                    type="button"
-                    className="link-btn"
-                    onClick={() => setSelectedChatId(null)}
-                  >
-                    ← All chats
-                  </button>
-                  <span className="tag tag-blue">{SCENARIO_LABELS[selectedChat.scenarioId]}</span>
-                  <span className="history-meta">
-                    {formatChatTime(selectedChat.updatedAt)}
-                    {selectedChat.providerName ? ` · ${selectedChat.providerName}` : ''}
-                    {selectedChat.model ? ` · ${selectedChat.model}` : ''}
-                  </span>
-                </div>
-                <SavedTranscript turns={selectedChat.turns} linkAllowed={linkAllowed} />
-              </>
-            ) : history.length === 0 ? (
+            {history.length === 0 ? (
               <div className="empty-state">
                 <h2 className="onboarding-title">No past chats yet</h2>
                 <p className="onboarding-copy">
@@ -555,32 +509,40 @@ export function WarRoomChat({
                 </p>
               </div>
             ) : (
-              <div className="history-list">
-                {history.map((chat) => (
-                  <div key={chat.sessionId} className="history-row">
-                    <button
-                      type="button"
-                      className="history-item"
-                      onClick={() => setSelectedChatId(chat.sessionId)}
-                    >
-                      <span className="history-title">{chat.title}</span>
-                      <span className="history-sub">
-                        <span className="tag tag-blue">{SCENARIO_LABELS[chat.scenarioId]}</span>
-                        <span>{chat.turns.length} {chat.turns.length === 1 ? 'turn' : 'turns'}</span>
-                        <span>{formatChatTime(chat.updatedAt)}</span>
-                        {chat.sessionId === sessionId && <span className="tag tag-green">Current</span>}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      className="link-btn"
-                      onClick={() => handleDeleteChat(chat.sessionId)}
-                    >
-                      Delete
-                    </button>
-                  </div>
-                ))}
-              </div>
+              <>
+                <p className="history-view-note">
+                  Select a chat to load it into this pane and continue where you left off.
+                </p>
+                <div className="history-list">
+                  {history.map((chat) => (
+                    <div key={chat.sessionId} className="history-row">
+                      <button
+                        type="button"
+                        className="history-item"
+                        onClick={() => handleOpenSavedChat(chat)}
+                        disabled={busy}
+                        title={`Open "${chat.title}" and continue this conversation`}
+                      >
+                        <span className="history-title">{chat.title}</span>
+                        <span className="history-sub">
+                          <span className="tag tag-blue">{SCENARIO_LABELS[chat.scenarioId]}</span>
+                          <span>{chat.turns.length} {chat.turns.length === 1 ? 'turn' : 'turns'}</span>
+                          <span>{formatChatTime(chat.updatedAt)}</span>
+                          {chat.providerName && <span>{chat.providerName}</span>}
+                          {chat.sessionId === sessionId && <span className="tag tag-green">Current</span>}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        className="link-btn"
+                        onClick={() => handleDeleteChat(chat.sessionId)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </>
             )}
           </div>
         ) : showConnectEmpty ? (
@@ -625,10 +587,7 @@ export function WarRoomChat({
                     <button
                       type="button"
                       className="link-btn"
-                      onClick={() => {
-                        setSelectedChatId(null);
-                        setView('history');
-                      }}
+                      onClick={() => setView('history')}
                     >
                       All history
                     </button>
@@ -735,41 +694,7 @@ export function WarRoomChat({
             )}
           </>
         )}
-          </div>
-        </div>
-
-        <ChatHistoryRail
-          chats={history}
-          currentSessionId={sessionId}
-          selectedChatId={selectedChatId}
-          onSelect={handleSelectSavedChat}
-          onDelete={handleDeleteChat}
-        />
       </div>
-
-      {historyDrawerOpen && (
-        <div className="history-drawer-backdrop" onClick={() => setHistoryDrawerOpen(false)}>
-          <div
-            className="history-drawer"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Saved chat history"
-            onClick={(event) => event.stopPropagation()}
-          >
-            <ChatHistoryRail
-              chats={history}
-              currentSessionId={sessionId}
-              selectedChatId={selectedChatId}
-              onSelect={(chat) => {
-                handleSelectSavedChat(chat);
-                setHistoryDrawerOpen(false);
-              }}
-              onDelete={handleDeleteChat}
-              onClose={() => setHistoryDrawerOpen(false)}
-            />
-          </div>
-        </div>
-      )}
     </section>
   );
 }
