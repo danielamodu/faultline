@@ -110,7 +110,7 @@ function SavedTranscript({
           {turn.question && <div className="user-bubble">{turn.question}</div>}
           <div className="agent-reply">
             {turn.tools.length > 0 && (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div className="tool-stack">
                 {turn.tools.map((tool, tIdx) => (
                   <div key={tIdx} className="tool-box">
                     <div className="tool-box-head">
@@ -123,7 +123,7 @@ function SavedTranscript({
                       </span>
                     </div>
                     {tool.approvalReason && (
-                      <div style={{ fontSize: 11.5, color: '#B42318', fontFamily: 'var(--ff-mono)' }}>
+                      <div className="tool-reason">
                         {tool.approvalReason}
                       </div>
                     )}
@@ -503,7 +503,7 @@ export function WarRoomChat({
                       {isVerify ? 'verify + token' : isWrite ? 'approval' : 'readOnlyHint'}
                     </span>
                   </div>
-                  <div style={{ color: 'var(--ink-soft)', fontSize: 12.5 }}>{schema.description}</div>
+                  <div className="schema-desc">{schema.description}</div>
                 </div>
               );
             })}

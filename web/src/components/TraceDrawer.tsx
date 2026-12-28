@@ -72,7 +72,7 @@ export function TraceDrawer({ tools, wireByCallKey, verificationCode }: TraceDra
   }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div className="tool-stack">
       {tools.map((item, idx) => {
         const isWrite = WRITE_TOOLS.has(item.call.name);
         const approvalStatus = item.approval?.status;
@@ -145,7 +145,7 @@ export function TraceDrawer({ tools, wireByCallKey, verificationCode }: TraceDra
             )}
 
             {approvalStatus === 'declined' && item.approval?.reason && (
-              <div style={{ fontSize: 11.5, color: '#B42318', fontFamily: 'var(--ff-mono)' }}>
+              <div className="tool-reason">
                 {item.approval.reason}
               </div>
             )}

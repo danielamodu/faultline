@@ -9,9 +9,39 @@
   --surface-warm: #FFFFFF;
   --surface-code: #F0F8FE;
   --grid-line: #E3E6EA;
-  --border: #D9D7D2;
-  --divider: #ECEBE8;
+  --border: #D5DAE3;
+  --divider: #E9EDF2;
   --code-border: #DBEEFE;
+
+  /* Spacing scale (4px base) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --gutter: 28px;
+
+  /* Radius scale: cards share one radius, interactive pills stay pill */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 99px;
+
+  /* Status accents (single source; were hardcoded per-component) */
+  --red-ink: #B42318;
+  --red-border: #FCA5A5;
+  --blue-border: #B5DDFF;
+  --accent-border: #C9D1F0;
+  --ink-hover: #2B292A;
+
+  /* Elevation + focus ring */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 24px 60px rgba(31, 30, 28, 0.22);
+  --shadow-sheet: 0 -18px 50px rgba(31, 30, 28, 0.18);
+  --shadow-board: 0 24px 50px -28px rgba(31, 30, 28, 0.35);
+  --focus-ring: 0 0 0 3px rgba(58, 79, 209, 0.1);
 
   --ink: #1F1E1C;
   --ink-soft: #6B6F76;
@@ -109,7 +139,7 @@ summary:focus-visible {
   justify-content: space-between;
   gap: 16px;
   height: 56px;
-  padding: 0 max(28px, env(safe-area-inset-right)) 0 max(28px, env(safe-area-inset-left));
+  padding: 0 max(var(--gutter), env(safe-area-inset-right)) 0 max(var(--gutter), env(safe-area-inset-left));
 }
 
 .brand-group {
@@ -177,7 +207,7 @@ summary:focus-visible {
 .mode-tab.active {
   background: var(--bg);
   color: var(--ink);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+  box-shadow: var(--shadow-sm);
 }
 
 .connect-slot {
@@ -254,7 +284,7 @@ summary:focus-visible {
   min-width: 220px;
   background: var(--bg);
   border: 1px solid var(--ink);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-md);
   z-index: 60;
   display: flex;
   flex-direction: column;
@@ -299,7 +329,7 @@ summary:focus-visible {
 }
 
 .account-dropdown-item.danger {
-  color: #b42318;
+  color: var(--red-ink);
   border-top: 1px solid var(--divider);
 }
 
@@ -344,7 +374,7 @@ summary:focus-visible {
   font-family: var(--ff-mono);
   font-size: 11.5px;
   cursor: pointer;
-  padding: 4px 0;
+  padding: 8px 4px;
   white-space: nowrap;
 }
 
@@ -357,7 +387,7 @@ summary:focus-visible {
   cursor: not-allowed;
 }
 
-/* Buttons — Browserbase pill-to-square micro-interaction */
+/* Buttons — stable pill shape; hover changes color only, never geometry */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -367,25 +397,24 @@ summary:focus-visible {
   font-weight: 500;
   line-height: 1;
   padding: 9px 16px;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--bg);
   color: var(--ink);
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: border-radius 180ms ease, background 150ms ease, border-color 150ms ease;
+  transition: background 150ms ease, border-color 150ms ease;
 }
 
 .btn:hover:not(:disabled) {
-  border-radius: 0;
   background: var(--surface-cool-2);
   border-color: var(--ink);
 }
 
 .btn:disabled {
   background: var(--surface-cool-2);
-  color: #494745;
+  color: var(--ink-meta);
   border-color: var(--grid-line);
   cursor: not-allowed;
 }
@@ -397,8 +426,8 @@ summary:focus-visible {
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #2b292a;
-  border-color: #2b292a;
+  background: var(--ink-hover);
+  border-color: var(--ink-hover);
   color: #ffffff;
 }
 
@@ -445,10 +474,10 @@ summary:focus-visible {
 }
 
 .tag-accent { background: var(--accent); color: #ffffff; }
-.tag-red { background: #FEE2E2; color: #B42318; border-color: #FCA5A5; }
+.tag-red { background: var(--accent-pale); color: var(--red-ink); border-color: var(--red-border); }
 .tag-amber { background: var(--amber-bg); color: var(--amber-ink); border-color: var(--amber-border); }
 .tag-green { background: var(--green-bg); color: var(--green-ink); border-color: var(--green-border); }
-.tag-blue { background: var(--surface-code); color: var(--sky-ink); border-color: #B5DDFF; }
+.tag-blue { background: var(--surface-code); color: var(--sky-ink); border-color: var(--blue-border); }
 
 /* 2-Column Split Workbench */
 .workbench-wrap {
@@ -561,7 +590,7 @@ summary:focus-visible {
   display: grid;
   grid-template-columns: 1fr 1fr;
   border: 1px solid var(--grid-line);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--surface-cool);
 }
@@ -602,7 +631,7 @@ summary:focus-visible {
 .table-wrap {
   flex-shrink: 0;
   border: 1px solid var(--grid-line);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   overflow-x: auto;
   overflow-y: hidden;
   overscroll-behavior: contain;
@@ -648,7 +677,7 @@ summary:focus-visible {
   padding: 28px;
   background: var(--surface-warm);
   border: 1px solid var(--grid-line);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -684,7 +713,7 @@ summary:focus-visible {
   line-height: 1.45;
   background: var(--surface-cool);
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   color: var(--ink);
   padding: 9px 13px;
   cursor: pointer;
@@ -708,10 +737,10 @@ summary:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 14px;
+  padding: var(--space-3) var(--space-4);
   background: var(--surface-cool);
   border: 1px solid var(--code-border);
-  border-radius: 14px;
+  border-radius: var(--radius-md);
   font-size: 13px;
   line-height: 1.5;
   color: var(--ink);
@@ -727,10 +756,10 @@ summary:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 9px 13px;
+  padding: var(--space-2) var(--space-3);
   background: var(--surface-warm);
   border: 1px solid var(--grid-line);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   font-family: var(--ff-mono);
   font-size: 11px;
   color: var(--ink-meta);
@@ -783,7 +812,7 @@ summary:focus-visible {
   flex-direction: column;
   align-items: flex-start;
   gap: 5px;
-  padding: 11px 12px;
+  padding: var(--space-3);
   background: transparent;
   border: none;
   cursor: pointer;
@@ -902,7 +931,7 @@ summary:focus-visible {
 .tool-box {
   border: 1px solid var(--code-border);
   background: var(--surface-code);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -925,6 +954,23 @@ summary:focus-visible {
   overflow-wrap: anywhere;
 }
 
+.tool-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.tool-reason {
+  font-family: var(--ff-mono);
+  font-size: 11.5px;
+  color: var(--red-ink);
+}
+
+.schema-desc {
+  color: var(--ink-soft);
+  font-size: 12.5px;
+}
+
 .tool-args {
   color: var(--ink-soft);
   overflow-wrap: anywhere;
@@ -936,7 +982,7 @@ summary:focus-visible {
   background: var(--amber-bg);
   border: 1px solid var(--amber-border);
   border-left: 3px solid var(--accent);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 12px 14px;
   display: flex;
   flex-direction: column;
@@ -956,7 +1002,7 @@ summary:focus-visible {
   line-height: 1.5;
   background: var(--bg);
   border: 1px solid var(--code-border);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   padding: 10px 12px;
   overflow-x: auto;
   white-space: pre-wrap;
@@ -974,14 +1020,14 @@ summary:focus-visible {
   padding: 6px 6px 6px 14px;
   background: var(--surface-elevated);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   transition: border-color 140ms ease, box-shadow 140ms ease, background 140ms ease;
 }
 
 .composer:focus-within {
   border-color: var(--accent);
   background: #ffffff;
-  box-shadow: 0 0 0 3px rgba(58, 79, 209, 0.1);
+  box-shadow: var(--focus-ring);
 }
 
 .composer input {
@@ -1050,7 +1096,7 @@ summary:focus-visible {
   flex-shrink: 0;
   padding: 12px 16px;
   border: 1px solid var(--green-border);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   background: var(--green-bg);
   display: flex;
   flex-direction: column;
@@ -1159,7 +1205,7 @@ summary:focus-visible {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 28px;
+  padding: var(--space-4) var(--gutter);
 }
 
 .case-info {
@@ -1186,7 +1232,7 @@ summary:focus-visible {
 }
 
 .case-body {
-  padding: 0 28px 14px;
+  padding: 0 var(--gutter) var(--space-4);
 }
 
 .case-timing {
@@ -1260,7 +1306,7 @@ summary:focus-visible {
   flex-shrink: 0;
   border: 1px solid var(--amber-border);
   background: var(--amber-bg);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   padding: 10px 12px;
   display: flex;
   flex-direction: column;
@@ -1324,7 +1370,7 @@ summary:focus-visible {
   padding: 9px 12px;
   background: var(--green-bg);
   border: 1px solid var(--green-border);
-  border-radius: 10px;
+  border-radius: var(--radius-md);
   font-size: 12px;
   color: var(--green-ink);
   overflow-wrap: anywhere;
@@ -1398,7 +1444,7 @@ summary:focus-visible {
   height: 30px;
   padding: 0;
   border: 1px solid var(--grid-line);
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--ink-meta);
   cursor: pointer;
@@ -1436,7 +1482,7 @@ summary:focus-visible {
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   background: var(--accent);
   color: #ffffff;
   font-family: var(--ff-mono);
@@ -1454,7 +1500,7 @@ summary:focus-visible {
   gap: 6px;
   padding: 5px 10px;
   border: 1px solid var(--grid-line);
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   background: var(--bg);
   color: var(--ink-meta);
   font-family: var(--ff-body);
@@ -1522,7 +1568,7 @@ summary:focus-visible {
   height: 32px;
   padding: 0 10px 0 9px;
   border: 1px solid var(--grid-line);
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   background: var(--bg);
   color: var(--ink);
   font-family: var(--ff-body);
@@ -1587,7 +1633,7 @@ summary:focus-visible {
   border: 1px solid var(--grid-line);
   border-bottom: none;
   border-radius: 20px 20px 0 0;
-  box-shadow: 0 -18px 50px rgba(31, 30, 28, 0.18);
+  box-shadow: var(--shadow-sheet);
   animation: faultline-sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
@@ -1603,7 +1649,7 @@ summary:focus-visible {
   content: '';
   width: 36px;
   height: 4px;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   background: var(--grid-line);
 }
 
@@ -1666,13 +1712,13 @@ summary:focus-visible {
   width: min(460px, 100%);
   max-height: calc(100dvh - 40px);
   overflow-y: auto;
-  padding: 22px 24px 20px;
+  padding: var(--space-6) var(--space-6) var(--space-5);
   display: flex;
   flex-direction: column;
   gap: 12px;
   background: var(--bg);
   border: 1px solid var(--grid-line);
-  box-shadow: 0 24px 60px rgba(31, 30, 28, 0.22);
+  box-shadow: var(--shadow-lg);
   animation: faultline-rise 180ms ease-out;
   scrollbar-width: none;
 }
@@ -1704,8 +1750,8 @@ summary:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 12px;
-  border: 1px solid #C9D1F0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-border);
   background: var(--surface-cool-2);
   color: var(--accent);
 }
@@ -1729,7 +1775,7 @@ summary:focus-visible {
 .onboarding-dot {
   width: 18px;
   height: 4px;
-  border-radius: 99px;
+  border-radius: var(--radius-pill);
   background: var(--grid-line);
   transition: background 140ms ease;
 }
@@ -1951,7 +1997,7 @@ summary:focus-visible {
   flex-direction: column;
   background: var(--bg);
   border: 1px solid var(--grid-line);
-  box-shadow: 0 24px 50px -28px rgba(31, 30, 28, 0.35);
+  box-shadow: var(--shadow-board);
 }
 
 .landing-board-head {
@@ -2050,7 +2096,7 @@ summary:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
 }
 
 .landing-row-icon.done {
@@ -2162,8 +2208,8 @@ summary:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 10px;
-  border: 1px solid #C9D1F0;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--accent-border);
   background: var(--surface-cool-2);
   color: var(--accent);
 }
@@ -2302,8 +2348,8 @@ summary:focus-visible {
   }
 
   .soft-icon-btn {
-    width: 34px;
-    height: 34px;
+    width: 36px;
+    height: 36px;
   }
 
   .btn-sm {
@@ -2621,7 +2667,7 @@ summary:focus-visible {
 
   .composer {
     padding: 5px 5px 5px 14px;
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
   }
 
   .composer input {
@@ -2648,7 +2694,7 @@ summary:focus-visible {
     width: 100%;
     max-height: calc(100dvh - 28px);
     padding: 20px 18px 18px;
-    border-radius: 18px;
+    border-radius: var(--radius-lg);
     gap: 10px;
   }
 
@@ -2843,8 +2889,8 @@ summary:focus-visible {
   }
 
   .agent-pane .pane-head .soft-icon-btn {
-    width: 32px;
-    height: 32px;
+    width: 36px;
+    height: 36px;
   }
 
   .incident-context-btn {
