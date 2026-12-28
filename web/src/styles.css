@@ -59,6 +59,8 @@
   --amber-bg: #FFFDE6;
   --amber-border: #F5D061;
 
+  /* Type scale (px): 10 micro-label · 11 · 12 · 13 · 14 body · 16 · 18 · 20 · clamp() display.
+     Faces: Space Grotesk display, IBM Plex Sans UI/body, IBM Plex Mono data/labels. */
   --ff-heading: 'Space Grotesk', system-ui, -apple-system, sans-serif;
   --ff-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
   --ff-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -174,8 +176,8 @@ summary:focus-visible {
 .brand-name {
   font-family: var(--ff-heading);
   font-weight: 600;
-  font-size: 17px;
-  letter-spacing: -0.03em;
+  font-size: 16px;
+  letter-spacing: -0.02em;
 }
 
 .mode-nav {
@@ -273,7 +275,8 @@ summary:focus-visible {
 }
 
 .account-caret {
-  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
   color: var(--ink-soft);
 }
 
@@ -372,7 +375,7 @@ summary:focus-visible {
   background: transparent;
   color: var(--ink-meta);
   font-family: var(--ff-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   cursor: pointer;
   padding: 8px 4px;
   white-space: nowrap;
@@ -466,7 +469,7 @@ summary:focus-visible {
   font-family: var(--ff-mono);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   padding: 3px 7px;
   border: 1px solid transparent;
@@ -616,15 +619,15 @@ summary:focus-visible {
   font-family: var(--ff-mono);
   font-size: 11px;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   color: var(--ink-soft);
 }
 
 .chart-value {
   font-family: var(--ff-heading);
-  font-size: 22px;
+  font-size: 20px;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -641,7 +644,7 @@ summary:focus-visible {
 .service-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 12.5px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -694,7 +697,7 @@ summary:focus-visible {
 
 .onboarding-copy {
   margin: 0;
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.6;
   color: var(--ink-soft);
   max-width: 50ch;
@@ -709,7 +712,7 @@ summary:focus-visible {
 
 .prompt-chip {
   font-family: var(--ff-body);
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.45;
   background: var(--surface-cool);
   border: 1px solid var(--border);
@@ -781,7 +784,7 @@ summary:focus-visible {
 
 .history-view-note {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.5;
   color: var(--ink-soft);
 }
@@ -832,7 +835,7 @@ summary:focus-visible {
 
 .history-title {
   max-width: 100%;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
@@ -845,7 +848,7 @@ summary:focus-visible {
   flex-wrap: wrap;
   gap: 8px;
   font-family: var(--ff-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--ink-soft);
 }
 
@@ -874,7 +877,7 @@ summary:focus-visible {
   border: 1px solid var(--grid-line);
   border-radius: 16px 16px 4px 16px;
   padding: 10px 14px;
-  font-size: 13.5px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--ink);
   line-height: 1.5;
@@ -896,7 +899,7 @@ summary:focus-visible {
 }
 
 .turn-a {
-  font-size: 13.5px;
+  font-size: 14px;
   line-height: 1.65;
   color: var(--ink);
   display: flex;
@@ -962,13 +965,13 @@ summary:focus-visible {
 
 .tool-reason {
   font-family: var(--ff-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--red-ink);
 }
 
 .schema-desc {
   color: var(--ink-soft);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .tool-args {
@@ -998,7 +1001,7 @@ summary:focus-visible {
 
 .code-block {
   font-family: var(--ff-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   line-height: 1.5;
   background: var(--bg);
   border: 1px solid var(--code-border);
@@ -1126,14 +1129,14 @@ summary:focus-visible {
   flex-wrap: wrap;
   gap: 4px 16px;
   font-family: var(--ff-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-soft);
 }
 
 .postmortem-notes {
   margin: 4px 0 0 16px;
   padding: 0;
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--ink-soft);
 }
 
@@ -1168,7 +1171,7 @@ summary:focus-visible {
   font-family: var(--ff-heading);
   font-size: 20px;
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   margin: 0;
 }
 
@@ -1214,12 +1217,12 @@ summary:focus-visible {
 
 .case-title {
   font-family: var(--ff-heading);
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 600;
 }
 
 .case-desc {
-  font-size: 12.5px;
+  font-size: 13px;
   color: var(--ink-soft);
   margin-top: 2px;
 }
@@ -1245,13 +1248,13 @@ summary:focus-visible {
 .trace-toggle {
   cursor: pointer;
   font-family: var(--ff-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--accent);
 }
 
 .wire-ms {
   font-family: var(--ff-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--ink-meta);
 }
 
@@ -1346,7 +1349,7 @@ summary:focus-visible {
   border: 1px solid var(--border);
   padding: 6px 10px;
   font-family: var(--ff-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink);
 }
 
@@ -1486,7 +1489,7 @@ summary:focus-visible {
   background: var(--accent);
   color: #ffffff;
   font-family: var(--ff-mono);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 600;
   line-height: 1;
   display: inline-flex;
@@ -1572,7 +1575,7 @@ summary:focus-visible {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--ff-body);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
@@ -1680,7 +1683,7 @@ summary:focus-visible {
 
 .incident-sheet .inline-tab {
   padding: 12px 0 10px;
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .incident-sheet .pane-head-actions {
@@ -1757,7 +1760,7 @@ summary:focus-visible {
 }
 
 .onboarding-modal .onboarding-title {
-  font-size: 21px;
+  font-size: 20px;
   margin-top: 2px;
 }
 
@@ -1908,9 +1911,9 @@ summary:focus-visible {
 
 .landing-eyebrow {
   font-family: var(--ff-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent);
 }
@@ -1921,7 +1924,7 @@ summary:focus-visible {
   font-size: clamp(38px, 4.8vw, 62px);
   font-weight: 600;
   line-height: 1.02;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.02em;
   color: var(--ink);
 }
 
@@ -1933,7 +1936,7 @@ summary:focus-visible {
 .landing-lede {
   margin: 0;
   max-width: 52ch;
-  font-size: 15.5px;
+  font-size: 16px;
   line-height: 1.65;
   color: var(--ink-meta);
 }
@@ -1971,7 +1974,7 @@ summary:focus-visible {
   flex-wrap: wrap;
   gap: 16px;
   font-family: var(--ff-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--ink-meta);
 }
 
@@ -2021,7 +2024,7 @@ summary:focus-visible {
 .landing-board-name {
   flex: 1;
   font-family: var(--ff-mono);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ink);
 }
@@ -2053,7 +2056,7 @@ summary:focus-visible {
   font-size: 34px;
   font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.02em;
 }
 
 .landing-board-delta {
@@ -2174,7 +2177,7 @@ summary:focus-visible {
   font-size: clamp(26px, 3vw, 36px);
   font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.02em;
 }
 
 .landing-steps-grid {
@@ -2216,14 +2219,14 @@ summary:focus-visible {
 
 .landing-step-num {
   font-family: var(--ff-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--ink-soft);
 }
 
 .landing-step h3 {
   margin: 0;
   font-family: var(--ff-heading);
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: -0.02em;
 }
@@ -2262,7 +2265,7 @@ summary:focus-visible {
 
 .landing-footer-copy {
   font-family: var(--ff-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--ink-soft);
 }
 
@@ -2332,7 +2335,7 @@ summary:focus-visible {
 
   .mode-tab {
     padding: 6px 11px;
-    font-size: 12.5px;
+    font-size: 13px;
   }
 
   .topbar-actions {
@@ -2420,12 +2423,12 @@ summary:focus-visible {
 
   .agent-pane .pane-body > .empty-state .onboarding-title {
     font-size: 20px;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
   }
 
   .agent-pane .pane-body > .empty-state .onboarding-copy {
     max-width: 40ch;
-    font-size: 13.5px;
+    font-size: 14px;
   }
 
   .agent-pane .pane-body > .empty-state .btn {
@@ -2499,7 +2502,7 @@ summary:focus-visible {
   }
 
   .landing-lede {
-    font-size: 14.5px;
+    font-size: 14px;
     line-height: 1.6;
   }
 
@@ -2586,7 +2589,7 @@ summary:focus-visible {
   }
 
   .eval-heading {
-    font-size: 19px;
+    font-size: 20px;
   }
 
   .eval-stats {
@@ -2650,7 +2653,7 @@ summary:focus-visible {
     width: 100%;
     min-height: 44px;
     padding: 11px 13px;
-    font-size: 13.5px;
+    font-size: 14px;
   }
 
   .connect-cta {
@@ -2737,7 +2740,7 @@ summary:focus-visible {
   }
 
   .incident-title {
-    font-size: 17px;
+    font-size: 16px;
   }
 
   .chart-cell {
@@ -2751,11 +2754,11 @@ summary:focus-visible {
   .service-table th,
   .service-table td {
     padding: 8px 9px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   .service-table th {
-    font-size: 9.5px;
+    font-size: 10px;
   }
 
   .ctf-form {
@@ -2854,7 +2857,7 @@ summary:focus-visible {
 
   .mode-tab {
     padding: 6px 7px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   .topbar-actions {
@@ -2870,7 +2873,7 @@ summary:focus-visible {
     gap: 5px;
     padding-left: 10px;
     padding-right: 10px;
-    font-size: 11.5px;
+    font-size: 12px;
   }
 
   .connect-brand-mark {

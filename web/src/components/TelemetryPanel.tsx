@@ -166,7 +166,7 @@ export function TelemetryPanel({
               aria-label="Close incident panel"
               title="Close"
             >
-              <CloseIcon width={15} height={15} />
+              <CloseIcon width={16} height={16} />
             </button>
           )}
         </div>
@@ -275,7 +275,7 @@ export function TelemetryPanel({
               <strong>Blocking Postgres Lock</strong>
               <span className="tag tag-red">PID {sim.dbLocks[0].pid}</span>
             </div>
-            <span style={{ fontFamily: 'var(--ff-mono)', fontSize: 11.5, color: 'var(--ink-soft)' }}>
+            <span style={{ fontFamily: 'var(--ff-mono)', fontSize: 12, color: 'var(--ink-soft)' }}>
               {sim.dbLocks[0].query}
             </span>
           </div>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { BrandMark, useAiConnect } from '@tensorpass/aiconnect-react';
 import type { IncidentStatus } from '../types.ts';
-import { HelpIcon } from './Icons.tsx';
+import { ChevronDownIcon, HelpIcon } from './Icons.tsx';
 
 interface HeaderBarProps {
   mode: 'war-room' | 'eval';
@@ -105,7 +105,7 @@ export function HeaderBar({ mode, onModeChange, incidentStatus, onShowGuide }: H
               >
                 <span className="account-dot" />
                 <span className="account-provider">{connectedAccount.providerName}</span>
-                <span className="account-caret" aria-hidden="true">▾</span>
+                <span className="account-caret" aria-hidden="true"><ChevronDownIcon width={12} height={12} /></span>
               </button>
 
               {menuOpen && (

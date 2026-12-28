@@ -87,12 +87,12 @@ export function Onboarding({ onDone }: OnboardingProps) {
             aria-label="Close quick guide"
             title="Close"
           >
-            <CloseIcon width={15} height={15} />
+            <CloseIcon width={16} height={16} />
           </button>
         </div>
 
         <div className="onboarding-icon" aria-hidden="true">
-          <Icon width={22} height={22} />
+          <Icon width={20} height={20} />
         </div>
 
         <h2 id="onboarding-title" className="onboarding-title">

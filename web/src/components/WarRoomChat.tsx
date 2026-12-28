@@ -424,7 +424,7 @@ export function WarRoomChat({
         >
           <span className={`incident-context-dot ${incidentStatus}`} aria-hidden="true" />
           <span>{SCENARIO_LABELS[scenarioId]}</span>
-          <ChevronDownIcon width={13} height={13} />
+          <ChevronDownIcon width={14} height={14} />
         </button>
         <span className="pane-eyebrow">
           {showTools
@@ -440,7 +440,7 @@ export function WarRoomChat({
               className="soft-text-btn"
               onClick={() => setView('chat')}
             >
-              <ArrowLeftIcon width={13} height={13} />
+              <ArrowLeftIcon width={14} height={14} />
               <span>Back to chat</span>
             </button>
           )}
@@ -454,7 +454,7 @@ export function WarRoomChat({
                 aria-label="Start a new chat"
                 title="Start a new chat"
               >
-                <PlusIcon width={13} height={13} />
+                <PlusIcon width={14} height={14} />
                 <span>New chat</span>
               </button>
               <button
@@ -464,7 +464,7 @@ export function WarRoomChat({
                 aria-label={`Chat history (${history.length} saved)`}
                 title={`Chat history (${history.length} saved)`}
               >
-                <HistoryIcon width={15} height={15} />
+                <HistoryIcon width={16} height={16} />
                 {history.length > 0 && <span className="soft-icon-badge">{history.length}</span>}
               </button>
               <button
@@ -474,7 +474,7 @@ export function WarRoomChat({
                 aria-label={`MCP tools (${toolSchemas.length})`}
                 title={`MCP tools (${toolSchemas.length})`}
               >
-                <ToolsIcon width={15} height={15} />
+                <ToolsIcon width={16} height={16} />
               </button>
             </>
           )}
@@ -696,7 +696,7 @@ export function WarRoomChat({
                     aria-label="Send message"
                     title="Send"
                   >
-                    <SendIcon width={17} height={17} />
+                    <SendIcon width={16} height={16} />
                   </button>
                 )}
               </form>

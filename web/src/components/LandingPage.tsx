@@ -112,7 +112,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
               <div className="landing-board-rows">
                 <div className="landing-board-row">
                   <span className="landing-row-icon done">
-                    <CheckIcon width={13} height={13} />
+                    <CheckIcon width={14} height={14} />
                   </span>
                   <span className="landing-row-copy">
                     <strong>query_logs</strong>
@@ -122,7 +122,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
                 </div>
                 <div className="landing-board-row">
                   <span className="landing-row-icon done">
-                    <CheckIcon width={13} height={13} />
+                    <CheckIcon width={14} height={14} />
                   </span>
                   <span className="landing-row-copy">
                     <strong>inspect_deploy_diff</strong>
@@ -132,7 +132,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
                 </div>
                 <div className="landing-board-row gate">
                   <span className="landing-row-icon gate">
-                    <ShieldIcon width={13} height={13} />
+                    <ShieldIcon width={14} height={14} />
                   </span>
                   <span className="landing-row-copy">
                     <strong>kill_db_query</strong>
@@ -144,7 +144,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
 
               <div className="landing-board-foot">
                 <span className="landing-board-foot-label">
-                  <SparkIcon width={13} height={13} />
+                  <SparkIcon width={14} height={14} />
                   guard_report.yml ready
                 </span>
                 <span className="tag tag-green">verified</span>
@@ -166,7 +166,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
               <article className="landing-step">
                 <div className="landing-step-top">
                   <span className="landing-step-icon">
-                    <ToolsIcon width={18} height={18} />
+                    <ToolsIcon width={16} height={16} />
                   </span>
                   <span className="landing-step-num">01</span>
                 </div>
@@ -180,7 +180,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
               <article className="landing-step">
                 <div className="landing-step-top">
                   <span className="landing-step-icon">
-                    <ShieldIcon width={18} height={18} />
+                    <ShieldIcon width={16} height={16} />
                   </span>
                   <span className="landing-step-num">02</span>
                 </div>
@@ -194,7 +194,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
               <article className="landing-step">
                 <div className="landing-step-top">
                   <span className="landing-step-icon">
-                    <HistoryIcon width={18} height={18} />
+                    <HistoryIcon width={16} height={16} />
                   </span>
                   <span className="landing-step-num">03</span>
                 </div>

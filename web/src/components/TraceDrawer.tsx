@@ -31,7 +31,7 @@ function VerifyCodeCard({
 
   return (
     <div className="approval-card">
-      <div style={{ fontSize: 12.5, color: 'var(--ink)', display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+      <div style={{ fontSize: 13, color: 'var(--ink)', display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
         <span>
           <strong>Second-factor verification:</strong> <code>{item.call.name}</code>
         </span>
@@ -41,7 +41,7 @@ function VerifyCodeCard({
           </span>
         )}
       </div>
-      <div style={{ fontSize: 11.5, color: 'var(--ink-soft)' }}>
+      <div style={{ fontSize: 12, color: 'var(--ink-soft)' }}>
         Mints a single-use server-signed <code>app.tensorpass/approvalToken</code> bound to these exact arguments.
       </div>
       <form className="verify-form" onSubmit={handleSubmit}>
