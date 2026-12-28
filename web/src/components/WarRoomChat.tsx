@@ -34,10 +34,10 @@ import {
   ArrowLeftIcon,
   ChevronDownIcon,
   HistoryIcon,
+  PlusIcon,
   SendIcon,
   StopIcon,
   ToolsIcon,
-  TrashIcon,
 } from './Icons.tsx';
 
 interface WarRoomChatProps {
@@ -47,6 +47,7 @@ interface WarRoomChatProps {
   verificationCode: string;
   incidentStatus: IncidentStatus;
   onOpenIncident: () => void;
+  onStartNewChat: () => void;
   onOpenSavedChat: (chat: SavedChat) => void;
   onStateChanged: () => void;
 }
@@ -157,6 +158,7 @@ export function WarRoomChat({
   verificationCode,
   incidentStatus,
   onOpenIncident,
+  onStartNewChat,
   onOpenSavedChat,
   onStateChanged,
 }: WarRoomChatProps) {
@@ -345,11 +347,19 @@ export function WarRoomChat({
     onOpenSavedChat(chat);
   };
 
-  const handleClear = () => {
+  const handleStartNewChat = () => {
+    if (busy) {
+      return;
+    }
     completedCountRef.current = 0;
     setSavedFallbackAllowed(false);
+    setQuestion('');
     tracing.clear();
+    // Forget the kept SDK conversation first so the fresh chat (new session
+    // in App) does not take it back on mount. The current transcript stays
+    // saved in History under its own session.
     reset();
+    onStartNewChat();
   };
 
   const handleCopyBlockedTurn = async (turnIdx: number) => {
@@ -438,6 +448,17 @@ export function WarRoomChat({
             <>
               <button
                 type="button"
+                className="soft-text-btn new-chat-btn"
+                onClick={handleStartNewChat}
+                disabled={busy}
+                aria-label="Start a new chat"
+                title="Start a new chat"
+              >
+                <PlusIcon width={13} height={13} />
+                <span>New chat</span>
+              </button>
+              <button
+                type="button"
                 className="soft-icon-btn history-open-btn"
                 onClick={() => setView('history')}
                 aria-label={`Chat history (${history.length} saved)`}
@@ -455,18 +476,6 @@ export function WarRoomChat({
               >
                 <ToolsIcon width={15} height={15} />
               </button>
-              {turns.length > 0 && (
-                <button
-                  type="button"
-                  className="soft-icon-btn danger"
-                  onClick={handleClear}
-                  disabled={busy}
-                  aria-label="Clear conversation"
-                  title="Clear conversation"
-                >
-                  <TrashIcon width={15} height={15} />
-                </button>
-              )}
             </>
           )}
         </div>

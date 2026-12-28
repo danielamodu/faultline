@@ -56,6 +56,17 @@ export function ToolsIcon(props: IconProps) {
   });
 }
 
+export function PlusIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <path d="M12 5v14M5 12h14" />
+      </>
+    ),
+  });
+}
+
 export function TrashIcon(props: IconProps) {
   return strokeIcon({
     ...props,

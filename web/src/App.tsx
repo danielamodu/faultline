@@ -146,6 +146,15 @@ function FaultLineApp() {
     }
   };
 
+  const startNewChat = () => {
+    const nextSid = newSessionId();
+    setPendingResume(null);
+    setSessionId(nextSid);
+    saveStoredSession({ sessionId: nextSid, scenarioId });
+    setChatInstance((current) => current + 1);
+    void fetchState(nextSid, scenarioId);
+  };
+
   const openSavedChat = (chat: SavedChat) => {
     const answerer = resumeAnswererFromState(aiState);
     if (answerer && seedSavedChatResume(chat, answerer)) {
@@ -226,6 +235,7 @@ function FaultLineApp() {
                 verificationCode={verificationCode}
                 incidentStatus={sim?.status ?? 'active'}
                 onOpenIncident={() => setIncidentOpen(true)}
+                onStartNewChat={startNewChat}
                 onOpenSavedChat={openSavedChat}
                 onStateChanged={() => void fetchState(sessionId, scenarioId)}
               />

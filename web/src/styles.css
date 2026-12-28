@@ -1,14 +1,14 @@
 /* FaultLine UI — Architectural Paper, Stone, Graphite, Indigo & Sky system */
 
 :root {
-  --bg: #F3F1EC;
-  --surface-elevated: #F8F7F4;
+  --bg: #FFFFFF;
+  --surface-elevated: #FFFFFF;
   --surface-cool: #F4F7FF;
   --surface-cool-2: #E4EBFE;
-  --surface-cool-3: #EFEBE2;
-  --surface-warm: #EFEBE2;
+  --surface-cool-3: #FFFFFF;
+  --surface-warm: #FFFFFF;
   --surface-code: #F0F8FE;
-  --grid-line: #DAD6CD;
+  --grid-line: #E3E6EA;
   --border: #D9D7D2;
   --divider: #ECEBE8;
   --code-border: #DBEEFE;
@@ -1465,10 +1465,19 @@ summary:focus-visible {
   transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
 }
 
-.soft-text-btn:hover {
+.soft-text-btn:hover:not(:disabled) {
   background: var(--surface-cool-2);
   border-color: #b9c2e8;
   color: var(--ink);
+}
+
+.soft-text-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.new-chat-btn {
+  min-height: 30px;
 }
 
 /* -------------------------------------------------------------------------- */
