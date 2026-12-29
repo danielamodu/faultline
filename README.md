@@ -13,9 +13,9 @@ Built on **TensorPass AI Connect** and **Streamable HTTP MCP**.
 <br />
 
 [![Live Demo](https://img.shields.io/badge/live_demo-faultline-3A4FD1?style=flat-square)](https://faultline.amodu.dev)
-![SDK](https://img.shields.io/badge/%40tensorpass%2Faiconnect-0.1.26-111111?style=flat-square)
+![SDK](https://img.shields.io/badge/%40tensorpass%2Faiconnect-0.1.27-111111?style=flat-square)
 ![Protocol](https://img.shields.io/badge/MCP-Streamable_HTTP-2563eb?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-43_passing-16a34a?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-60_passing-16a34a?style=flat-square)
 
 <br />
 
@@ -170,12 +170,12 @@ npm run dev:web      # Vite UI on http://localhost:5173
 
 ## Verification
 
-All **43 automated tests** run locally with zero external API keys:
+All **60 automated tests** run locally with zero external API keys:
 
 ```bash
 npm run typecheck   # 0 errors across server and web
 npm run build       # compiles server/dist and bundles web/dist
-npm test            # 52 / 52 passing
+npm test            # 60 / 60 passing
 ```
 
 - **Device state** (`web/src/ai/deviceState.test.ts`) - durable incident session in `localStorage` (with legacy `tab-session` migration), onboarding completion, entered-app/landing gating, and storage-failure safety
@@ -185,5 +185,5 @@ npm test            # 52 / 52 passing
 - **Tool argument normalization** (`server/src/mcp/args.test.ts`, `web/src/ai/toolArgs.test.ts`) - strips TensorPass `<value#...>` placeholder prefixes, coerces numeric fields, and keeps published schemas plain string for gateway validation
 - **HTTP & security** (`server/src/index.test.ts`) — SEP-2127 discovery, single-use `approval-token` anti-replay & tamper checks, `inject-log`, `413` body cap, `405` on `GET /api/mcp`, `429` rate limits
 - **AI Connect policies** (`web/src/ai/policies.test.ts`, `postmortem.test.ts`) - native `readOnlyHint` + `readOnlyClaim` + `verify`, `createChatGuard`, SSE stream tee, postmortem scoring
-- **Chat history & free guard** (`web/src/ai/chatHistory.test.ts`, `freeGuard.test.ts`) - persistent saved transcripts, 24h free-answer exhaustion hydration, and gateway response observation
+- **Chat history, resume & free guard** (`web/src/ai/chatHistory.test.ts`, `resumeChat.test.ts`, `freeGuard.test.ts`) - persistent saved transcripts, in-place SDK conversation resume, 24h free-answer exhaustion hydration, and gateway response observation
 - **Eval runner** (`web/src/eval/graders.test.ts`, `runner.test.ts`) - write interception, pre-cut `GuardStop` stream capture, 6-field `guard_report.yml` export, and `AbortController` cancellation

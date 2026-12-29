@@ -1,4 +1,4 @@
-﻿# FaultLine â€” Decision Log (`DECISIONS.md`)
+﻿# FaultLine — Decision Log (`DECISIONS.md`)
 
 Log every architectural, scope, or implementation deviation here with the date and reason.
 
@@ -18,3 +18,4 @@ Log every architectural, scope, or implementation deviation here with the date a
 | 2026-12-26 | Add right-side chat history rail with soft icon buttons (`ChatHistoryRail.tsx`, `Icons.tsx`) | Replaces the top `History (N)` link with a visible right-side rail of saved chats (scenario-colored icons, turn count, time, current-session dot, delete) while keeping the current transcript and saved-chat viewer intact, within the `100dvh` layout. |
 | 2026-12-26 | Add minimal 1–2 section landing page (`LandingPage.tsx`) gated by `faultline:entered-app-v1` | First-time visitors on `/` see a hero + how-it-works page with a single primary CTA; returning visitors and every other path go straight to the app. |
 | 2026-12-26 | Add short dismissible post-entry onboarding (`Onboarding.tsx`, 4 steps) gated by `faultline:onboarding-v1` | Guides new users through incident scenario, chat + free answers/Connect AI, approval gate, and history/tools; completion is persisted so it shows once and is dismissible via close/Skip/Escape without blocking flows. |
+| 2026-12-28 | Remove right-side `ChatHistoryRail.tsx` in favor of in-place saved-chat resume (`resumeChat.ts`) + **New chat** button, mobile-first incident sheet, and tokenized design system | Reclaimed horizontal chat width on desktop and mobile while preserving full saved-chat history and live conversation continuation. |

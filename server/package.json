@@ -8,6 +8,6 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.3",
-    "@tensorpass/aiconnect": "^0.1.26"
+    "@tensorpass/aiconnect": "0.1.27"
   }
 }

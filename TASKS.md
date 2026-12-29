@@ -203,3 +203,8 @@
   - **What to do:** Update `README.md`/`TASKS.md`/`DECISIONS.md`, commit cleanly, push, deploy `web/dist` + `server/dist` to EC2 (`/opt/faultline`), restart `faultline.service`, and verify live HTTPS (`/api/health` 200, `/favicon.svg` 200, `/faultline-mark.png` 200, `GET /api/mcp` 405).
   - **Done when:** git history clean, EC2 service active, live HTTPS assets/flows verified.
   - **Verification:** `npm run typecheck && npm run build && npm test`; deploy; live curl checks return expected codes.
+
+- [x] **T7.6 - Post-review cleanup: align SDK pin, reconcile README/SPEC/DECISIONS drift, fix Onboarding copy & instant `/app` SPA transition**
+  - **What to do:** Pin `@tensorpass/aiconnect` to `0.1.27` in `server/package.json`; update `README.md` badges & test counts (`0.1.27`, `60 / 60 passing`, `resumeChat.test.ts`); align `SPEC.md` Acceptance Criterion #2 with durable device sessions; fix UTF-8 mojibake and record history-rail removal in `DECISIONS.md`; fix `Onboarding.tsx` Step 3 operator-code location copy; make `LandingPage` `/app` links transition client-side via `history.pushState` without a full reload.
+  - **Done when:** `npm run typecheck`, `npm run build` (with `VITE_TENSORPASS_SITE_KEY`), and `npm test` (`60/60`) pass cleanly, EC2 is redeployed, and changes are pushed.
+  - **Verification:** Run `npm run typecheck && npm run build && npm test`, redeploy `web/dist` to EC2, and verify `https://faultline.amodu.dev/api/health` returns `200`.

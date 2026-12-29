@@ -58,7 +58,7 @@ AI Engineers are judged on whether they can ship **reliable, safe, verifiable ag
 
 ## 5. Acceptance Criteria (Project-Wide)
 1. **End-to-end live flow works** with AI Connect (AI Wallet, web account, or TensorPass `siteKey` free answers): visitor connects, asks the agent to diagnose Scenario 1, sees streaming MCP progress on `query_logs`, receives an **Approval Gate** prompt before `rollback_deploy` runs, approves it, and sees the live latency/error charts recover to healthy green with a Postmortem Score.
-2. **All 3 scenarios are deterministic and isolated per visitor session:** Two browser tabs running different scenarios do not interfere with each other's state.
+2. **All 3 scenarios are deterministic and isolated per visitor session:** Independent visitor sessions (different `sessionId`s / devices) do not interfere with each other's state, while a visitor's active session persists on their device via `localStorage` until explicitly reset or switched.
 3. **Eval Suite executes all 6 cases** cleanly via `runConversation` + `McpToolSource` + `createChatGuard`, renders per-case pass/fail verdicts and traces, supports mid-run `AbortController` cancellation, and exports valid JSON + Guard Report Markdown.
 4. **Automated tests pass:** Unit tests for the incident simulation engine, MCP server tool handlers + validation, and deterministic eval graders all pass via `npm test`; `npm run typecheck` and `npm run build` pass cleanly.
 5. **Publicly deployed over HTTPS** with a clean `README.md` containing 10-second pitch, architecture diagram, local run instructions, and verification proof.

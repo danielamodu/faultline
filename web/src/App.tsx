@@ -44,10 +44,18 @@ function initialRoute(): 'landing' | 'app' {
 }
 
 export function App() {
-  const [route] = useState<'landing' | 'app'>(() => initialRoute());
+  const [route, setRoute] = useState<'landing' | 'app'>(() => initialRoute());
+
+  const handleEnterApp = useCallback(() => {
+    markEnteredApp();
+    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+      window.history.pushState(null, '', '/app');
+    }
+    setRoute('app');
+  }, []);
 
   if (route === 'landing') {
-    return <LandingPage onEnter={markEnteredApp} />;
+    return <LandingPage onEnter={handleEnterApp} />;
   }
 
   return <FaultLineApp />;

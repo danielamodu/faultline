@@ -35,7 +35,7 @@ const STEPS: OnboardingStep[] = [
     icon: ShieldIcon,
     title: 'Approve anything that writes',
     copy:
-      'Rollbacks, pool-limit changes, and DB kills pause at the approval gate. DB kills also require the single-use operator code shown in the incident pane.',
+      'Rollbacks, pool-limit changes, and DB kills pause at the approval gate. DB kills also require the single-use operator code shown on the approval card.',
   },
   {
     icon: HistoryIcon,

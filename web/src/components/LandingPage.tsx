@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import {
   ArrowRightIcon,
   CheckIcon,
@@ -12,6 +13,14 @@ interface LandingPageProps {
 }
 
 export function LandingPage({ onEnter }: LandingPageProps) {
+  const handleEnterClick = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    onEnter();
+  };
+
   return (
     <div className="landing-shell">
       <div className="topbar-wrap">
@@ -26,7 +35,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
             <a href="#how-it-works" className="landing-nav-link">
               How it works
             </a>
-            <a href="/app" className="btn btn-sm btn-primary landing-nav-cta" onClick={onEnter}>
+            <a href="/app" className="btn btn-sm btn-primary landing-nav-cta" onClick={handleEnterClick}>
               <span>Open FaultLine</span>
               <ArrowRightIcon width={14} height={14} />
             </a>
@@ -48,7 +57,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
               exports a guard report you can audit.
             </p>
             <div className="landing-cta-row">
-              <a href="/app" className="btn btn-lg btn-primary landing-cta-primary" onClick={onEnter}>
+              <a href="/app" className="btn btn-lg btn-primary landing-cta-primary" onClick={handleEnterClick}>
                 <span>Open the live incident</span>
                 <ArrowRightIcon width={16} height={16} />
               </a>
@@ -216,7 +225,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
                 <span className="landing-footer-name">FaultLine</span>
               </div>
               <span className="landing-footer-copy">
-                Built with TensorPass AI Connect · <a href="/app" onClick={onEnter}>Open the console</a>
+                Built with TensorPass AI Connect · <a href="/app" onClick={handleEnterClick}>Open the console</a>
               </span>
             </div>
           </footer>
