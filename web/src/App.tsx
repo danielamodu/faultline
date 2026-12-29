@@ -46,22 +46,50 @@ function initialRoute(): 'landing' | 'app' {
 export function App() {
   const [route, setRoute] = useState<'landing' | 'app'>(() => initialRoute());
 
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    if (route === 'app' && (window.location.pathname === '/' || window.location.pathname === '')) {
+      window.history.replaceState(null, '', `/app${window.location.search}${window.location.hash}`);
+    }
+  }, [route]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+    const onPopState = () => {
+      const normalized = window.location.pathname.replace(/\/+$/, '') || '/';
+      setRoute(normalized === '/' ? 'landing' : 'app');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
   const handleEnterApp = useCallback(() => {
     markEnteredApp();
-    if (typeof window !== 'undefined' && window.location.pathname === '/') {
+    if (typeof window !== 'undefined' && window.location.pathname !== '/app') {
       window.history.pushState(null, '', '/app');
     }
     setRoute('app');
+  }, []);
+
+  const handleGoHome = useCallback(() => {
+    if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+      window.history.pushState(null, '', '/');
+    }
+    setRoute('landing');
   }, []);
 
   if (route === 'landing') {
     return <LandingPage onEnter={handleEnterApp} />;
   }
 
-  return <FaultLineApp />;
+  return <FaultLineApp onGoHome={handleGoHome} />;
 }
 
-function FaultLineApp() {
+function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
   const { state: aiState } = useAiConnect();
   const [initialSession] = useState(() => loadOrCreateSession());
   const [mode, setMode] = useState<'war-room' | 'eval'>('war-room');
@@ -228,6 +256,7 @@ function FaultLineApp() {
         onModeChange={setMode}
         incidentStatus={sim?.status ?? 'active'}
         onShowGuide={() => setShowOnboarding(true)}
+        onGoHome={onGoHome}
       />
 
       {mode === 'war-room' ? (

@@ -208,3 +208,8 @@
   - **What to do:** Pin `@tensorpass/aiconnect` to `0.1.27` in `server/package.json`; update `README.md` badges & test counts (`0.1.27`, `60 / 60 passing`, `resumeChat.test.ts`); align `SPEC.md` Acceptance Criterion #2 with durable device sessions; fix UTF-8 mojibake and record history-rail removal in `DECISIONS.md`; fix `Onboarding.tsx` Step 3 operator-code location copy; make `LandingPage` `/app` links transition client-side via `history.pushState` without a full reload.
   - **Done when:** `npm run typecheck`, `npm run build` (with `VITE_TENSORPASS_SITE_KEY`), and `npm test` (`60/60`) pass cleanly, EC2 is redeployed, and changes are pushed.
   - **Verification:** Run `npm run typecheck && npm run build && npm test`, redeploy `web/dist` to EC2, and verify `https://faultline.amodu.dev/api/health` returns `200`.
+
+- [x] **T7.7 - Keep console URL on `/app` and link HeaderBar logo back to `/` landing page**
+  - **What to do:** Keep first-visit-only landing gating on `/`, normalize returning-visitor console visits from `/` to `/app` via `history.replaceState` (preserving query/hash for OAuth callbacks), wire `popstate` back/forward handling, and turn the `HeaderBar` brand mark into an `<a href="/">` link that navigates back to `LandingPage`.
+  - **Done when:** First-time `/` shows landing, returning `/` lands on `/app`, clicking the header logo opens `/` landing cleanly, `typecheck`/`build`/`test` (`60/60`) pass, and EC2 is redeployed.
+  - **Verification:** Run `npm run typecheck && VITE_TENSORPASS_SITE_KEY=tpk_hJIi8XqMwnB6WcZ-ufrAZdMP npm run build -w web && npm test`, redeploy `web/dist` to EC2, and verify `https://faultline.amodu.dev/api/health` returns `200`.

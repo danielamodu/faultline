@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent as ReactMouseEvent } from 'react';
 import { BrandMark, useAiConnect } from '@tensorpass/aiconnect-react';
 import type { IncidentStatus } from '../types.ts';
 import { ChevronDownIcon, HelpIcon } from './Icons.tsx';
@@ -8,9 +9,10 @@ interface HeaderBarProps {
   onModeChange: (mode: 'war-room' | 'eval') => void;
   incidentStatus: IncidentStatus;
   onShowGuide: () => void;
+  onGoHome: () => void;
 }
 
-export function HeaderBar({ mode, onModeChange, incidentStatus, onShowGuide }: HeaderBarProps) {
+export function HeaderBar({ mode, onModeChange, incidentStatus, onShowGuide, onGoHome }: HeaderBarProps) {
   const { client, state, openPicker } = useAiConnect();
   const connectedAccount = state.status === 'connected' ? state : null;
   const freeSession = state.status === 'noWallet' && state.free?.session ? state.free : null;
@@ -55,15 +57,23 @@ export function HeaderBar({ mode, onModeChange, incidentStatus, onShowGuide }: H
     openPicker();
   };
 
+  const handleHomeClick = (event: ReactMouseEvent<HTMLAnchorElement>) => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+      return;
+    }
+    event.preventDefault();
+    onGoHome();
+  };
+
   return (
     <div className="topbar-wrap">
       <header className="topbar frame">
-        <div className="brand-group">
+        <a href="/" className="brand-group brand-link" aria-label="FaultLine home" onClick={handleHomeClick}>
           <span className={`brand-square ${incidentStatus === 'recovered' ? 'recovered' : ''}`}>
             <img src="/favicon.svg?v=3" alt="" className="brand-logo" width={24} height={24} />
           </span>
           <span className="brand-name">FaultLine</span>
-        </div>
+        </a>
 
         <nav className="mode-nav" aria-label="View">
           <button
