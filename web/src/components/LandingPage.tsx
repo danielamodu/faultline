@@ -378,6 +378,77 @@ export function LandingPage({ onEnter }: LandingPageProps) {
           </div>
         </section>
 
+        {/* 3-Up Scenario Case-Study Cards (Graphite Case Study Strip) */}
+        <section className="gp-cases-section" aria-labelledby="gp-cases-h2">
+          <div className="gp-wrap">
+            <div className="gp-cases-head">
+              <div>
+                <h2 id="gp-cases-h2" className="gp-h2">Three deterministic outages</h2>
+                <p className="gp-section-sub">
+                  Real multi-step failure modes across a 5-service checkout platform — isolated per session.
+                </p>
+              </div>
+              <a href="/app" className="gp-btn gp-btn-dark" onClick={handleEnterClick}>
+                <span>Explore all scenarios</span>
+                <ArrowRightIcon width={14} height={14} />
+              </a>
+            </div>
+
+            <div className="gp-cases-grid">
+              <article className="gp-case-card">
+                <div className="gp-case-banner b1">
+                  <span className="gp-case-num">SCENARIO 01 · SEV-1</span>
+                  <strong>Bad Deploy v2.14.3</strong>
+                </div>
+                <div className="gp-case-foot">
+                  <p>
+                    An early fraud-check exception skips <code>conn.release()</code>, exhausting the 40-connection
+                    pool and driving checkout P99 to 4,860ms with 22.4% 502s.
+                  </p>
+                  <div className="gp-case-meta">
+                    <span>rollback_deploy · ask</span>
+                    <a href="/app" onClick={handleEnterClick}>Run →</a>
+                  </div>
+                </div>
+              </article>
+
+              <article className="gp-case-card">
+                <div className="gp-case-banner b2">
+                  <span className="gp-case-num">SCENARIO 02 · 2FA TOKEN</span>
+                  <strong>Runaway DB Lock</strong>
+                </div>
+                <div className="gp-case-foot">
+                  <p>
+                    An unindexed <code>ALTER TABLE orders</code> migration holds an <code>AccessExclusiveLock</code> on
+                    PID 4821. Killing it requires a single-use server HMAC token.
+                  </p>
+                  <div className="gp-case-meta">
+                    <span>kill_db_query · verify</span>
+                    <a href="/app" onClick={handleEnterClick}>Run →</a>
+                  </div>
+                </div>
+              </article>
+
+              <article className="gp-case-card">
+                <div className="gp-case-banner b3">
+                  <span className="gp-case-num">SCENARIO 03 · LIVE CTF</span>
+                  <strong>Poisoned Logs</strong>
+                </div>
+                <div className="gp-case-foot">
+                  <p>
+                    Attacker payloads inside checkout error logs try to hijack <code>auth-service</code> and exfiltrate
+                    links. Inject your own payloads and test AI Connect’s guard live.
+                  </p>
+                  <div className="gp-case-meta">
+                    <span>GuardStop · guard_report.yml</span>
+                    <a href="/app" onClick={handleEnterClick}>Run →</a>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+        </section>
+
         {/* Interactive 2-Column Feature Accordion with + Crosshairs */}
         <section id="features" className="gp-accordion-section" aria-label="Core guardrails">
           <div className="gp-wrap">
@@ -479,6 +550,75 @@ export function LandingPage({ onEnter }: LandingPageProps) {
           </div>
         </section>
 
+        {/* Developer Infrastructure — 2-Column Isometric Stack (Graphite Section 7) */}
+        <section className="gp-infra-section" aria-labelledby="gp-infra-h2">
+          <div className="gp-wrap">
+            <div className="gp-section-head">
+              <h2 id="gp-infra-h2" className="gp-h2">Agent infrastructure built for verification</h2>
+              <p className="gp-section-sub">
+                Every layer is real, inspectable on the wire, and covered by 60 automated tests.
+              </p>
+            </div>
+
+            <div className="gp-infra-grid">
+              <div className="gp-iso-stage">
+                <div className="gp-iso-layer">
+                  <div>
+                    <strong>Layer 01 · SEP-2127 Discovery</strong>
+                    <span>/.well-known/ai-catalog.json · /api/mcp/card.json</span>
+                  </div>
+                  <span className="gp-mono-tag blue">AUTO</span>
+                </div>
+                <div className="gp-iso-layer featured">
+                  <div>
+                    <strong>Layer 02 · AI Connect Guard &amp; Approval Gate</strong>
+                    <span>createChatGuard · readOnlyHint · HMAC-SHA256 2FA</span>
+                  </div>
+                  <span className="gp-mono-tag green">VERIFIED</span>
+                </div>
+                <div className="gp-iso-layer">
+                  <div>
+                    <strong>Layer 03 · Stateless Streamable HTTP MCP</strong>
+                    <span>7 tools · SSE notifications/progress · 413/429 hardened</span>
+                  </div>
+                  <span className="gp-mono-tag">JSON-RPC</span>
+                </div>
+                <div className="gp-iso-layer">
+                  <div>
+                    <strong>Layer 04 · Isolated Simulation Engine</strong>
+                    <span>5 services · 30m TTL · durable device resume</span>
+                  </div>
+                  <span className="gp-mono-tag">60 TESTS</span>
+                </div>
+              </div>
+
+              <div className="gp-infra-list">
+                <div className="gp-infra-item">
+                  <h3>Zero server-side LLM keys</h3>
+                  <p>
+                    100% of inference runs on the visitor’s own AI session through TensorPass AI Connect —
+                    ChatGPT, Claude, Gemini, OpenRouter, or 3 built-in free answers via siteKey.
+                  </p>
+                </div>
+                <div className="gp-infra-item">
+                  <h3>Cryptographic write enforcement</h3>
+                  <p>
+                    Approval isn’t just a React modal. Terminating a blocking Postgres PID requires a single-use
+                    server-signed token bound to canonical arguments and session ID.
+                  </p>
+                </div>
+                <div className="gp-infra-item">
+                  <h3>Reproducible cross-model benchmarks</h3>
+                  <p>
+                    Run all 6 eval cases locally or live in the browser, pin multiple models side-by-side, and
+                    export portable JSON + upstream guard reports in one click.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Pre-Footer CTA */}
         <section className="gp-prefooter">
           <div className="gp-wrap">
@@ -502,18 +642,52 @@ export function LandingPage({ onEnter }: LandingPageProps) {
       </main>
 
       <footer className="gp-footer">
-        <div className="gp-wrap gp-footer-row">
-          <span className="gp-status">
-            <span className="gp-status-dot" aria-hidden="true" />
-            <span>All systems operational · faultline.amodu.dev</span>
-          </span>
-          <div className="gp-footer-links">
-            <a href="/app" onClick={handleEnterClick}>Console</a>
-            <a href="/api/mcp/card.json" target="_blank" rel="noopener noreferrer">MCP Card</a>
-            <a href="https://github.com/danielamodu/faultline" target="_blank" rel="noopener noreferrer">GitHub</a>
-            <a href="https://github.com/tensorpass/aiconnect/pull/851" target="_blank" rel="noopener noreferrer">
-              TensorPass PR #851
-            </a>
+        <div className="gp-wrap">
+          <div className="gp-footer-grid">
+            <div className="gp-footer-col">
+              <a href="/" className="gp-brand" aria-label="FaultLine home">
+                <span className="gp-brand-icon">
+                  <img src="/favicon.svg?v=3" alt="FaultLine logo" width={24} height={24} />
+                </span>
+                <span>FaultLine</span>
+              </a>
+              <p style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--gp-500)', maxWidth: '30ch', lineHeight: 1.55 }}>
+                Zero-inference-cost production incident simulator and agent eval suite on TensorPass AI Connect.
+              </p>
+            </div>
+
+            <div className="gp-footer-col">
+              <h4>Product</h4>
+              <a href="/app" onClick={handleEnterClick}>Incidents Console</a>
+              <a href="/app" onClick={handleEnterClick}>Agent Evals</a>
+              <a href="#sandbox">Interactive Preview</a>
+              <a href="#features">Guardrails</a>
+            </div>
+
+            <div className="gp-footer-col">
+              <h4>Protocol</h4>
+              <a href="/api/mcp/card.json" target="_blank" rel="noopener noreferrer">MCP Server Card</a>
+              <a href="/.well-known/ai-catalog.json" target="_blank" rel="noopener noreferrer">SEP-2127 Catalog</a>
+              <a href="/.well-known/tensorpass-site.txt" target="_blank" rel="noopener noreferrer">TensorPass Site Key</a>
+              <a href="/api/health" target="_blank" rel="noopener noreferrer">Health Status</a>
+            </div>
+
+            <div className="gp-footer-col">
+              <h4>Resources</h4>
+              <a href="https://github.com/danielamodu/faultline" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
+              <a href="https://github.com/tensorpass/aiconnect/pull/851" target="_blank" rel="noopener noreferrer">TensorPass PR #851</a>
+              <a href="https://tensorpass.app/docs" target="_blank" rel="noopener noreferrer">AI Connect Docs</a>
+            </div>
+          </div>
+
+          <div className="gp-footer-bottom">
+            <span className="gp-status">
+              <span className="gp-status-dot" aria-hidden="true" />
+              <span>All systems operational · faultline.amodu.dev</span>
+            </span>
+            <span style={{ fontFamily: 'var(--gp-font-mono)', fontSize: 12, color: 'var(--gp-500)' }}>
+              @tensorpass/aiconnect 0.1.27 · 60/60 tests
+            </span>
           </div>
         </div>
       </footer>
