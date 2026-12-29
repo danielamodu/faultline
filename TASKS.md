@@ -213,3 +213,12 @@
   - **What to do:** Keep first-visit-only landing gating on `/`, normalize returning-visitor console visits from `/` to `/app` via `history.replaceState` (preserving query/hash for OAuth callbacks), wire `popstate` back/forward handling, and turn the `HeaderBar` brand mark into an `<a href="/">` link that navigates back to `LandingPage`.
   - **Done when:** First-time `/` shows landing, returning `/` lands on `/app`, clicking the header logo opens `/` landing cleanly, `typecheck`/`build`/`test` (`60/60`) pass, and EC2 is redeployed.
   - **Verification:** Run `npm run typecheck && VITE_TENSORPASS_SITE_KEY=tpk_hJIi8XqMwnB6WcZ-ufrAZdMP npm run build -w web && npm test`, redeploy `web/dist` to EC2, and verify `https://faultline.amodu.dev/api/health` returns `200`.
+
+---
+
+## Milestone 8: Luminous Cobalt Editorial Redesign (Stripe × Resend)
+
+- [x] **T8.1 — Redesign Landing Page (`LandingPage.tsx`, `index.html`, `styles.css`) in the Luminous Cobalt Editorial direction (Stripe × Resend)**
+  - **What to do:** Study `resend.com` and `stripe.com` design craft first. Upgrade display/body typography (`Plus Jakarta Sans` + `IBM Plex Mono`), unify cool-slate neutral surfaces (`#FFFFFF`, `#F8FAFC`, `#E2E8F0`, `#0A0F1E`) with luminous `#3A4FD1` → `#4C93C9` cobalt atmospheric mesh gradients, rebuild `LandingPage.tsx` with a refined minimal topbar, editorial hero over soft cobalt sky-wash, interactive 3-scenario live-feel console preview window (`Bad Deploy`, `DB Lock · 2FA`, `Poisoned Logs` with real MCP tool names & wire states), asymmetric 2-column architectural bento (wire-level safety anatomy + AI Connect zero-cost inference + cross-model eval matrix), deep-cobalt gradient closing CTA band, and clean 1-line footer.
+  - **Done when:** Landing page renders crisply on desktop and mobile with zero broken links, zero horizontal overflow, full keyboard/reduced-motion support, `typecheck`/`build`/`test` (`60/60`) pass, and live `https://faultline.amodu.dev` is visually verified.
+  - **Verification:** Run `npm run typecheck && VITE_TENSORPASS_SITE_KEY=tpk_hJIi8XqMwnB6WcZ-ufrAZdMP npm run build -w web && npm test`, redeploy `web/dist` to EC2, and visually inspect the live landing page.
