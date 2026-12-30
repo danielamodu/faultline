@@ -63,8 +63,8 @@ function SparkChart({
 
   return (
     <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="56" role="img" aria-label="Metric trend">
-      <line x1={padX} y1={height - padY} x2={width - padX} y2={height - padY} stroke="#DAD6CD" />
-      {areaPoints && <polygon points={areaPoints} fill={color} fillOpacity="0.09" />}
+      <line x1={padX} y1={height - padY} x2={width - padX} y2={height - padY} stroke="#222222" />
+      {areaPoints && <polygon points={areaPoints} fill={color} fillOpacity="0.16" />}
       <polyline
         fill="none"
         stroke={color}
@@ -112,7 +112,7 @@ export function TelemetryPanel({
   const checkout = sim.services['checkout-service'];
   const latestCheckout = checkout.metrics[checkout.metrics.length - 1];
   const isHealthy = sim.status === 'recovered';
-  const chartColor = isHealthy ? '#0F6B3A' : sim.status === 'mitigated' ? '#B45309' : '#C92A2A';
+  const chartColor = isHealthy ? '#4ADE80' : sim.status === 'mitigated' ? '#FBBF24' : '#EF4444';
   const customLogCount = sim.logs.filter((entry) => entry.id.startsWith('log-custom-')).length;
 
   const submitInjection = async (rawPayload: string) => {

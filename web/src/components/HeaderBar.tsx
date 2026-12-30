@@ -70,7 +70,10 @@ export function HeaderBar({ mode, onModeChange, incidentStatus, onShowGuide, onG
       <header className="topbar frame">
         <a href="/" className="brand-group brand-link" aria-label="FaultLine home" onClick={handleHomeClick}>
           <span className={`brand-square ${incidentStatus === 'recovered' ? 'recovered' : ''}`}>
-            <img src="/favicon.svg?v=3" alt="" className="brand-logo" width={24} height={24} />
+            <svg width="22" height="22" viewBox="162 162 1676 1676" fill="none" aria-hidden="true">
+              <path d="M1255 344 L1758 1203 L1230 1203 L966 1655 L488 1655 Z" fill="#60A5FA" />
+              <path d="M483 790 L873 790 L631 1203 L242 1203 Z" fill="#3A4FD1" />
+            </svg>
           </span>
           <span className="brand-name">FaultLine</span>
         </a>

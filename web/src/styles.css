@@ -1,17 +1,18 @@
-/* FaultLine UI — Architectural Paper, Stone, Graphite, Indigo & Sky system */
+/* FaultLine UI — Graphite Dark Monochrome System (#0A0A0A) */
 
 :root {
-  --bg: #FFFFFF;
-  --surface-elevated: #FFFFFF;
-  --surface-cool: #F4F7FF;
-  --surface-cool-2: #E4EBFE;
-  --surface-cool-3: #FFFFFF;
-  --surface-warm: #FFFFFF;
-  --surface-code: #F0F8FE;
-  --grid-line: #E3E6EA;
-  --border: #D5DAE3;
-  --divider: #E9EDF2;
-  --code-border: #DBEEFE;
+  color-scheme: dark;
+  --bg: #0A0A0A;
+  --surface-elevated: #111111;
+  --surface-cool: #131313;
+  --surface-cool-2: #1C1C1C;
+  --surface-cool-3: #141414;
+  --surface-warm: #0E0E0E;
+  --surface-code: #0D1119;
+  --grid-line: #1F1F1F;
+  --border: #262626;
+  --divider: #191919;
+  --code-border: rgba(96, 165, 250, 0.22);
 
   /* Spacing scale (4px base) */
   --space-1: 4px;
@@ -24,45 +25,44 @@
 
   /* Radius scale: cards share one radius, interactive pills stay pill */
   --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
   --radius-pill: 99px;
 
-  /* Status accents (single source; were hardcoded per-component) */
-  --red-ink: #B42318;
-  --red-border: #FCA5A5;
-  --blue-border: #B5DDFF;
-  --accent-border: #C9D1F0;
-  --ink-hover: #2B292A;
+  /* Status accents */
+  --red-ink: #F87171;
+  --red-border: rgba(248, 113, 113, 0.28);
+  --blue-border: rgba(96, 165, 250, 0.28);
+  --accent-border: rgba(96, 165, 250, 0.35);
+  --ink-hover: #FFFFFF;
 
   /* Elevation + focus ring */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 24px 60px rgba(31, 30, 28, 0.22);
-  --shadow-sheet: 0 -18px 50px rgba(31, 30, 28, 0.18);
-  --shadow-board: 0 24px 50px -28px rgba(31, 30, 28, 0.35);
-  --focus-ring: 0 0 0 3px rgba(58, 79, 209, 0.1);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.65);
+  --shadow-lg: 0 28px 70px rgba(0, 0, 0, 0.8);
+  --shadow-sheet: 0 -18px 50px rgba(0, 0, 0, 0.72);
+  --shadow-board: 0 24px 50px -28px rgba(0, 0, 0, 0.85);
+  --focus-ring: 0 0 0 3px rgba(96, 165, 250, 0.16);
 
-  --ink: #1F1E1C;
-  --ink-soft: #6B6F76;
-  --ink-meta: #4F5359;
+  --ink: #FAFAFA;
+  --ink-soft: #A1A1A1;
+  --ink-meta: #737373;
   --accent: #3A4FD1;
-  --accent-hover: #3245AC;
-  --accent-pale: #FEE2E2;
-  --sky: #4C93C9;
-  --sky-ink: #1E5780;
+  --accent-hover: #4F63E8;
+  --accent-pale: rgba(248, 113, 113, 0.1);
+  --sky: #60A5FA;
+  --sky-ink: #93C5FD;
 
-  --green-ink: #0F6B3A;
-  --green-bg: #E7FCEF;
-  --green-border: #86EFAC;
-  --amber-ink: #8A4B00;
-  --amber-bg: #FFFDE6;
-  --amber-border: #F5D061;
+  --green-ink: #4ADE80;
+  --green-bg: rgba(74, 222, 128, 0.1);
+  --green-border: rgba(74, 222, 128, 0.28);
+  --amber-ink: #FBBF24;
+  --amber-bg: rgba(251, 191, 36, 0.1);
+  --amber-border: rgba(251, 191, 36, 0.28);
 
-  /* Type scale (px): 10 micro-label · 11 · 12 · 13 · 14 body · 16 · 18 · 20 · clamp() display.
-     Faces: Space Grotesk display, IBM Plex Sans UI/body, IBM Plex Mono data/labels. */
-  --ff-heading: 'Space Grotesk', system-ui, -apple-system, sans-serif;
-  --ff-body: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  /* Type scale matching Landing Page */
+  --ff-heading: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --ff-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
   --ff-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -152,10 +152,11 @@ summary:focus-visible {
 }
 
 .brand-square {
-  width: 26px;
-  height: 26px;
-  background: #ffffff;
-  border: 1px solid var(--border);
+  width: 24px;
+  height: 24px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -169,8 +170,7 @@ summary:focus-visible {
 }
 
 .brand-square.recovered {
-  border-color: var(--green-ink);
-  box-shadow: 0 0 0 1px var(--green-ink);
+  box-shadow: 0 0 0 1px rgba(74, 222, 128, 0.45), 0 0 12px rgba(74, 222, 128, 0.28);
 }
 
 .brand-name {
@@ -183,10 +183,11 @@ summary:focus-visible {
 .mode-nav {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: var(--surface-cool-2);
+  gap: 3px;
+  background: #141414;
   padding: 3px;
   border: 1px solid var(--border);
+  border-radius: 8px;
 }
 
 .mode-tab {
@@ -197,6 +198,7 @@ summary:focus-visible {
   font-size: 13px;
   font-weight: 500;
   padding: 5px 14px;
+  border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
   transition: background 150ms ease, color 150ms ease;
@@ -207,7 +209,7 @@ summary:focus-visible {
 }
 
 .mode-tab.active {
-  background: var(--bg);
+  background: #242424;
   color: var(--ink);
   box-shadow: var(--shadow-sm);
 }
@@ -247,8 +249,8 @@ summary:focus-visible {
   gap: 8px;
   font-family: var(--ff-mono);
   font-size: 12px;
-  border-color: var(--ink);
-  background: var(--bg);
+  border-color: var(--border);
+  background: #141414;
 }
 
 .header-connect-group {
@@ -285,8 +287,10 @@ summary:focus-visible {
   top: calc(100% + 8px);
   right: 0;
   min-width: 220px;
-  background: var(--bg);
-  border: 1px solid var(--ink);
+  background: #111111;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
   box-shadow: var(--shadow-md);
   z-index: 60;
   display: flex;
@@ -390,7 +394,7 @@ summary:focus-visible {
   cursor: not-allowed;
 }
 
-/* Buttons — stable pill shape; hover changes color only, never geometry */
+/* Buttons — Graphite monochrome dark & luminous white primary */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -400,61 +404,63 @@ summary:focus-visible {
   font-weight: 500;
   line-height: 1;
   padding: 9px 16px;
-  border-radius: var(--radius-pill);
+  border-radius: 8px;
   border: 1px solid var(--border);
-  background: var(--bg);
+  background: #171717;
   color: var(--ink);
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: background 150ms ease, border-color 150ms ease;
+  transition: background 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
 }
 
 .btn:hover:not(:disabled) {
-  background: var(--surface-cool-2);
-  border-color: var(--ink);
+  background: #232323;
+  border-color: #404040;
 }
 
 .btn:disabled {
-  background: var(--surface-cool-2);
+  background: #141414;
   color: var(--ink-meta);
   border-color: var(--grid-line);
   cursor: not-allowed;
 }
 
 .btn-primary {
-  background: var(--ink);
-  color: #ffffff;
-  border-color: var(--ink);
+  background: #FAFAFA;
+  color: #0A0A0A;
+  border-color: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 0 1px rgba(147, 197, 253, 0.2), 0 0 16px -3px rgba(96, 165, 250, 0.28);
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: var(--ink-hover);
-  border-color: var(--ink-hover);
-  color: #ffffff;
+  background: #FFFFFF;
+  border-color: #FFFFFF;
+  color: #0A0A0A;
+  box-shadow: 0 0 0 1px rgba(147, 197, 253, 0.4), 0 0 22px -2px rgba(96, 165, 250, 0.42);
 }
 
 .btn-accent {
   background: var(--accent);
-  color: #ffffff;
+  color: #FFFFFF;
   border-color: var(--accent);
 }
 
 .btn-accent:hover:not(:disabled) {
   background: var(--accent-hover);
   border-color: var(--accent-hover);
-  color: #ffffff;
+  color: #FFFFFF;
 }
 
 .btn-secondary {
-  background: var(--surface-cool-3);
+  background: #141414;
   color: var(--ink);
-  border-color: transparent;
+  border-color: var(--border);
 }
 
 .btn-secondary:hover:not(:disabled) {
-  background: var(--surface-cool-2);
-  border-color: var(--border);
+  background: #202020;
+  border-color: #3a3a3a;
 }
 
 .btn-sm {
@@ -1028,8 +1034,8 @@ summary:focus-visible {
 }
 
 .composer:focus-within {
-  border-color: var(--accent);
-  background: #ffffff;
+  border-color: rgba(96, 165, 250, 0.55);
+  background: #141414;
   box-shadow: var(--focus-ring);
 }
 
@@ -1070,17 +1076,17 @@ summary:focus-visible {
 
 .composer-send {
   border: none;
-  background: var(--accent);
-  color: #ffffff;
+  background: #FAFAFA;
+  color: #0A0A0A;
 }
 
 .composer-send:hover:not(:disabled) {
-  background: var(--accent-hover);
+  background: #FFFFFF;
 }
 
 .composer-send:disabled {
-  background: var(--surface-cool-2);
-  color: #9aa3c7;
+  background: #1f1f1f;
+  color: #525252;
   cursor: not-allowed;
 }
 
@@ -1457,13 +1463,13 @@ summary:focus-visible {
 
 .soft-icon-btn:hover:not(:disabled) {
   background: var(--surface-cool-2);
-  border-color: #b9c2e8;
-  color: var(--accent);
+  border-color: #3a3a3a;
+  color: var(--ink);
 }
 
 .soft-icon-btn:focus-visible,
 .soft-text-btn:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--sky);
   outline-offset: 2px;
 }
 
@@ -1473,9 +1479,9 @@ summary:focus-visible {
 }
 
 .soft-icon-btn.danger:hover:not(:disabled) {
-  background: #FEE2E2;
-  border-color: #FCA5A5;
-  color: #B42318;
+  background: rgba(248, 113, 113, 0.12);
+  border-color: rgba(248, 113, 113, 0.35);
+  color: #F87171;
 }
 
 .soft-icon-badge {
@@ -1516,7 +1522,7 @@ summary:focus-visible {
 
 .soft-text-btn:hover:not(:disabled) {
   background: var(--surface-cool-2);
-  border-color: #b9c2e8;
+  border-color: #3a3a3a;
   color: var(--ink);
 }
 
@@ -1585,7 +1591,7 @@ summary:focus-visible {
 
 .incident-context-btn:hover {
   background: var(--surface-cool-2);
-  border-color: #b9c2e8;
+  border-color: #3a3a3a;
 }
 
 .incident-context-btn svg {
@@ -1597,19 +1603,19 @@ summary:focus-visible {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #c92a2a;
-  box-shadow: 0 0 0 3px rgba(201, 42, 42, 0.12);
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.6);
   flex-shrink: 0;
 }
 
 .incident-context-dot.mitigated {
-  background: #b45309;
-  box-shadow: 0 0 0 3px rgba(180, 83, 9, 0.12);
+  background: #fbbf24;
+  box-shadow: 0 0 8px rgba(251, 191, 36, 0.5);
 }
 
 .incident-context-dot.recovered {
   background: var(--green-ink);
-  box-shadow: 0 0 0 3px rgba(15, 107, 58, 0.12);
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.5);
 }
 
 

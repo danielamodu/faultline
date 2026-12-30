@@ -221,9 +221,10 @@ export function LandingPage({ onEnter }: LandingPageProps) {
       <div className="gp-header-wrap">
         <header className="gp-header gp-wrap">
           <a href="/" className="gp-brand" aria-label="FaultLine home">
-            <span className="gp-brand-icon">
-              <img src="/favicon.svg?v=3" alt="FaultLine logo" width={24} height={24} />
-            </span>
+            <svg width="22" height="22" viewBox="162 162 1676 1676" fill="none" aria-hidden="true">
+              <path d="M1255 344 L1758 1203 L1230 1203 L966 1655 L488 1655 Z" fill="#60A5FA" />
+              <path d="M483 790 L873 790 L631 1203 L242 1203 Z" fill="#3A4FD1" />
+            </svg>
             <span>FaultLine</span>
           </a>
 
