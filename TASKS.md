@@ -307,3 +307,8 @@
   - **What to do:** Dial down oversized mobile text in `web/src/console.css` (welcome heading `20px`, chat messages `13.5px`, sidebar items `13px`, suggestion cards `12.5px`, keeping `16px` on inputs to prevent iOS zoom); overhaul `<= 640px` and `<= 420px` rules in `web/src/landing.css` with generous `20px` side margins, refined mobile type scale (`32px` H1, `26px` H2, `15px` hero sub), airy card spacing, non-truncating trace rows & stack architecture rows, and clean mobile `AnimatedBeamWire` spacing.
   - **Done when:** Both `/` and `/app` feel spacious, calm, and properly scaled on `360px–430px` phones, `typecheck`/`build`/`test` (`61/61`) pass, and EC2 serves the updated bundle.
   - **Verification:** Run `npm run typecheck`, `VITE_TENSORPASS_SITE_KEY=tpk_hJIi8XqMwnB6WcZ-ufrAZdMP npm run build -w web`, `npm test`, deploy `web/dist` to EC2, and verify `https://faultline.amodu.dev/api/health` returns `200`.
+
+- [x] **T8.19 — Add `@tensorpass/aiconnect` Coverage Matrix and Field Notes & Upstream SDK Feedback to `README.md`**
+  - **What to do:** Update `README.md` with a 9-row `@tensorpass/aiconnect@0.1.27` coverage matrix linking each primitive to its implementation and tests, update test badge to `61 passing`, and add a concise Field Notes & Upstream SDK Feedback section documenting the 4 real edge cases solved in FaultLine.
+  - **Done when:** `README.md` renders cleanly with accurate file links and test counts (`61 / 61`), and changes are committed & pushed.
+  - **Verification:** Review `README.md` diff and push to `origin/main`.

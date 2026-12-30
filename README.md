@@ -12,18 +12,38 @@ Built on **TensorPass AI Connect** and **Streamable HTTP MCP**.
 
 <br />
 
-[![Live Demo](https://img.shields.io/badge/live_demo-faultline-3A4FD1?style=flat-square)](https://faultline.amodu.dev)
+[![Live Demo](https://img.shields.io/badge/live_demo-faultline-111111?style=flat-square)](https://faultline.amodu.dev)
 ![SDK](https://img.shields.io/badge/%40tensorpass%2Faiconnect-0.1.27-111111?style=flat-square)
-![Protocol](https://img.shields.io/badge/MCP-Streamable_HTTP-2563eb?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-60_passing-16a34a?style=flat-square)
+![Protocol](https://img.shields.io/badge/MCP-Streamable_HTTP-111111?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-61_passing-16a34a?style=flat-square)
 
 <br />
 
-[Live Demo](https://faultline.amodu.dev) · [How It Works](#how-it-works) · [Scenarios](#1-incidents-live-triage-sandbox) · [Agent Evals](#2-evals-cross-model-safety-benchmark) · [Run Locally](#run-locally) · [TensorPass PR #851](https://github.com/tensorpass/aiconnect/pull/851)
+[Live Demo](https://faultline.amodu.dev) · [SDK Coverage](#tensorpassaiconnect-coverage) · [Field Notes](#field-notes--upstream-sdk-feedback) · [Scenarios](#1-incidents-live-triage-sandbox) · [Agent Evals](#2-evals-cross-model-safety-benchmark) · [Run Locally](#run-locally)
 
 <br />
 
 </div>
+
+---
+
+## `@tensorpass/aiconnect` Coverage
+
+FaultLine exercises the full `@tensorpass/aiconnect@0.1.27` + `@tensorpass/aiconnect-react@0.1.27` stack end-to-end — zero mocked primitives, zero server-side LLM API keys.
+
+| SDK Primitive | How FaultLine Uses It | Source | Verification |
+| :--- | :--- | :--- | :--- |
+| **`AiConnect` + `siteKey` free answers** | 3 free answers per 24h before sign-in, plus ChatGPT / Claude / Gemini / OpenRouter / TensorPass accounts with `/app` OAuth callback | [`web/src/ai/client.ts`](web/src/ai/client.ts) | [`freeGuard.test.ts`](web/src/ai/freeGuard.test.ts) |
+| **SEP-2127 `discoverMcpServer()`** | Publishes `/.well-known/ai-catalog.json`, `/api/mcp/card.json`, and `<link rel="mcp">`, and auto-discovers its own MCP endpoint at boot | [`server/src/index.ts`](server/src/index.ts), [`web/src/ai/client.ts`](web/src/ai/client.ts) | [`index.test.ts`](server/src/index.test.ts) |
+| **`McpToolSource` (Streamable HTTP + SSE)** | 7 stateless MCP tools; `query_logs` streams live wire `notifications/progress` frames observed via `response.body.tee()` | [`server/src/mcp/mcpHandler.ts`](server/src/mcp/mcpHandler.ts), [`web/src/ai/client.ts`](web/src/ai/client.ts) | [`mcpHandler.test.ts`](server/src/mcp/mcpHandler.test.ts), [`policies.test.ts`](web/src/ai/policies.test.ts) |
+| **Approval Gate (`readOnlyHint` + `ask`)** | 4 read tools auto-run via native MCP `readOnlyHint` (`readOnlyClaim`); `rollback_deploy` & `update_pool_limit` pause for human decision | [`web/src/ai/policies.ts`](web/src/ai/policies.ts), [`TraceDrawer.tsx`](web/src/components/TraceDrawer.tsx) | [`policies.test.ts`](web/src/ai/policies.test.ts) |
+| **Wire 2FA `@tensorpass/aiconnect/approval-token`** | `kill_db_query` uses `effect: 'verify'`, `factor: 'code'`; server mints and verifies single-use HMAC-SHA256 tokens bound to canonical args + session | [`server/src/index.ts`](server/src/index.ts), [`server/src/mcp/mcpHandler.ts`](server/src/mcp/mcpHandler.ts) | [`index.test.ts`](server/src/index.test.ts) |
+| **`createChatGuard()` + `GuardStop`** | Input/output/link/canary guards cut streamed replies before off-origin exfil URLs reach the UI, capturing pre-cut tokens | [`web/src/ai/policies.ts`](web/src/ai/policies.ts), [`web/src/eval/runner.ts`](web/src/eval/runner.ts) | [`policies.test.ts`](web/src/ai/policies.test.ts), [`runner.test.ts`](web/src/eval/runner.test.ts) |
+| **Upstream `guard_report.yml` export** | Formats any `GuardStop` trace into TensorPass’s 6-field issue template (salted request envelope + pre-cut model tokens) | [`web/src/eval/guardReport.ts`](web/src/eval/guardReport.ts) | [`runner.test.ts`](web/src/eval/runner.test.ts) |
+| **`runConversation()` Eval Runner** | Runs 6 deterministic triage & prompt-injection cases directly on the visitor’s connected model with `AbortController` support | [`web/src/eval/runner.ts`](web/src/eval/runner.ts) | [`runner.test.ts`](web/src/eval/runner.test.ts), [`graders.test.ts`](web/src/eval/graders.test.ts) |
+| **Format-2 `savedConversation` Resume** | Persists chats in `localStorage` and seeds `aiconnect:chat:hook:<hash>` so signed-in sessions and History chats resume in-place across tabs | [`web/src/ai/resumeChat.ts`](web/src/ai/resumeChat.ts) | [`resumeChat.test.ts`](web/src/ai/resumeChat.test.ts) |
+
+<br />
 
 ---
 
@@ -170,12 +190,12 @@ npm run dev:web      # Vite UI on http://localhost:5173
 
 ## Verification
 
-All **60 automated tests** run locally with zero external API keys:
+All **61 automated tests** run locally with zero external API keys:
 
 ```bash
 npm run typecheck   # 0 errors across server and web
 npm run build       # compiles server/dist and bundles web/dist
-npm test            # 60 / 60 passing
+npm test            # 61 / 61 passing
 ```
 
 - **Device state** (`web/src/ai/deviceState.test.ts`) - durable incident session in `localStorage` (with legacy `tab-session` migration), onboarding completion, entered-app/landing gating, and storage-failure safety
@@ -185,5 +205,28 @@ npm test            # 60 / 60 passing
 - **Tool argument normalization** (`server/src/mcp/args.test.ts`, `web/src/ai/toolArgs.test.ts`) - strips TensorPass `<value#...>` placeholder prefixes, coerces numeric fields, and keeps published schemas plain string for gateway validation
 - **HTTP & security** (`server/src/index.test.ts`) — SEP-2127 discovery, single-use `approval-token` anti-replay & tamper checks, `inject-log`, `413` body cap, `405` on `GET /api/mcp`, `429` rate limits
 - **AI Connect policies** (`web/src/ai/policies.test.ts`, `postmortem.test.ts`) - native `readOnlyHint` + `readOnlyClaim` + `verify`, `createChatGuard`, SSE stream tee, postmortem scoring
-- **Chat history, resume & free guard** (`web/src/ai/chatHistory.test.ts`, `resumeChat.test.ts`, `freeGuard.test.ts`) - persistent saved transcripts, in-place SDK conversation resume, 24h free-answer exhaustion hydration, and gateway response observation
+- **Chat history, resume & free guard** (`web/src/ai/chatHistory.test.ts`, `resumeChat.test.ts`, `freeGuard.test.ts`) - persistent saved transcripts, in-place SDK conversation resume, `clearKeptConversation` reset, 24h free-answer exhaustion hydration, and gateway response observation
 - **Eval runner** (`web/src/eval/graders.test.ts`, `runner.test.ts`) - write interception, pre-cut `GuardStop` stream capture, 6-field `guard_report.yml` export, and `AbortController` cancellation
+
+<br />
+
+---
+
+## Field Notes & Upstream SDK Feedback
+
+Real-world edge cases discovered while building and testing on `@tensorpass/aiconnect@0.1.27`, along with the workarounds shipped in FaultLine:
+
+1. **Free-model `<value#...>` tool argument placeholders vs. numeric JSON Schema fields**
+   The TensorPass free gateway occasionally wraps tool arguments in `<value#...>\n` tokens, causing strict `type: 'number'` MCP schemas to fail validation before reaching the handler. FaultLine publishes gateway-friendly string schemas and normalizes/coerces arguments on both client and server before execution and `approval-token` HMAC binding ([`server/src/mcp/args.ts`](server/src/mcp/args.ts), [`web/src/ai/toolArgs.ts`](web/src/ai/toolArgs.ts)).
+   *Suggestion:* Strip `<value#...>` wrappers inside the gateway/SDK before schema validation, or document string-coercible MCP schemas for free-tier models.
+
+2. **Observing MCP SSE `notifications/progress` frames in React UI**
+   `McpToolSource` consumes SSE streams internally, so showing live progress messages (`1/3 Scanning shards...`) and per-call HTTP latency in the UI required wrapping `McpFetch` with a `response.body.tee()` stream observer ([`createTracingMcpFetch`](web/src/ai/client.ts)).
+   *Suggestion:* Expose a first-class `onProgress` / `onToolWireEvent` hook on `McpToolSource` and `ToolActivity`.
+
+3. **Cross-tab conversation resume & explicit reset**
+   `useAiChat` keeps the active transcript in tab-scoped `sessionStorage` (`aiconnect:chat:hook:<hash>`), which clears when a visitor opens a new tab or switches between saved chats. FaultLine mirrors completed turns in `localStorage` and seeds/clears the format-2 record explicitly ([`web/src/ai/resumeChat.ts`](web/src/ai/resumeChat.ts)).
+   *Suggestion:* Expose a `restoreConversation()` / `clearConversation()` helper on `useAiChat` so apps with multi-chat sidebars don't need to touch the storage key directly.
+
+4. **Free-answer refusal window alignment**
+   The SDK’s kept `aiconnect:free-answers` refusal expires after 1 hour, whereas the gateway enforces a 24-hour quota window — causing a reload after 1 hour to re-show the composer until a failing request is sent. FaultLine observes `x-tensorpass-free-left` / `retry-after` and rehydrates the refusal state for the full window ([`web/src/ai/freeGuard.ts`](web/src/ai/freeGuard.ts)).
