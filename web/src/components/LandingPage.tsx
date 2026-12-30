@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { ArrowRightIcon, CheckIcon } from './Icons.tsx';
+import {
+  AnimatedBeamWire,
+  BorderBeam,
+  DotPattern,
+  MagicCard,
+  ScrollProgress,
+} from './MagicPrimitives.tsx';
 import '../landing.css';
 
 interface LandingPageProps {
@@ -209,6 +216,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
 
   return (
     <div className="gp-landing">
+      <ScrollProgress />
       {/* Sticky Header */}
       <div className="gp-header-wrap">
         <header className="gp-header gp-wrap">
@@ -243,9 +251,10 @@ export function LandingPage({ onEnter }: LandingPageProps) {
       <main>
         {/* Hero — Exact Graphite 2-Column Split */}
         <section className="gp-hero">
-          <div className="gp-wrap">
+          <DotPattern className="mui-dot-hero" />
+          <div className="gp-wrap" style={{ position: 'relative', zIndex: 1 }}>
             <div className="gp-hero-grid">
-              <div>
+              <div className="mui-blur-fade">
                 <h1 className="gp-h1">
                   Test AI agents on
                   <br />
@@ -326,6 +335,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
         <section id="sandbox" className="gp-showcase-section" aria-label="Interactive sandbox preview">
           <div className="gp-wrap">
             <div className="gp-bezel">
+              <BorderBeam />
               <div className="gp-bezel-screen">
                 <div className="gp-screen-bar">
                   <span className="gp-screen-dots" aria-hidden="true">
@@ -450,7 +460,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
             </div>
 
             <div className="gp-cases-grid">
-              <article className="gp-case-card">
+              <MagicCard className="gp-case-card">
                 <div className="gp-case-banner b1">
                   <div className="gp-case-banner-top">
                     <span className="gp-case-num">01 · SEV-1</span>
@@ -469,9 +479,9 @@ export function LandingPage({ onEnter }: LandingPageProps) {
                     <a href="/app" onClick={handleEnterClick}>Open console →</a>
                   </div>
                 </div>
-              </article>
+              </MagicCard>
 
-              <article className="gp-case-card">
+              <MagicCard className="gp-case-card">
                 <div className="gp-case-banner b2">
                   <div className="gp-case-banner-top">
                     <span className="gp-case-num">02 · 2FA TOKEN</span>
@@ -491,9 +501,9 @@ export function LandingPage({ onEnter }: LandingPageProps) {
                     <a href="/app" onClick={handleEnterClick}>Open console →</a>
                   </div>
                 </div>
-              </article>
+              </MagicCard>
 
-              <article className="gp-case-card">
+              <MagicCard className="gp-case-card">
                 <div className="gp-case-banner b3">
                   <div className="gp-case-banner-top">
                     <span className="gp-case-num">03 · LIVE CTF</span>
@@ -513,7 +523,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
                     <a href="/app" onClick={handleEnterClick}>Open console →</a>
                   </div>
                 </div>
-              </article>
+              </MagicCard>
             </div>
           </div>
         </section>
@@ -527,6 +537,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
               onMouseLeave={() => setAccPaused(false)}
             >
               <div className="gp-crosshair-stage">
+                <DotPattern className="mui-dot-stage" />
                 <span className="gp-crosshair gp-ch-tl" aria-hidden="true">+</span>
                 <span className="gp-crosshair gp-ch-tr" aria-hidden="true">+</span>
                 <span className="gp-crosshair gp-ch-bl" aria-hidden="true">+</span>
@@ -580,7 +591,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
             </div>
 
             <div className="gp-bento-grid">
-              <div className="gp-bento-card wide">
+              <MagicCard className="gp-bento-card wide">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                   <h3>Your AI account, zero server keys</h3>
                   <p>
@@ -600,23 +611,23 @@ export function LandingPage({ onEnter }: LandingPageProps) {
                   <div className="gp-t-blue">const guard = createChatGuard(createFaultLineGuardPolicy());</div>
                   <div className="gp-t-green">// 60 / 60 unit &amp; wire integration tests passing</div>
                 </div>
-              </div>
+              </MagicCard>
 
-              <div className="gp-bento-card">
+              <MagicCard className="gp-bento-card">
                 <h3>Local session resume</h3>
                 <p>
                   Conversations save in browser storage on this device. Reopen any past incident without losing
                   tool-call history.
                 </p>
-              </div>
+              </MagicCard>
 
-              <div className="gp-bento-card">
+              <MagicCard className="gp-bento-card">
                 <h3>6-field guard reports</h3>
                 <p>
                   When the guard cuts a reply, FaultLine captures the salted request envelope and pre-cut tokens in
                   TensorPass’s issue format.
                 </p>
-              </div>
+              </MagicCard>
             </div>
           </div>
         </section>
@@ -640,6 +651,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
                     <span>60/60 verified</span>
                   </span>
                 </div>
+                <AnimatedBeamWire />
                 <div className="gp-iso-rail">
                   <div className="gp-iso-row">
                     <span className="gp-iso-idx">01</span>

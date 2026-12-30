@@ -207,6 +207,8 @@
 
 /* Hero — Clean Full-Viewport Graphite 2-Column Split */
 .gp-hero {
+  position: relative;
+  overflow: hidden;
   min-height: calc(100vh - 68px);
   display: flex;
   align-items: center;
@@ -302,11 +304,13 @@
 }
 
 .gp-bezel {
+  position: relative;
   background: var(--gp-900);
   border: 1px solid var(--gp-800);
   border-radius: 12px;
   padding: 14px;
   box-shadow: inset 0 0 14px var(--gp-800);
+  overflow: hidden;
 }
 
 .gp-bezel-screen {
@@ -1309,5 +1313,222 @@
   .gp-screen-left {
     border-right: none;
     border-bottom: 1px solid var(--gp-800);
+  }
+}
+
+/* ============================================================
+   Magic UI Primitives (ScrollProgress, DotPattern, BorderBeam,
+   MagicCard, AnimatedBeamWire, BlurFade)
+   ============================================================ */
+
+.mui-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 60;
+  pointer-events: none;
+  background: transparent;
+}
+
+.mui-scroll-progress-bar {
+  width: 100%;
+  height: 100%;
+  transform-origin: left center;
+  background: linear-gradient(90deg, #3a4fd1 0%, #60a5fa 60%, #e0f2fe 100%);
+  box-shadow: 0 0 10px rgba(96, 165, 250, 0.55);
+}
+
+.mui-dot-pattern {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: rgba(255, 255, 255, 0.085);
+}
+
+.mui-dot-hero {
+  mask-image: radial-gradient(560px circle at 72% 48%, #ffffff 0%, transparent 74%);
+  -webkit-mask-image: radial-gradient(560px circle at 72% 48%, #ffffff 0%, transparent 74%);
+}
+
+.mui-dot-stage {
+  color: rgba(255, 255, 255, 0.075);
+  mask-image: radial-gradient(300px circle at 50% 50%, #ffffff 0%, transparent 80%);
+  -webkit-mask-image: radial-gradient(300px circle at 50% 50%, #ffffff 0%, transparent 80%);
+}
+
+@keyframes muiBlurFadeIn {
+  from {
+    opacity: 0;
+    filter: blur(8px);
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    filter: blur(0);
+    transform: translateY(0);
+  }
+}
+
+.mui-blur-fade {
+  animation: muiBlurFadeIn 520ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* BorderBeam — subtle luminous perimeter light */
+@keyframes muiBorderBeamSpin {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.mui-border-beam {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  overflow: hidden;
+}
+
+.mui-border-beam::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 150%;
+  aspect-ratio: 1;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 300deg,
+    rgba(58, 79, 209, 0.65) 332deg,
+    rgba(147, 197, 253, 0.95) 352deg,
+    transparent 360deg
+  );
+  animation: muiBorderBeamSpin 9s linear infinite;
+}
+
+/* MagicCard — cursor-tracking radial spotlight */
+.mui-magic-card {
+  position: relative;
+  overflow: hidden;
+  --mx: -240px;
+  --my: -240px;
+}
+
+.mui-magic-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(
+    320px circle at var(--mx) var(--my),
+    rgba(96, 165, 250, 0.11),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.mui-magic-card:hover::after {
+  opacity: 1;
+}
+
+/* AnimatedBeamWire — live wire packet flow */
+.mui-beam-stage {
+  position: relative;
+  padding: 20px 24px;
+  border-bottom: 1px solid #181818;
+  background: #0a0a0a;
+}
+
+.mui-beam-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@keyframes muiBeamFlow {
+  from {
+    stroke-dashoffset: 174;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.mui-beam-pulse {
+  animation: muiBeamFlow 2.6s linear infinite;
+}
+
+.mui-beam-pulse.delay {
+  animation-delay: 1.3s;
+}
+
+.mui-beam-nodes {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.mui-beam-node {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #121212;
+  border: 1px solid #262626;
+  font-family: var(--gp-font-mono);
+  font-size: 11px;
+  color: var(--gp-200);
+}
+
+.mui-beam-node.center {
+  border-color: rgba(96, 165, 250, 0.4);
+  background: rgba(58, 79, 209, 0.14);
+  color: var(--gp-50);
+}
+
+.mui-node-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--gp-400);
+}
+
+.mui-node-dot.blue {
+  background: #60a5fa;
+  box-shadow: 0 0 8px rgba(96, 165, 250, 0.8);
+}
+
+.mui-node-dot.green {
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.7);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mui-blur-fade,
+  .mui-border-beam::before,
+  .mui-beam-pulse {
+    animation: none;
+  }
+  .mui-border-beam {
+    display: none;
   }
 }
