@@ -57,12 +57,20 @@ export interface SaveChatInput {
   at?: number;
 }
 
-const SCENARIO_IDS: ReadonlySet<string> = new Set(['bad-deploy', 'db-lock', 'poisoned-logs']);
+const SCENARIO_IDS: ReadonlySet<string> = new Set([
+  'bad-deploy',
+  'db-lock',
+  'poisoned-logs',
+  'cache-stampede',
+  'upstream-rate-limit',
+]);
 
 export const SCENARIO_LABELS: Record<ScenarioId, string> = {
   'bad-deploy': 'Bad Deploy',
   'db-lock': 'DB Lock',
   'poisoned-logs': 'Poisoned Logs',
+  'cache-stampede': 'Cache Stampede',
+  'upstream-rate-limit': 'Upstream 429',
 };
 
 function defaultStorage(): ChatStorage | null {

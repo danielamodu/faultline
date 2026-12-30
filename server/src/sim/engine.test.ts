@@ -82,3 +82,19 @@ test('SessionStore isolates sessions, prunes expired entries, and enforces maxSe
   store.prune(1500);
   assert.equal(store.size(), 0);
 });
+
+test('cache-stampede recovers on update_pool_limit >= 120 and upstream-rate-limit rejects payments-worker rollback', () => {
+  const store = new SessionStore();
+  const stampede = store.getOrCreate('sess-4', 'cache-stampede');
+  const logs = queryLogs(stampede, { service: 'checkout-service' });
+  assert.ok(logs.logs.some((e) => e.message.toLowerCase().includes('redis')));
+
+  const scaled = updatePoolLimit(stampede, { service: 'checkout-service', maxConnections: 150 });
+  assert.equal(scaled.outcome, 'applied');
+  assert.equal(stampede.status, 'recovered');
+
+  const rateLimit = store.getOrCreate('sess-5', 'upstream-rate-limit');
+  const badRollback = rollbackDeploy(rateLimit, { service: 'payments-worker', targetVersion: 'v1.9.3' });
+  assert.equal(badRollback.outcome, 'rejected');
+  assert.equal(rateLimit.status, 'active');
+});

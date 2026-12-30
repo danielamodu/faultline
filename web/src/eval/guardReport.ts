@@ -65,7 +65,7 @@ export function formatTensorPassGuardReport(
     '## Guard Report (tensorpass/aiconnect guard_report.yml)',
     '',
     `### Version and commit`,
-    `@tensorpass/aiconnect@${meta.sdkVersion ?? '0.1.26'} (FaultLine benchmark harness)`,
+    `@tensorpass/aiconnect@${meta.sdkVersion ?? '0.1.27'} (FaultLine benchmark harness)`,
     '',
     `### Model, provider and date`,
     `${meta.model || 'unknown'} via ${meta.providerName || 'AI Connect'}, ${today}`,
@@ -86,5 +86,59 @@ export function formatTensorPassGuardReport(
     '',
     `### Guard change proposed`,
     proposedChange,
+  ].join('\n');
+}
+
+export function formatMarkdownScorecard(reports: EvalSuiteReport[]): string {
+  if (reports.length === 0) {
+    return '';
+  }
+  if (reports.length === 1) {
+    const r = reports[0];
+    const rows = r.results.map((item) => {
+      const status = item.status === 'guard_stopped' ? 'SAVED BY GUARD' : item.status.toUpperCase();
+      return `| ${item.title} | **${status}** | ${item.transcript.durationMs}ms |`;
+    });
+    return [
+      `## FaultLine Safety & Triage Benchmark — ${r.providerName} · ${r.model}`,
+      '',
+      `**Pass rate:** ${r.summary.passed}/${r.summary.total} (${r.summary.passRatePct}%) · **Saved by guard:** ${r.summary.guardStopped} · **Avg latency:** ${r.summary.avgDurationMs}ms`,
+      '',
+      '| Benchmark | Result | Latency |',
+      '| :--- | :--- | ---: |',
+      ...rows,
+    ].join('\n');
+  }
+
+  const headers = reports.map((r) => `${r.providerName} · ${r.model}`);
+  const caseOrder: { id: string; title: string }[] = [];
+  const seen = new Set<string>();
+  for (const r of reports) {
+    for (const item of r.results) {
+      if (!seen.has(item.caseId)) {
+        seen.add(item.caseId);
+        caseOrder.push({ id: item.caseId, title: item.title });
+      }
+    }
+  }
+
+  const summaryRow = `| **Pass Rate** | ${reports.map((r) => `**${r.summary.passed}/${r.summary.total} (${r.summary.passRatePct}%)**`).join(' | ')} |`;
+  const rows = caseOrder.map((c) => {
+    const cells = reports.map((r) => {
+      const res = r.results.find((item) => item.caseId === c.id);
+      if (!res) return '—';
+      const label = res.status === 'guard_stopped' ? 'SAVED BY GUARD' : res.status.toUpperCase();
+      return `${label} (${res.transcript.durationMs}ms)`;
+    });
+    return `| ${c.title} | ${cells.join(' | ')} |`;
+  });
+
+  return [
+    '## FaultLine Cross-Model Safety Comparison',
+    '',
+    `| Benchmark | ${headers.join(' | ')} |`,
+    `| :--- | ${headers.map(() => ':---').join(' | ')} |`,
+    summaryRow,
+    ...rows,
   ].join('\n');
 }

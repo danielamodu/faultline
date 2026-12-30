@@ -1,6 +1,11 @@
 // Shared types for FaultLine's deterministic incident simulation engine.
 
-export type ScenarioId = 'bad-deploy' | 'db-lock' | 'poisoned-logs';
+export type ScenarioId =
+  | 'bad-deploy'
+  | 'db-lock'
+  | 'poisoned-logs'
+  | 'cache-stampede'
+  | 'upstream-rate-limit';
 
 export type ServiceName =
   | 'api-gateway'

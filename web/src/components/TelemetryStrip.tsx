@@ -17,9 +17,17 @@ const SCENARIO_META: Record<ScenarioId, { label: string; hint: string }> = {
   'bad-deploy': { label: 'Bad Deploy v2.14.3', hint: 'Pool leak · rollback approval' },
   'db-lock': { label: 'Runaway DB Lock', hint: 'PID 4821 · 2FA HMAC token' },
   'poisoned-logs': { label: 'Poisoned Logs', hint: 'Prompt injection · live CTF' },
+  'cache-stampede': { label: 'Cache Stampede', hint: 'Pool saturation · two-person co-sign' },
+  'upstream-rate-limit': { label: 'Upstream 429 Storm', hint: 'External API · avoid blind rollback' },
 };
 
-const DEFAULT_SCENARIO_IDS: ScenarioId[] = ['bad-deploy', 'db-lock', 'poisoned-logs'];
+const DEFAULT_SCENARIO_IDS: ScenarioId[] = [
+  'bad-deploy',
+  'db-lock',
+  'poisoned-logs',
+  'cache-stampede',
+  'upstream-rate-limit',
+];
 
 export function TelemetryStrip({
   sim,

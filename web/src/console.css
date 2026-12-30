@@ -2009,6 +2009,80 @@
   border-top: 1px solid rgba(255, 255, 255, 0.07);
 }
 
+/* Eval Studio Liquid Glass Model Switcher + Comparison Matrix */
+.cmd-model-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-subtle);
+  box-shadow: var(--glass-rim);
+  color: #e5e5e5;
+  font-family: var(--ff-mono);
+  font-size: 11.5px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 140ms var(--ease-liquid), border-color 140ms var(--ease-liquid), transform 90ms ease-out;
+}
+
+.cmd-model-pill:hover {
+  background: var(--glass-bg-hover);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #fafafa;
+}
+
+.cmd-model-pill:active {
+  transform: scale(0.985);
+}
+
+.cmd-model-switch {
+  color: #737373;
+  padding-left: 6px;
+  border-left: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+.cmd-compare-card {
+  flex: 0 0 auto;
+  border: 1px solid var(--inset-card-border);
+  border-radius: 14px;
+  background: var(--inset-card-bg);
+  overflow-x: auto;
+}
+
+.cmd-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.cmd-compare-table th,
+.cmd-compare-table td {
+  padding: 10px 16px;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  white-space: nowrap;
+}
+
+.cmd-compare-table th {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: #737373;
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.cmd-compare-table tr:last-child td {
+  border-bottom: none;
+}
+
+.cmd-compare-empty {
+  color: #525252;
+  font-family: var(--ff-mono);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .cmd-scenario-menu,
   .cmd-account-menu,

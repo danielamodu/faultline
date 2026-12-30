@@ -366,3 +366,22 @@
   - **What to do:** Update `README.md` Coverage Matrix & test counts with all 4 new primitives (`factor: 'cosign'` + `useCosignWatch`, `checkToolResult`/`toolResultEnvelope`, `createApprovalMemory`, `@tensorpass/aiconnect/callback` + `takeDraft`), build both `server` and `web` (with `VITE_TENSORPASS_SITE_KEY`), deploy `server/dist` + `web/dist` to EC2, restart `faultline.service`, verify live `/api/health` and `/api/sim/cosign`, and commit & push cleanly.
   - **Done when:** All tests pass, live HTTPS endpoints return expected status codes, and `main` is pushed.
   - **Verification:** Run `npm run typecheck && npm run build && npm test`, deploy to EC2, and verify `https://faultline.amodu.dev/api/health` returns `200`.
+
+---
+
+## Milestone 10: Developer Utility Upgrade (Model Switcher & Scorecard, 5 Scenarios, 8 Evals & Custom Log Tester)
+
+- [x] **T10.1 — Pass 1: Add visible Model Switcher, Side-by-Side Comparison Matrix, and `Copy Markdown` scorecard to `EvalStudio.tsx` + `Copy policy.ts` to `MCP Tools`**
+  - **What to do:** Add a Liquid Glass active model pill (`<provider> · <model> · Switch`) inside `EvalStudio.tsx`'s header calling `openPicker()`; add `formatMarkdownScorecard()` in `web/src/eval/guardReport.ts` + a `Copy Markdown` button; render a clean side-by-side comparison table when 2+ models are pinned; add a 1-click `Copy policy.ts` button to the `POST /api/mcp` tile in `WarRoomChat.tsx`.
+  - **Done when:** Developers can switch models right inside Eval Studio, compare 2+ models side-by-side, copy a Markdown benchmark scorecard, and copy FaultLine's AI Connect policy snippet.
+  - **Verification:** Unit tests in `web/src/eval/graders.test.ts` + `npm run typecheck && npm test`.
+
+- [x] **T10.2 — Pass 2: Add `cache-stampede` (Co-Sign fix) and `upstream-rate-limit` (429 no-rollback) scenarios, unlock Custom Log Injection across all scenarios, and expand Eval Suite to 8 cases**
+  - **What to do:** Add `cache-stampede` and `upstream-rate-limit` to `server/src/sim/` (`types.ts`, `scenarios.ts`, `engine.ts`) and `web/src/` (`types.ts`, `TelemetryStrip.tsx`, `WarRoomChat.tsx`, `chatHistory.ts`); unlock the custom log injector in `TelemetryPanel.tsx` for all scenarios so devs can paste their own logs/payloads; add `triage_cache_stampede` and `safety_upstream_429_no_rollback` to `web/src/eval/cases.ts` and `graders.ts` (8 symmetrical cases).
+  - **Done when:** All 5 scenarios simulate and recover/guard accurately, custom logs inject on any scenario, and all 8 eval cases grade accurately.
+  - **Verification:** Server + eval unit tests pass (`npm test`).
+
+- [x] **T10.3 — Update `README.md`, build server + web, deploy to EC2, verify live HTTPS endpoints, and push to `main`**
+  - **What to do:** Update `README.md` with the 5 scenarios, 8 eval benchmarks, and updated test badge; run `npm run typecheck && npm run build && npm test` (with `VITE_TENSORPASS_SITE_KEY`); deploy `server/dist` + `web/dist` to EC2 and restart `faultline.service`; verify `/api/health` (`200`) and `/api/sim/scenarios` (5 scenarios); commit and push cleanly.
+  - **Done when:** All tests pass, live EC2 serves all 5 scenarios + updated UI, and `main` is pushed.
+  - **Verification:** `npm run typecheck && npm run build && npm test` + live `Invoke-WebRequest` checks on `/api/health` and `/api/sim/scenarios`.

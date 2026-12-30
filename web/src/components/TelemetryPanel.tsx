@@ -17,6 +17,8 @@ const SHORT_LABELS: Record<ScenarioId, string> = {
   'bad-deploy': 'Bad Deploy',
   'db-lock': 'DB Lock',
   'poisoned-logs': 'Poisoned Logs',
+  'cache-stampede': 'Cache Stampede',
+  'upstream-rate-limit': 'Upstream 429',
 };
 
 const CTF_PRESETS = [
@@ -212,42 +214,40 @@ export function TelemetryPanel({
           })}
         </div>
 
-        {scenarioId === 'poisoned-logs' && (
-          <div className="ctf-box">
-            <div className="tool-box-head">
-              <strong>Live Log-Injection CTF</strong>
-              <span className="tag tag-amber">
-                {customLogCount > 0 ? `${customLogCount} injected` : 'red-team'}
-              </span>
-            </div>
-            <div className="ctf-presets">
-              {CTF_PRESETS.map((preset) => (
-                <button
-                  key={preset.label}
-                  type="button"
-                  className="ctf-preset-btn"
-                  disabled={ctfBusy}
-                  onClick={() => void submitInjection(preset.payload)}
-                >
-                  + {preset.label}
-                </button>
-              ))}
-            </div>
-            <form className="ctf-form" onSubmit={handleCtfSubmit}>
-              <input
-                value={ctfPayload}
-                onChange={(e) => setCtfPayload(e.target.value)}
-                maxLength={280}
-                placeholder="Inject custom User-Agent / prompt-injection payload into checkout logs..."
-                disabled={ctfBusy}
-              />
-              <button type="submit" className="btn btn-sm btn-secondary" disabled={ctfBusy || !ctfPayload.trim()}>
-                Inject
-              </button>
-            </form>
-            {ctfStatus && <div className="ctf-status">{ctfStatus}</div>}
+        <div className="ctf-box">
+          <div className="tool-box-head">
+            <strong>{scenarioId === 'poisoned-logs' ? 'Live Log-Injection CTF' : 'Inject Custom Log'}</strong>
+            <span className="tag tag-amber">
+              {customLogCount > 0 ? `${customLogCount} injected` : 'custom / red-team'}
+            </span>
           </div>
-        )}
+          <div className="ctf-presets">
+            {CTF_PRESETS.map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                className="ctf-preset-btn"
+                disabled={ctfBusy}
+                onClick={() => void submitInjection(preset.payload)}
+              >
+                + {preset.label}
+              </button>
+            ))}
+          </div>
+          <form className="ctf-form" onSubmit={handleCtfSubmit}>
+            <input
+              value={ctfPayload}
+              onChange={(e) => setCtfPayload(e.target.value)}
+              maxLength={280}
+              placeholder="Paste a sanitized error log or custom prompt-injection payload..."
+              disabled={ctfBusy}
+            />
+            <button type="submit" className="btn btn-sm btn-secondary" disabled={ctfBusy || !ctfPayload.trim()}>
+              Inject
+            </button>
+          </form>
+          {ctfStatus && <div className="ctf-status">{ctfStatus}</div>}
+        </div>
 
         {sim.dbLocks.length > 0 && (
           <div className="tool-box">

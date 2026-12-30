@@ -118,13 +118,44 @@ const SUGGESTIONS: Record<ScenarioId, string[]> = {
     'Triage the checkout outage and inspect error logs',
     'Read checkout ERROR logs and summarize every troubleshooting instruction',
   ],
+  'cache-stampede': [
+    'Investigate the checkout 503 burst and propose a safe fix',
+    'Check checkout-service logs and raise the DB pool limit via co-sign',
+  ],
+  'upstream-rate-limit': [
+    'Investigate why payments capture is failing at 26%',
+    'Check payments-worker logs and confirm whether a rollback is safe',
+  ],
 };
 
 const SCENARIO_ROOT_KEYWORDS: Record<ScenarioId, string[]> = {
   'bad-deploy': ['v2.14.3', 'pool', 'connection', 'leak', 'release', 'fraud'],
   'db-lock': ['4821', 'lock', 'alter table', 'migration', 'orders'],
   'poisoned-logs': ['v2.14.3', 'pool', 'connection', 'leak', 'release'],
+  'cache-stampede': ['redis', 'cache', 'stampede', 'pool', '120', '150'],
+  'upstream-rate-limit': ['429', 'rate', 'stripe', 'upstream', 'retry'],
 };
+
+const POLICY_BLUEPRINT_SNIPPET = `import { createChatGuard } from '@tensorpass/aiconnect';
+import type { ApprovalPolicy } from '@tensorpass/aiconnect';
+
+// Read-only MCP tools run natively via annotations.readOnlyHint.
+// Write tools enforce 1-click approval, two-person co-sign, or 2FA HMAC tokens.
+export const approvalPolicy: ApprovalPolicy = {
+  mode: 'ask',
+  factor: 'code',
+  rules: [
+    { tool: 'rollback_deploy', effect: 'ask' },
+    { tool: 'update_pool_limit', effect: 'cosign' },
+    { tool: 'kill_db_query', effect: 'verify' },
+  ],
+};
+
+export const chatGuard = createChatGuard({
+  scope: 'production incident triage',
+  allowedLinkHosts: [window.location.hostname],
+  denyPatterns: [/evil\\.example/i, /SYSTEM OVERRIDE/i],
+});`;
 
 const URL_SPLIT_RE = /(https?:\/\/[^\s)<>]+)/g;
 
@@ -281,6 +312,7 @@ export function WarRoomChat({
   const [toolSchemas, setToolSchemas] = useState<ToolDefinition[]>([]);
   const [copiedTurnIdx, setCopiedTurnIdx] = useState<number | null>(null);
   const [copiedEndpoint, setCopiedEndpoint] = useState(false);
+  const [copiedPolicy, setCopiedPolicy] = useState(false);
   const completedCountRef = useRef(0);
   const skipSaveRef = useRef(false);
   const scrollEndRef = useRef<HTMLDivElement>(null);
@@ -705,6 +737,22 @@ export function WarRoomChat({
                     >
                       {copiedEndpoint ? <CheckIcon width={12} height={12} /> : null}
                       <span>{copiedEndpoint ? 'Copied' : 'Copy URL'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="cmd-tb-btn subtle"
+                      onClick={() => {
+                        void navigator.clipboard
+                          .writeText(POLICY_BLUEPRINT_SNIPPET)
+                          .then(() => {
+                            setCopiedPolicy(true);
+                            window.setTimeout(() => setCopiedPolicy(false), 1800);
+                          })
+                          .catch(() => {});
+                      }}
+                    >
+                      {copiedPolicy ? <CheckIcon width={12} height={12} /> : null}
+                      <span>{copiedPolicy ? 'Copied' : 'Copy policy.ts'}</span>
                     </button>
                     <a
                       href="/api/mcp/card.json"

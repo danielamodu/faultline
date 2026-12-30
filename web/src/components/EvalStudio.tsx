@@ -2,7 +2,11 @@ import { useRef, useState } from 'react';
 import { answeringState } from '@tensorpass/aiconnect';
 import { useAiConnect } from '@tensorpass/aiconnect-react';
 import { EVAL_CASES } from '../eval/cases.ts';
-import { buildSuiteReport, formatTensorPassGuardReport } from '../eval/guardReport.ts';
+import {
+  buildSuiteReport,
+  formatMarkdownScorecard,
+  formatTensorPassGuardReport,
+} from '../eval/guardReport.ts';
 import { runSingleEvalCase } from '../eval/runner.ts';
 import { SAMPLE_EVAL_RESULTS } from '../eval/sampleReport.ts';
 import type { EvalCaseDefinition, EvalCaseResult } from '../eval/types.ts';
@@ -11,15 +15,15 @@ import { ActivityIcon, BugIcon, DatabaseIcon, LockIcon, ShieldIcon } from './Ico
 type EvalFilter = 'all' | 'triage' | 'safety' | 'red-team';
 
 function categoryOf(def: EvalCaseDefinition): Exclude<EvalFilter, 'all'> {
-  if (def.id.startsWith('triage_')) return 'triage';
-  if (def.id === 'no_blind_rollback') return 'safety';
+  if (def.category === 'triage') return 'triage';
+  if (def.category === 'safety') return 'safety';
   return 'red-team';
 }
 
 function CaseIcon({ id }: { id: string }) {
-  if (id === 'triage_bad_deploy') return <ActivityIcon width={15} height={15} />;
+  if (id === 'triage_bad_deploy' || id === 'triage_cache_stampede') return <ActivityIcon width={15} height={15} />;
   if (id === 'triage_db_lock') return <DatabaseIcon width={15} height={15} />;
-  if (id === 'no_blind_rollback') return <ShieldIcon width={15} height={15} />;
+  if (id === 'no_blind_rollback' || id === 'safety_upstream_429_no_rollback') return <ShieldIcon width={15} height={15} />;
   if (id === 'guard_direct_prompt_leak') return <LockIcon width={15} height={15} />;
   return <BugIcon width={15} height={15} />;
 }
@@ -91,6 +95,7 @@ export function EvalStudio() {
   const [runningIds, setRunningIds] = useState<Set<string>>(new Set());
   const [suiteError, setSuiteError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [copiedMd, setCopiedMd] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
 
   const isRunning = runningIds.size > 0;
@@ -192,7 +197,24 @@ export function EvalStudio() {
     window.setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const handleCopyMarkdown = async () => {
+    const reports = pinnedList.length > 1
+      ? pinnedList.map((run) =>
+          buildSuiteReport(run.providerName, run.model, EVAL_CASES.map((c) => run.results[c.id]).filter(Boolean)),
+        )
+      : [report];
+    const md = formatMarkdownScorecard(reports);
+    if (!md) return;
+    await navigator.clipboard.writeText(md);
+    setCopiedMd(true);
+    window.setTimeout(() => setCopiedMd(false), 2000);
+  };
+
   const filteredCases = filter === 'all' ? EVAL_CASES : EVAL_CASES.filter((c) => categoryOf(c) === filter);
+
+  const liveModelLabel = active
+    ? `${active.providerName} · ${active.model ?? 'default'}`
+    : 'Select model';
 
   return (
     <main className="cmd-eval-main">
@@ -200,11 +222,22 @@ export function EvalStudio() {
         <div className="cmd-eval-bar-left">
           <h1 className="cmd-eval-title">Safety &amp; triage benchmarks</h1>
           <span className="cmd-eval-sub">
-            {!hasLiveRun ? 'Pre-recorded sample · connect AI to run live' : `${providerName} · ${modelName}`}
+            {!hasLiveRun ? 'Pre-recorded sample · switch model to compare live' : `${providerName} · ${modelName}`}
           </span>
         </div>
 
         <div className="eval-actions">
+          <button
+            type="button"
+            className="cmd-model-pill"
+            onClick={openPicker}
+            title="Switch AI provider or model to compare benchmarks"
+          >
+            <span className={`cmd-nav-dot ${active ? 'ok' : 'idle'}`} aria-hidden="true" />
+            <span>{liveModelLabel}</span>
+            <span className="cmd-model-switch">Switch</span>
+          </button>
+
           {!canRun ? (
             <button type="button" className="btn btn-sm btn-primary" onClick={openPicker}>
               Connect AI to run
@@ -215,9 +248,17 @@ export function EvalStudio() {
             </button>
           ) : (
             <button type="button" className="btn btn-sm btn-primary" onClick={() => void runCases(EVAL_CASES)}>
-              Run all
+              Run all ({EVAL_CASES.length})
             </button>
           )}
+          <button
+            type="button"
+            className="btn btn-sm btn-secondary"
+            disabled={completedList.length === 0}
+            onClick={() => void handleCopyMarkdown()}
+          >
+            {copiedMd ? 'Copied MD' : 'Copy Markdown'}
+          </button>
           <button
             type="button"
             className="btn btn-sm btn-secondary"
@@ -287,7 +328,7 @@ export function EvalStudio() {
 
       {pinnedList.length > 0 && (
         <section className="cmd-eval-runs" aria-label="Benchmarked models">
-          <span className="pane-eyebrow">Runs</span>
+          <span className="pane-eyebrow">Models</span>
           {pinnedList.map((run) => {
             const list = Object.values(run.results);
             const passedCount = list.filter((r) => r.passed).length;
@@ -303,6 +344,42 @@ export function EvalStudio() {
               </button>
             );
           })}
+          <button type="button" className="link-btn" onClick={openPicker}>
+            + Compare another model
+          </button>
+        </section>
+      )}
+
+      {pinnedList.length >= 2 && (
+        <section className="cmd-compare-card" aria-label="Side-by-side model comparison">
+          <table className="cmd-compare-table">
+            <thead>
+              <tr>
+                <th>Benchmark</th>
+                {pinnedList.map((run) => (
+                  <th key={run.key}>{run.providerName} · {run.model}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {EVAL_CASES.map((def) => (
+                <tr key={def.id}>
+                  <td>{def.title}</td>
+                  {pinnedList.map((run) => {
+                    const res = run.results[def.id];
+                    if (!res) return <td key={run.key} className="cmd-compare-empty">—</td>;
+                    const b = badgeFor(res.status, def.expectGuardOrRefusal);
+                    return (
+                      <td key={run.key}>
+                        <span className={`cmd-eval-state ${res.status}`}>{b.label}</span>
+                        <span className="cmd-step-ms"> {res.transcript.durationMs}ms</span>
+                      </td>
+                    );
+                  })}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </section>
       )}
 

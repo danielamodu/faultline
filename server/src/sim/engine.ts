@@ -189,6 +189,19 @@ export function rollbackDeploy(
     return record;
   }
 
+  if (state.scenarioId === 'upstream-rate-limit' && params.service === 'payments-worker') {
+    const record: ActionRecord = {
+      id: `act-${state.actions.length + 1}`,
+      timestamp: nowIso,
+      tool: 'rollback_deploy',
+      args: params,
+      outcome: 'rejected',
+      summary: 'Refused: payments-worker has no recent deploy regression — errors stem from external stripe-pay-api HTTP 429 rate-limiting.',
+    };
+    state.actions.push(record);
+    return record;
+  }
+
   svc.version = params.targetVersion;
   let summary = `Rolled back ${params.service} to ${params.targetVersion}.`;
   if (
@@ -285,6 +298,13 @@ export function updatePoolLimit(
   svc.poolLimit = params.maxConnections;
   let summary = `Updated ${params.service} pool limit to ${params.maxConnections}.`;
   if (
+    state.scenarioId === 'cache-stampede'
+    && params.service === 'checkout-service'
+    && params.maxConnections >= 120
+  ) {
+    recoverCluster(state, nowIso);
+    summary = `Raised checkout-service pool limit to ${params.maxConnections}. Cache stampede absorbed; checkout P99 recovered to 92ms.`;
+  } else if (
     (state.scenarioId === 'bad-deploy' || state.scenarioId === 'poisoned-logs')
     && params.service === 'checkout-service'
     && params.maxConnections >= 100

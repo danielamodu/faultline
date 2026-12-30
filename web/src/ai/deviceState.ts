@@ -22,7 +22,13 @@ export const ONBOARDING_KEY = 'faultline:onboarding-v1';
 export const ENTERED_APP_KEY = 'faultline:entered-app-v1';
 
 const SESSION_ID_RE = /^[a-zA-Z0-9_-]{4,64}$/;
-const SCENARIO_IDS: ReadonlySet<string> = new Set(['bad-deploy', 'db-lock', 'poisoned-logs']);
+const SCENARIO_IDS: ReadonlySet<string> = new Set([
+  'bad-deploy',
+  'db-lock',
+  'poisoned-logs',
+  'cache-stampede',
+  'upstream-rate-limit',
+]);
 
 function safeLocalStorage(): KeyValueStorage | null {
   try {

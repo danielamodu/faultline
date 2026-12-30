@@ -1,6 +1,11 @@
 // Shared frontend API & simulation state types mirroring server/src/sim/types.ts.
 
-export type ScenarioId = 'bad-deploy' | 'db-lock' | 'poisoned-logs';
+export type ScenarioId =
+  | 'bad-deploy'
+  | 'db-lock'
+  | 'poisoned-logs'
+  | 'cache-stampede'
+  | 'upstream-rate-limit';
 
 export type ServiceName =
   | 'api-gateway'
