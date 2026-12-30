@@ -51,7 +51,17 @@ export function ConsoleSidebar({
   const [menuOpen, setMenuOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [copiedMcp, setCopiedMcp] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
   const menuRef = useRef<HTMLDivElement>(null);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleChats = normalizedQuery
+    ? savedChats.filter(
+        (chat) =>
+          chat.title.toLowerCase().includes(normalizedQuery) ||
+          SCENARIO_LABELS[chat.scenarioId].toLowerCase().includes(normalizedQuery),
+      )
+    : savedChats;
 
   useEffect(() => {
     if (!menuOpen) {
@@ -207,42 +217,62 @@ export function ConsoleSidebar({
             <div className="cmd-nav-group">
               <div className="cmd-nav-label">
                 <span>History</span>
-                <span className="cmd-nav-count">{savedChats.length}</span>
+                <span className="cmd-nav-count">{visibleChats.length}</span>
               </div>
+              {savedChats.length >= 3 && (
+                <div className="cmd-search-wrap">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8" />
+                    <path d="m21 21-4.3-4.3" />
+                  </svg>
+                  <input
+                    type="search"
+                    className="cmd-search-input"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search chats"
+                    aria-label="Search chats"
+                  />
+                </div>
+              )}
               <div className="cmd-session-list">
-                {savedChats.slice(0, 12).map((chat) => {
-                  const isCurrent = mode === 'war-room' && chat.sessionId === activeSessionId;
-                  return (
-                    <div key={chat.sessionId} className={`cmd-session-row ${isCurrent ? 'active' : ''}`}>
-                      <button
-                        type="button"
-                        className="cmd-session-open"
-                        onClick={() => {
-                          onOpenSavedChat(chat);
-                          onCloseMobile();
-                        }}
-                      >
-                        <span className="cmd-session-title">{chat.title}</span>
-                        <span className="cmd-session-meta">
-                          {SCENARIO_LABELS[chat.scenarioId]} · {formatChatTime(chat.updatedAt)}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        className="cmd-session-del"
-                        aria-label={`Delete ${chat.title}`}
-                        title="Delete"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          deleteChat(chat.sessionId);
-                          onHistoryChanged();
-                        }}
-                      >
-                        <TrashIcon width={12} height={12} />
-                      </button>
-                    </div>
-                  );
-                })}
+                {visibleChats.length === 0 ? (
+                  <p className="cmd-empty-sessions">No matching chats.</p>
+                ) : (
+                  visibleChats.slice(0, 12).map((chat) => {
+                    const isCurrent = mode === 'war-room' && chat.sessionId === activeSessionId;
+                    return (
+                      <div key={chat.sessionId} className={`cmd-session-row ${isCurrent ? 'active' : ''}`}>
+                        <button
+                          type="button"
+                          className="cmd-session-open"
+                          onClick={() => {
+                            onOpenSavedChat(chat);
+                            onCloseMobile();
+                          }}
+                        >
+                          <span className="cmd-session-title">{chat.title}</span>
+                          <span className="cmd-session-meta">
+                            {SCENARIO_LABELS[chat.scenarioId]} · {formatChatTime(chat.updatedAt)}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          className="cmd-session-del"
+                          aria-label={`Delete ${chat.title}`}
+                          title="Delete"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            deleteChat(chat.sessionId);
+                            onHistoryChanged();
+                          }}
+                        >
+                          <TrashIcon width={12} height={12} />
+                        </button>
+                      </div>
+                    );
+                  })
+                )}
               </div>
             </div>
           )}

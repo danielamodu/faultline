@@ -147,7 +147,7 @@ export function TelemetryStrip({
       <div className="cmd-tb-actions">
         <button
           type="button"
-          className={`cmd-tb-btn ${toolsOpen ? 'active' : 'subtle'}`}
+          className={`cmd-tb-btn cmd-desktop-only ${toolsOpen ? 'active' : 'subtle'}`}
           onClick={onToggleTools}
         >
           Tools
@@ -156,10 +156,13 @@ export function TelemetryStrip({
           type="button"
           className={`cmd-tb-btn ${inspectorOpen ? 'active' : ''}`}
           onClick={onToggleInspector}
+          aria-label="Inspect cluster"
         >
-          Inspect cluster
+          <span className={`cmd-nav-dot cmd-mobile-only ${dotTone}`} aria-hidden="true" />
+          <span className="cmd-desktop-only">Inspect cluster</span>
+          <span className="cmd-mobile-only">Cluster</span>
         </button>
-        <button type="button" className="cmd-tb-btn subtle" onClick={onReset}>
+        <button type="button" className="cmd-tb-btn subtle cmd-desktop-only" onClick={onReset}>
           Reset
         </button>
       </div>

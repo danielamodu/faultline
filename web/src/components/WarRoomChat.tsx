@@ -70,6 +70,14 @@ const SCENARIO_ROOT_KEYWORDS: Record<ScenarioId, string[]> = {
 
 const URL_SPLIT_RE = /(https?:\/\/[^\s)<>]+)/g;
 
+function getShiftGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 5) return 'Late-night incident shift.';
+  if (hour < 12) return 'Morning on-call shift.';
+  if (hour < 18) return 'Afternoon triage session.';
+  return 'Evening on-call shift.';
+}
+
 function renderSafeAnswer(text: string, linkAllowed: (href: string) => boolean) {
   const parts = text.split(URL_SPLIT_RE);
   return parts.map((part, idx) => {
@@ -440,8 +448,32 @@ export function WarRoomChat({
                 </>
               ) : turns.length === 0 ? (
                 <div className="cmd-chat-empty">
-                  <h2>{incidentTitle ?? SCENARIO_LABELS[scenarioId]}</h2>
-                  {incidentAlert && <p>{incidentAlert}</p>}
+                  <div className="cmd-welcome-mark" aria-hidden="true">
+                    <svg width="34" height="34" viewBox="162 162 1676 1676" fill="none">
+                      <path d="M1255 344 L1758 1203 L1230 1203 L966 1655 L488 1655 Z" fill="#60A5FA" />
+                      <path d="M483 790 L873 790 L631 1203 L242 1203 Z" fill="#3A4FD1" />
+                    </svg>
+                  </div>
+                  <h2>{getShiftGreeting()}</h2>
+                  {state.status === 'connected' ? (
+                    <button type="button" className="cmd-welcome-pill" onClick={openPicker}>
+                      <span className="account-dot" aria-hidden="true" />
+                      <span>{state.providerName}</span>
+                      <span className="cmd-status-sep" aria-hidden="true">·</span>
+                      <span className="cmd-welcome-pill-accent">{incidentTitle ?? SCENARIO_LABELS[scenarioId]}</span>
+                    </button>
+                  ) : (
+                    <button type="button" className="cmd-welcome-pill" onClick={openPicker}>
+                      <span>
+                        {free?.left !== null && free?.left !== undefined
+                          ? `${free.left} free answer${free.left === 1 ? '' : 's'}`
+                          : 'Free session'}
+                      </span>
+                      <span className="cmd-status-sep" aria-hidden="true">·</span>
+                      <span className="cmd-welcome-pill-accent">Connect AI</span>
+                    </button>
+                  )}
+                  {incidentAlert && <p className="cmd-welcome-alert">{incidentAlert}</p>}
                   <div className="cmd-suggestions">
                     {SUGGESTIONS[scenarioId].map((prompt) => (
                       <button
