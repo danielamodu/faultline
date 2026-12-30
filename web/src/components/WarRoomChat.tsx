@@ -11,7 +11,7 @@ import {
   discoverFaultLineMcp,
 } from '../ai/client.ts';
 import type { WireToolTrace } from '../ai/client.ts';
-import { startMicDictation } from '../ai/dictationCapture.ts';
+import { isVoiceInputSupported, startMicDictation } from '../ai/dictationCapture.ts';
 import type { ActiveDictation } from '../ai/dictationCapture.ts';
 import {
   listChats,
@@ -63,8 +63,6 @@ const SWITCH_ACCOUNT_REFUSALS = new Set([
 interface WarRoomChatProps {
   sessionId: string;
   scenarioId: ScenarioId;
-  incidentTitle?: string;
-  incidentAlert?: string;
   postmortem: PostmortemScore | null;
   verificationCode: string;
   toolsOpen: boolean;
@@ -183,8 +181,6 @@ function SavedTranscript({
 export function WarRoomChat({
   sessionId,
   scenarioId,
-  incidentTitle,
-  incidentAlert,
   postmortem,
   verificationCode,
   toolsOpen,
@@ -469,8 +465,10 @@ export function WarRoomChat({
     }
   };
 
+  const voiceAvailable = isVoiceInputSupported(dictation);
+
   const handleToggleDictation = async () => {
-    if (!dictation) {
+    if (!voiceAvailable) {
       return;
     }
     if (dictating && activeDictationRef.current) {
@@ -616,25 +614,6 @@ export function WarRoomChat({
                     </svg>
                   </div>
                   <h2>{getShiftGreeting()}</h2>
-                  {state.status === 'connected' ? (
-                    <button type="button" className="cmd-welcome-pill" onClick={openPicker}>
-                      <span className="account-dot" aria-hidden="true" />
-                      <span>{state.providerName}</span>
-                      <span className="cmd-status-sep" aria-hidden="true">·</span>
-                      <span className="cmd-welcome-pill-accent">{incidentTitle ?? SCENARIO_LABELS[scenarioId]}</span>
-                    </button>
-                  ) : (
-                    <button type="button" className="cmd-welcome-pill" onClick={openPicker}>
-                      <span>
-                        {free?.left !== null && free?.left !== undefined
-                          ? `${free.left} free answer${free.left === 1 ? '' : 's'}`
-                          : 'Free session'}
-                      </span>
-                      <span className="cmd-status-sep" aria-hidden="true">·</span>
-                      <span className="cmd-welcome-pill-accent">Connect AI</span>
-                    </button>
-                  )}
-                  {incidentAlert && <p className="cmd-welcome-alert">{incidentAlert}</p>}
                   <div className="cmd-suggestions">
                     {SUGGESTIONS[scenarioId].map((prompt) => (
                       <button
@@ -794,13 +773,19 @@ export function WarRoomChat({
                     disabled={busy}
                   />
 
-                  {dictation && !busy && (
+                  {voiceAvailable && !busy && (
                     <button
                       type="button"
                       className={`cmd-composer-icon ${dictating ? 'recording' : ''}`}
                       onClick={() => void handleToggleDictation()}
                       aria-label={dictating ? 'Stop voice dictation' : 'Dictate message'}
-                      title={dictating ? 'Stop dictation' : 'Voice dictation'}
+                      title={
+                        dictating
+                          ? 'Stop dictation'
+                          : dictation
+                            ? 'Voice dictation (AI Connect)'
+                            : 'Voice dictation'
+                      }
                     >
                       <MicIcon width={15} height={15} />
                     </button>
