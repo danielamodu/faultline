@@ -882,6 +882,314 @@
   color: #e5e5e5;
 }
 
+/* Sleek Claude/Cursor Collapsible Tool Trace Timeline */
+.cmd-trace-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.cmd-trace-summary {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 8px;
+  border-radius: 999px;
+  border: 1px solid #1e1e1e;
+  background: #101010;
+  color: #8a8a8a;
+  font-family: var(--ff-mono);
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+}
+
+.cmd-trace-summary:hover,
+.cmd-trace-summary.open {
+  color: #e5e5e5;
+  border-color: #2e2e2e;
+  background: #151515;
+}
+
+.cmd-trace-summary.running {
+  color: #93c5fd;
+  border-color: rgba(96, 165, 250, 0.28);
+}
+
+.cmd-trace-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #525252;
+  flex-shrink: 0;
+}
+
+.cmd-trace-dot.pulse {
+  background: #60a5fa;
+  box-shadow: 0 0 8px rgba(96, 165, 250, 0.8);
+}
+
+.cmd-trace-caret {
+  color: #666666;
+  transition: transform 160ms ease;
+}
+
+.cmd-trace-summary.open .cmd-trace-caret {
+  transform: rotate(180deg);
+}
+
+.cmd-steps-rail {
+  margin-left: 10px;
+  padding-left: 14px;
+  border-left: 1px solid #222222;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cmd-step-details {
+  border-radius: 7px;
+  transition: background 120ms ease;
+}
+
+.cmd-step-details[open] {
+  background: #0f0f0f;
+}
+
+.cmd-step-row {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  cursor: pointer;
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  color: #a1a1a1;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.cmd-step-row::-webkit-details-marker {
+  display: none;
+}
+
+.cmd-step-row:hover {
+  background: #141414;
+  color: #fafafa;
+}
+
+.cmd-step-node {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: #525252;
+}
+
+.cmd-step-node.green { background: #4ade80; }
+.cmd-step-node.blue { background: #60a5fa; }
+.cmd-step-node.amber { background: #fbbf24; }
+.cmd-step-node.red { background: #f87171; }
+
+.cmd-step-name {
+  color: #e5e5e5;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.cmd-step-arg {
+  color: #666666;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.cmd-step-right {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cmd-step-state {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #737373;
+}
+
+.cmd-step-state.approved { color: #4ade80; }
+.cmd-step-state.declined { color: #f87171; }
+
+.cmd-step-ms {
+  font-size: 11px;
+  color: #525252;
+  font-variant-numeric: tabular-nums;
+}
+
+.cmd-step-body {
+  padding: 4px 10px 10px 23px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cmd-step-sse {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  color: #737373;
+}
+
+.cmd-step-sse-row {
+  display: flex;
+  gap: 8px;
+}
+
+.cmd-step-sse-row > span:first-child {
+  color: #60a5fa;
+}
+
+.cmd-step-reason {
+  font-size: 12px;
+  color: #f87171;
+}
+
+.cmd-step-pre {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 7px;
+  border: 1px solid #1d1d1d;
+  background: #0a0a0a;
+  color: #a1a1a1;
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Focal Approval / 2FA Gate Card */
+.cmd-gate-card {
+  padding: 15px 16px;
+  border-radius: 12px;
+  border: 1px solid #2b2b2b;
+  background: #111111;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cmd-gate-card.verify {
+  border-color: rgba(96, 165, 250, 0.35);
+}
+
+.cmd-gate-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cmd-gate-head strong {
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: #fafafa;
+}
+
+.cmd-gate-code {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  color: #93c5fd;
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: rgba(96, 165, 250, 0.1);
+  border: 1px solid rgba(96, 165, 250, 0.25);
+}
+
+.cmd-gate-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #a1a1a1;
+}
+
+/* Minimal Graphite Postmortem Bar */
+.cmd-postmortem {
+  flex-shrink: 0;
+  border: 1px solid #1f1f1f;
+  border-left: 2px solid #4ade80;
+  border-radius: 9px;
+  background: #101010;
+  overflow: hidden;
+}
+
+.cmd-postmortem.mitigated {
+  border-left-color: #fbbf24;
+}
+
+.cmd-pm-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.cmd-pm-summary::-webkit-details-marker {
+  display: none;
+}
+
+.cmd-pm-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #fafafa;
+}
+
+.cmd-pm-meta {
+  font-family: var(--ff-mono);
+  font-size: 11.5px;
+  color: #737373;
+}
+
+.cmd-pm-score {
+  font-family: var(--ff-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: #4ade80;
+  white-space: nowrap;
+}
+
+.cmd-postmortem.mitigated .cmd-pm-score {
+  color: #fbbf24;
+}
+
+.cmd-pm-notes {
+  margin: 0;
+  padding: 0 14px 12px 30px;
+  border-top: 1px solid #181818;
+  padding-top: 10px;
+  font-size: 12.5px;
+  line-height: 1.6;
+  color: #a1a1a1;
+}
+
 /* Eval Studio full-stage fit */
 .cmd-eval-stage {
   flex: 1;

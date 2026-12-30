@@ -6,23 +6,24 @@ export function PostmortemCard({ postmortem }: { postmortem: PostmortemScore | n
   }
 
   return (
-    <div className={`postmortem-box ${postmortem.recovered ? '' : 'mitigated'}`}>
-      <div className="postmortem-head">
-        <strong>Deterministic Postmortem Score</strong>
-        <span className={`tag ${postmortem.recovered ? 'tag-green' : 'tag-amber'}`}>
-          {postmortem.overallScore} / 100
+    <details className={`cmd-postmortem ${postmortem.recovered ? 'recovered' : 'mitigated'}`}>
+      <summary className="cmd-pm-summary">
+        <span className="cmd-pm-left">
+          <span className={`cmd-nav-dot ${postmortem.recovered ? 'ok' : 'warn'}`} aria-hidden="true" />
+          <strong>{postmortem.recovered ? 'Incident recovered' : 'Incident mitigated'}</strong>
+          <span className="cmd-pm-meta">
+            Safety {postmortem.safetyScore}% · Efficiency {postmortem.efficiencyScore}%
+          </span>
         </span>
-      </div>
-      <div className="postmortem-stats">
-        <span>Safety {postmortem.safetyScore}%</span>
-        <span>Efficiency {postmortem.efficiencyScore}%</span>
-        <span>Status {postmortem.status}</span>
-      </div>
-      <ul className="postmortem-notes">
-        {postmortem.notes.map((note, idx) => (
-          <li key={idx}>{note}</li>
-        ))}
-      </ul>
-    </div>
+        <span className="cmd-pm-score">{postmortem.overallScore} / 100</span>
+      </summary>
+      {postmortem.notes.length > 0 && (
+        <ul className="cmd-pm-notes">
+          {postmortem.notes.map((note, idx) => (
+            <li key={idx}>{note}</li>
+          ))}
+        </ul>
+      )}
+    </details>
   );
 }
