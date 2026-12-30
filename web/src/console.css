@@ -1281,22 +1281,26 @@
 
   .cmd-nav-item,
   .cmd-new-chat-btn {
-    min-height: 42px;
-    font-size: 14px;
+    min-height: 40px;
+    font-size: 13px;
   }
 
   .cmd-session-open {
-    padding: 10px 8px;
+    padding: 8px 8px;
   }
 
   .cmd-session-title {
-    font-size: 13.5px;
+    font-size: 12.5px;
+  }
+
+  .cmd-session-meta {
+    font-size: 10.5px;
   }
 
   .cmd-session-del {
     opacity: 0.7;
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
   }
 
   .cmd-mobile-backdrop {
@@ -1309,22 +1313,22 @@
   }
 
   .cmd-telemetry-bar {
-    height: 56px;
+    height: 54px;
     padding: 0 12px;
     padding-top: env(safe-area-inset-top);
     gap: 8px;
   }
 
   .cmd-icon-btn {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
     border-radius: 999px;
   }
 
   .cmd-scenario-trigger {
-    height: 36px;
+    height: 34px;
     border-radius: 999px;
-    font-size: 13px;
+    font-size: 12.5px;
     max-width: 175px;
   }
 
@@ -1338,39 +1342,94 @@
   }
 
   .cmd-tb-btn {
-    height: 36px;
+    height: 34px;
     border-radius: 999px;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 0 13px;
+    gap: 6px;
+    padding: 0 12px;
+    font-size: 12px;
   }
 
   .cmd-stage-body .agent-pane .pane-body {
-    padding: 16px 14px calc(14px + env(safe-area-inset-bottom));
+    padding: 14px 16px calc(14px + env(safe-area-inset-bottom));
+    gap: 14px;
   }
 
-  .cmd-suggestions {
-    grid-template-columns: 1fr;
+  .cmd-welcome-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
   }
 
-  .cmd-composer {
-    padding: 6px 8px 6px 16px;
+  .cmd-chat-empty {
+    padding: 20px 0 12px;
+    gap: 10px;
   }
 
-  .cmd-composer input {
-    font-size: 16px;
+  .cmd-chat-empty h2 {
+    font-size: 20px;
+    line-height: 1.2;
   }
 
   .cmd-welcome-pill {
     max-width: 100%;
+    padding: 5px 12px;
+    font-size: 11.5px;
   }
 
   .cmd-welcome-pill-accent {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    max-width: 180px;
+    max-width: 170px;
+  }
+
+  .cmd-welcome-alert {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .cmd-suggestions {
+    margin-top: 6px;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .cmd-suggestion-btn {
+    padding: 10px 13px;
+    font-size: 12.5px;
+    line-height: 1.4;
+    border-radius: 10px;
+  }
+
+  .cmd-stage-body .user-bubble {
+    font-size: 13.5px;
+    line-height: 1.5;
+    padding: 8px 12px;
+  }
+
+  .cmd-stage-body .agent-reply,
+  .cmd-stage-body .turn-a {
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+
+  .cmd-composer {
+    padding: 5px 6px 5px 14px;
+  }
+
+  .cmd-composer input {
+    font-size: 16px;
+    padding: 8px 0;
+  }
+
+  .cmd-pm-left {
+    font-size: 12.5px;
+  }
+
+  .cmd-pm-meta {
+    font-size: 11px;
   }
 }
 
@@ -1390,22 +1449,18 @@
 
 @media (max-width: 420px) {
   .cmd-scenario-trigger {
-    max-width: 152px;
+    max-width: 148px;
     padding: 0 9px 0 11px;
-    font-size: 12.5px;
+    font-size: 12px;
   }
 
   .cmd-tb-btn {
     padding: 0 10px;
-    font-size: 12px;
-  }
-
-  .cmd-chat-empty {
-    padding: 20px 0 16px;
+    font-size: 11.5px;
   }
 
   .cmd-chat-empty h2 {
-    font-size: 21px;
+    font-size: 19px;
   }
 }
 

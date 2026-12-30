@@ -1350,33 +1350,57 @@
 
 @media (max-width: 640px) {
   .gp-wrap {
-    padding: 0 16px;
+    padding: 0 20px;
   }
   .gp-header {
-    height: 60px;
+    height: 58px;
   }
   .gp-header-actions .gp-btn-dark {
     display: none;
   }
   .gp-hero {
-    padding: 40px 0 52px;
+    padding: 48px 0 64px;
+  }
+  .gp-hero-grid {
+    gap: 44px;
   }
   .gp-h1 {
-    font-size: clamp(34px, 9.2vw, 44px);
+    font-size: 32px;
+    line-height: 1.08;
   }
   .gp-hero-sub {
-    font-size: 16px;
-    margin-top: 18px;
+    font-size: 15px;
+    line-height: 1.6;
+    margin-top: 16px;
   }
   .gp-hero-ctas {
-    margin-top: 26px;
+    margin-top: 28px;
+    gap: 10px;
+  }
+  .gp-hero-note {
+    margin-top: 16px;
+    font-size: 12px;
+    line-height: 1.5;
   }
   .gp-emblem-svg {
-    max-width: 190px;
+    max-width: 164px;
+  }
+  .gp-section-head {
+    margin-bottom: 36px;
+    text-align: left;
+  }
+  .gp-h2 {
+    font-size: 26px;
+    line-height: 1.15;
+  }
+  .gp-section-sub {
+    font-size: 14px;
+    line-height: 1.55;
+    margin-top: 10px;
   }
   .gp-bezel {
-    padding: 8px;
-    border-radius: 10px;
+    padding: 10px;
+    border-radius: 12px;
   }
   .gp-screen-bar {
     padding: 10px 14px;
@@ -1385,41 +1409,124 @@
   .gp-screen-bar > span:last-child {
     display: none;
   }
+  .gp-screen-grid {
+    min-height: auto;
+  }
   .gp-screen-left,
   .gp-screen-right {
     padding: 20px 16px;
-    gap: 20px;
+    gap: 18px;
   }
   .gp-metric strong {
-    font-size: 24px;
+    font-size: 22px;
+  }
+  .gp-spark-bare svg {
+    height: 44px;
   }
   .gp-trace-row {
+    gap: 10px;
+    padding: 11px 0;
+  }
+  .gp-trace-copy span {
+    white-space: normal;
+    font-size: 12px;
+    line-height: 1.45;
+  }
+  .gp-gate-strip {
+    padding: 14px;
     gap: 10px;
   }
   .gp-gate-foot {
     flex-direction: column;
     align-items: flex-start;
-    gap: 10px;
+    gap: 12px;
+  }
+  .gp-pill-strip {
+    margin-top: 20px;
+    gap: 8px;
+  }
+  .gp-switch-pill {
+    padding: 7px 14px;
+    font-size: 12.5px;
   }
   .gp-cases-head {
     flex-direction: column;
     align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 28px;
+  }
+  .gp-cases-grid {
     gap: 18px;
+  }
+  .gp-case-banner {
+    height: 128px;
+    padding: 20px;
+  }
+  .gp-case-banner strong {
+    font-size: 18px;
+  }
+  .gp-case-foot {
+    padding: 20px;
+    gap: 14px;
+  }
+  .gp-case-foot p {
+    font-size: 13.5px;
+  }
+  .gp-accordion-grid {
+    gap: 20px;
   }
   .gp-crosshair-stage {
     padding: 24px 16px;
-    min-height: 300px;
+    min-height: 220px;
   }
   .gp-floating-preview {
     padding: 16px;
   }
+  .gp-fp-row {
+    padding: 9px 12px;
+    font-size: 11.5px;
+  }
+  .gp-acc-item {
+    padding: 16px 18px;
+  }
+  .gp-acc-title {
+    font-size: 15px;
+  }
+  .gp-acc-body {
+    font-size: 13px;
+  }
+  .gp-bento-grid {
+    gap: 12px;
+  }
   .gp-bento-card {
-    padding: 24px 20px;
+    padding: 22px 20px;
+    gap: 12px;
+  }
+  .gp-bento-card h3 {
+    font-size: 16.5px;
+  }
+  .gp-bento-card p {
+    font-size: 13.5px;
   }
   .gp-bento-code {
     overflow-x: auto;
     padding: 14px 16px;
     font-size: 11px;
+  }
+  .gp-infra-grid {
+    gap: 32px;
+  }
+  .gp-infra-list {
+    gap: 24px;
+  }
+  .gp-infra-item {
+    padding-bottom: 22px;
+  }
+  .gp-infra-item h3 {
+    font-size: 16.5px;
+  }
+  .gp-infra-item p {
+    font-size: 13.5px;
   }
   .gp-iso-row {
     padding: 16px;
@@ -1429,22 +1536,39 @@
     font-size: 11px;
   }
   .mui-beam-stage {
-    padding: 14px 12px;
+    padding: 16px 14px;
+  }
+  .mui-beam-svg {
+    display: none;
+  }
+  .mui-beam-nodes {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 8px;
   }
   .mui-beam-node {
-    padding: 5px 8px;
-    font-size: 10px;
-    gap: 5px;
+    padding: 6px 10px;
+    font-size: 10.5px;
+    gap: 6px;
   }
   .gp-showcase-section,
   .gp-cases-section,
   .gp-accordion-section,
   .gp-bento-section,
   .gp-infra-section {
-    padding-bottom: 76px;
+    padding-bottom: 84px;
   }
   .gp-prefooter {
-    padding: 72px 0 80px;
+    padding: 76px 0 84px;
+    text-align: left;
+  }
+  .gp-prefooter .gp-h2 {
+    margin: 0;
+  }
+  .gp-prefooter-ctas {
+    margin-top: 24px;
+    justify-content: flex-start;
+    gap: 10px;
   }
   .gp-footer {
     padding: 40px 0 calc(36px + env(safe-area-inset-bottom));
@@ -1459,12 +1583,11 @@
   .gp-prefooter-ctas .gp-btn {
     width: 100%;
   }
-  .gp-pill-strip {
-    gap: 6px;
+  .gp-iso-row {
+    grid-template-columns: 24px minmax(0, 1fr);
   }
-  .gp-switch-pill {
-    padding: 6px 12px;
-    font-size: 12px;
+  .gp-iso-meta {
+    display: none;
   }
 }
 
