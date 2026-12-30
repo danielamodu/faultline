@@ -555,7 +555,7 @@ export function WarRoomChat({
         </div>
       )}
 
-      <div className="pane-body">
+      <div className={`pane-body ${toolsOpen ? 'cmd-full-stage' : ''}`}>
         <PostmortemCard postmortem={combinedPostmortem} />
 
         {toolsOpen ? (
