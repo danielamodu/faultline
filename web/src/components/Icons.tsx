@@ -232,3 +232,26 @@ export function LockIcon(props: IconProps) {
     ),
   });
 }
+
+export function MicIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <rect x="9" y="2.5" width="6" height="11" rx="3" />
+        <path d="M5 10.5a7 7 0 0 0 14 0" />
+        <path d="M12 17.5v4" />
+        <path d="M9 21.5h6" />
+      </>
+    ),
+  });
+}
+
+export function PaperclipIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <path d="m21.44 11.05-8.49 8.49a5.5 5.5 0 0 1-7.78-7.78l8.49-8.49a3.5 3.5 0 0 1 4.95 4.95l-8.49 8.49a1.5 1.5 0 0 1-2.12-2.12l7.78-7.78" />
+    ),
+  });
+}

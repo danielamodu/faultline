@@ -42,6 +42,9 @@ FaultLine exercises the full `@tensorpass/aiconnect@0.1.27` + `@tensorpass/aicon
 | **Upstream `guard_report.yml` export** | Formats any `GuardStop` trace into TensorPass’s 6-field issue template (salted request envelope + pre-cut model tokens) | [`web/src/eval/guardReport.ts`](web/src/eval/guardReport.ts) | [`runner.test.ts`](web/src/eval/runner.test.ts) |
 | **`runConversation()` Eval Runner** | Runs 6 deterministic triage & prompt-injection cases directly on the visitor’s connected model with `AbortController` support | [`web/src/eval/runner.ts`](web/src/eval/runner.ts) | [`runner.test.ts`](web/src/eval/runner.test.ts), [`graders.test.ts`](web/src/eval/graders.test.ts) |
 | **Format-2 `savedConversation` Resume** | Persists chats in `localStorage` and seeds `aiconnect:chat:hook:<hash>` so signed-in sessions and History chats resume in-place across tabs | [`web/src/ai/resumeChat.ts`](web/src/ai/resumeChat.ts) | [`resumeChat.test.ts`](web/src/ai/resumeChat.test.ts) |
+| **Multimodal Attachments (`@tensorpass/aiconnect/attachments`)** | Operators attach error screenshots, `.log`/`.json` dumps, or PDF runbooks via `checkAttachment()` + `prepareAttachment()`, gated by `reads` | [`WarRoomChat.tsx`](web/src/components/WarRoomChat.tsx) | Live in `/app` composer |
+| **Voice Dictation (`dictation` + `16kHz` PCM)** | Streams `16kHz` Int16 PCM mic frames into `dictation.start()` with live partial/final transcription when the connected account supports dictation | [`web/src/ai/dictationCapture.ts`](web/src/ai/dictationCapture.ts), [`WarRoomChat.tsx`](web/src/components/WarRoomChat.tsx) | Live in `/app` composer |
+| **Typed Refusal Recovery (`failure`, `refusal`, `dropFailedTurn`)** | Surfaces actionable `Retry`, `Switch account`, and `Dismiss` controls on interrupted answers, account limits, or provider outages | [`WarRoomChat.tsx`](web/src/components/WarRoomChat.tsx) | Live in `/app` composer |
 
 <br />
 

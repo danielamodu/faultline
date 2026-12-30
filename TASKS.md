@@ -312,3 +312,8 @@
   - **What to do:** Update `README.md` with a 9-row `@tensorpass/aiconnect@0.1.27` coverage matrix linking each primitive to its implementation and tests, update test badge to `61 passing`, and add a concise Field Notes & Upstream SDK Feedback section documenting the 4 real edge cases solved in FaultLine.
   - **Done when:** `README.md` renders cleanly with accurate file links and test counts (`61 / 61`), and changes are committed & pushed.
   - **Verification:** Review `README.md` diff and push to `origin/main`.
+
+- [x] **T8.20 — Wire `@tensorpass/aiconnect` Attachments (`@tensorpass/aiconnect/attachments` + `reads`), Voice Dictation (`dictation` + `16kHz` PCM), and Typed Refusal Recovery (`failure` + `dropFailedTurn()`) into War Room composer**
+  - **What to do:** Add a clean `+` attach button (supporting images, PDFs, and text/log files gated by `reads.image` / `reads.pdf`, using `prepareAttachments` / `@tensorpass/aiconnect/attachments` with removable attachment pills above the composer), a live `Mic` dictation button (shown when `dictation !== null`, streaming `16kHz` Int16 PCM frames via `AudioContext` + `dictation.start()`), and a typed refusal/failure banner using `failure` + `refusal` + `dropFailedTurn()` (`Retry` / `Dismiss` / `Switch account`); update `README.md` Coverage Matrix to reflect all 12 SDK primitives.
+  - **Done when:** `npm run typecheck`, `VITE_TENSORPASS_SITE_KEY=tpk_hJIi8XqMwnB6WcZ-ufrAZdMP npm run build -w web`, and `npm test` pass cleanly, EC2 serves the updated bundle, and changes are committed & pushed.
+  - **Verification:** Run typecheck/build/test locally, deploy `web/dist` to EC2, and verify `https://faultline.amodu.dev/api/health` returns `200`.

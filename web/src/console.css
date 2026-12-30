@@ -831,8 +831,139 @@
   background: #141414;
   border-color: #262626;
   border-radius: 999px;
-  padding: 6px 8px 6px 18px;
+  padding: 6px 8px 6px 8px;
   box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+}
+
+.cmd-composer-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.cmd-composer-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #8a8a8a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.cmd-composer-icon:hover:not(:disabled) {
+  background: #202020;
+  color: #fafafa;
+}
+
+.cmd-composer-icon:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cmd-composer-icon.recording {
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+}
+
+.cmd-attach-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cmd-attach-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: #141414;
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  color: #d4d4d4;
+}
+
+.cmd-attach-chip.warn {
+  border-color: var(--amber-border);
+}
+
+.cmd-attach-name {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cmd-attach-warn {
+  color: #fbbf24;
+  font-size: 10px;
+}
+
+.cmd-attach-remove {
+  width: 18px;
+  height: 18px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #737373;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.cmd-attach-remove:hover {
+  background: #242424;
+  color: #fafafa;
+}
+
+.cmd-bubble-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.cmd-bubble-file {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  color: #a1a1a1;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #121212;
+  border: 1px solid var(--border);
+}
+
+.cmd-error-bar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--red-border);
+  background: rgba(248, 113, 113, 0.08);
+}
+
+.cmd-error-text {
+  font-size: 13px;
+  color: #fca5a5;
+}
+
+.cmd-error-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 /* Search Chats in Sidebar */

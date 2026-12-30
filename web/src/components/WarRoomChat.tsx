@@ -1,7 +1,9 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { ChangeEvent, FormEvent } from 'react';
 import { answeringState } from '@tensorpass/aiconnect';
 import type { DiscoveredMcpServer, ToolDefinition } from '@tensorpass/aiconnect';
+import { checkAttachment, prepareAttachment, readsAttachment } from '@tensorpass/aiconnect/attachments';
+import type { AttachmentPolicy, PreparedAttachment } from '@tensorpass/aiconnect/attachments';
 import { useAiChat, useAiConnect } from '@tensorpass/aiconnect-react';
 import {
   createSessionTools,
@@ -9,6 +11,8 @@ import {
   discoverFaultLineMcp,
 } from '../ai/client.ts';
 import type { WireToolTrace } from '../ai/client.ts';
+import { startMicDictation } from '../ai/dictationCapture.ts';
+import type { ActiveDictation } from '../ai/dictationCapture.ts';
 import {
   listChats,
   saveChat,
@@ -30,9 +34,31 @@ import { PostmortemCard } from './PostmortemCard.tsx';
 import { TraceDrawer } from './TraceDrawer.tsx';
 import {
   ArrowLeftIcon,
+  CloseIcon,
+  MicIcon,
+  PaperclipIcon,
   SendIcon,
   StopIcon,
 } from './Icons.tsx';
+
+const ATTACH_POLICY: AttachmentPolicy = {
+  images: true,
+  files: true,
+  maxFiles: 4,
+};
+
+const SWITCH_ACCOUNT_REFUSALS = new Set([
+  'account_limit',
+  'account_no_credit',
+  'account_signed_out',
+  'account_key_invalid',
+  'provider_down',
+  'provider_unreachable',
+  'model_unavailable',
+  'plan_inactive',
+  'plan_budget_spent',
+  'plan_level_not_included',
+]);
 
 interface WarRoomChatProps {
   sessionId: string;
@@ -193,7 +219,23 @@ export function WarRoomChat({
   const guards = useMemo(() => createFaultLineGuardPolicy(), []);
   const approval = useMemo(() => createWarRoomApprovalPolicy({ sessionId }), [sessionId]);
 
-  const { turns, send, stop, reset, busy, error, connected, answering, free, linkAllowed } = useAiChat({
+  const {
+    turns,
+    send,
+    stop,
+    reset,
+    dropFailedTurn,
+    busy,
+    error,
+    refusal,
+    failure,
+    connected,
+    answering,
+    free,
+    reads,
+    dictation,
+    linkAllowed,
+  } = useAiChat({
     system: SRE_SYSTEM_PROMPT,
     tools,
     guards,
@@ -201,6 +243,9 @@ export function WarRoomChat({
   });
 
   const [question, setQuestion] = useState('');
+  const [attachments, setAttachments] = useState<PreparedAttachment[]>([]);
+  const [attachError, setAttachError] = useState<string | null>(null);
+  const [dictating, setDictating] = useState(false);
   const [history, setHistory] = useState<SavedChat[]>(() => listChats());
   const [savedFallbackAllowed, setSavedFallbackAllowed] = useState(true);
   const [toolSchemas, setToolSchemas] = useState<ToolDefinition[]>([]);
@@ -208,6 +253,16 @@ export function WarRoomChat({
   const completedCountRef = useRef(0);
   const skipSaveRef = useRef(false);
   const scrollEndRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const activeDictationRef = useRef<ActiveDictation | null>(null);
+  const dictationBaseRef = useRef('');
+
+  useEffect(() => {
+    return () => {
+      activeDictationRef.current?.abort();
+      activeDictationRef.current = null;
+    };
+  }, []);
 
   useEffect(() => {
     scrollEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -374,14 +429,120 @@ export function WarRoomChat({
     window.setTimeout(() => setCopiedTurnIdx(null), 2000);
   };
 
+  const handleAttachFiles = async (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = Array.from(event.target.files ?? []);
+    event.target.value = '';
+    if (picked.length === 0) {
+      return;
+    }
+    setAttachError(null);
+    let currentCount = attachments.length;
+    const prepared: PreparedAttachment[] = [];
+
+    for (const file of picked) {
+      const check = checkAttachment(
+        { name: file.name, type: file.type, size: file.size },
+        ATTACH_POLICY,
+        currentCount,
+      );
+      if (!check.ok) {
+        setAttachError(
+          check.refusal === 'count'
+            ? 'Up to 4 files per message.'
+            : check.refusal === 'size'
+              ? `${file.name} exceeds the file size limit.`
+              : `${file.name} is not a supported file type.`,
+        );
+        break;
+      }
+      try {
+        const next = await prepareAttachment(file, check.kind, check.mediaType);
+        prepared.push(next);
+        currentCount += 1;
+      } catch {
+        setAttachError(`Could not read ${file.name}.`);
+      }
+    }
+
+    if (prepared.length > 0) {
+      setAttachments((prev) => [...prev, ...prepared]);
+    }
+  };
+
+  const handleToggleDictation = async () => {
+    if (!dictation) {
+      return;
+    }
+    if (dictating && activeDictationRef.current) {
+      const activeRec = activeDictationRef.current;
+      activeDictationRef.current = null;
+      setDictating(false);
+      try {
+        const finalText = await activeRec.stop();
+        if (finalText.trim()) {
+          const base = dictationBaseRef.current.trim();
+          setQuestion(base ? `${base} ${finalText.trim()}` : finalText.trim());
+        }
+      } catch {
+        // Ignore dictation finish errors.
+      }
+      return;
+    }
+
+    setAttachError(null);
+    dictationBaseRef.current = question;
+    setDictating(true);
+    try {
+      const activeRec = await startMicDictation(dictation, (ev) => {
+        if (ev.kind === 'error') {
+          setAttachError(ev.message || 'Dictation failed.');
+          activeDictationRef.current?.abort();
+          activeDictationRef.current = null;
+          setDictating(false);
+          return;
+        }
+        const spoken = ev.text.trim();
+        if (spoken) {
+          const base = dictationBaseRef.current.trim();
+          setQuestion(base ? `${base} ${spoken}` : spoken);
+        }
+      });
+      activeDictationRef.current = activeRec;
+    } catch (err) {
+      setDictating(false);
+      setAttachError(err instanceof Error ? err.message : 'Microphone access was denied.');
+    }
+  };
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = question.trim();
-    if (!trimmed || busy || !answering) {
+    if ((!trimmed && attachments.length === 0) || busy || !answering) {
       return;
     }
+    if (dictating && activeDictationRef.current) {
+      activeDictationRef.current.abort();
+      activeDictationRef.current = null;
+      setDictating(false);
+    }
+    const outgoingAttachments = attachments;
     setQuestion('');
-    void send(trimmed);
+    setAttachments([]);
+    setAttachError(null);
+    void send(
+      outgoingAttachments.length > 0
+        ? { text: trimmed || 'Inspect the attached incident files.', attachments: outgoingAttachments }
+        : trimmed,
+    );
+  };
+
+  const handleRetryFailed = () => {
+    const failedTurn = [...turns].reverse().find((t) => t.failed);
+    const retryText = failedTurn?.question ?? '';
+    dropFailedTurn();
+    if (retryText) {
+      void send(retryText);
+    }
   };
 
   return (
@@ -492,7 +653,18 @@ export function WarRoomChat({
                 <>
                   {turns.map((turn, idx) => (
                     <article key={idx} className="turn-group">
-                      <div className="user-bubble">{turn.question}</div>
+                      <div className="user-bubble">
+                        <span>{turn.question}</span>
+                        {turn.attachments && turn.attachments.length > 0 && (
+                          <div className="cmd-bubble-files">
+                            {turn.attachments.map((file, fIdx) => (
+                              <span key={`${file.name}-${fIdx}`} className="cmd-bubble-file">
+                                {file.name}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                      </div>
                       <div className="agent-reply">
                         <TraceDrawer
                           tools={turn.tools}
@@ -527,9 +699,33 @@ export function WarRoomChat({
               <div ref={scrollEndRef} />
             </div>
 
-            {error && (
-              <div className="tool-box" role="alert">
-                {error}
+            {(error || failure || attachError) && (
+              <div className="cmd-error-bar" role="alert">
+                <span className="cmd-error-text">{attachError ?? error ?? 'Request failed.'}</span>
+                <div className="cmd-error-actions">
+                  {refusal && SWITCH_ACCOUNT_REFUSALS.has(refusal) && (
+                    <button type="button" className="cmd-tb-btn" onClick={openPicker}>
+                      Switch account
+                    </button>
+                  )}
+                  {turns.some((t) => t.failed) && (
+                    <button type="button" className="cmd-tb-btn" onClick={handleRetryFailed}>
+                      Retry
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="cmd-tb-btn subtle"
+                    onClick={() => {
+                      setAttachError(null);
+                      if (turns.some((t) => t.failed)) {
+                        dropFailedTurn();
+                      }
+                    }}
+                  >
+                    Dismiss
+                  </button>
+                </div>
               </div>
             )}
 
@@ -545,38 +741,94 @@ export function WarRoomChat({
                 </button>
               </div>
             ) : (
-              <form className="composer cmd-composer" onSubmit={handleSubmit}>
-                <input
-                  value={question}
-                  onChange={(event) => setQuestion(event.target.value)}
-                  placeholder="Ask to inspect logs, diffs, or DB locks..."
-                  aria-label="Ask to inspect logs, diffs, or DB locks"
-                  enterKeyHint="send"
-                  autoComplete="off"
-                  disabled={busy}
-                />
-                {busy ? (
+              <div className="cmd-composer-stack">
+                {attachments.length > 0 && (
+                  <div className="cmd-attach-strip" aria-label="Attached files">
+                    {attachments.map((att, idx) => {
+                      const supported = readsAttachment(att.kind, reads);
+                      return (
+                        <span key={`${att.name}-${idx}`} className={`cmd-attach-chip ${supported ? '' : 'warn'}`}>
+                          <span className="cmd-attach-name">{att.name}</span>
+                          {!supported && <span className="cmd-attach-warn">unread by model</span>}
+                          <button
+                            type="button"
+                            className="cmd-attach-remove"
+                            aria-label={`Remove ${att.name}`}
+                            onClick={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))}
+                          >
+                            <CloseIcon width={11} height={11} />
+                          </button>
+                        </span>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <form className="composer cmd-composer" onSubmit={handleSubmit}>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    hidden
+                    accept="image/*,application/pdf,.txt,.log,.json,.md,.yml,.yaml,.csv"
+                    onChange={(event) => void handleAttachFiles(event)}
+                  />
                   <button
                     type="button"
-                    className="composer-stop"
-                    onClick={stop}
-                    aria-label="Stop response"
-                    title="Stop"
+                    className="cmd-composer-icon"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={busy || attachments.length >= (ATTACH_POLICY.maxFiles ?? 4)}
+                    aria-label="Attach screenshot, log, or PDF"
+                    title="Attach screenshot, log, or PDF"
                   >
-                    <StopIcon width={14} height={14} />
+                    <PaperclipIcon width={15} height={15} />
                   </button>
-                ) : (
-                  <button
-                    type="submit"
-                    className="composer-send"
-                    disabled={!question.trim()}
-                    aria-label="Send message"
-                    title="Send"
-                  >
-                    <SendIcon width={16} height={16} />
-                  </button>
-                )}
-              </form>
+
+                  <input
+                    value={question}
+                    onChange={(event) => setQuestion(event.target.value)}
+                    placeholder={dictating ? 'Listening...' : 'Ask to inspect logs, diffs, or DB locks...'}
+                    aria-label="Ask to inspect logs, diffs, or DB locks"
+                    enterKeyHint="send"
+                    autoComplete="off"
+                    disabled={busy}
+                  />
+
+                  {dictation && !busy && (
+                    <button
+                      type="button"
+                      className={`cmd-composer-icon ${dictating ? 'recording' : ''}`}
+                      onClick={() => void handleToggleDictation()}
+                      aria-label={dictating ? 'Stop voice dictation' : 'Dictate message'}
+                      title={dictating ? 'Stop dictation' : 'Voice dictation'}
+                    >
+                      <MicIcon width={15} height={15} />
+                    </button>
+                  )}
+
+                  {busy ? (
+                    <button
+                      type="button"
+                      className="composer-stop"
+                      onClick={stop}
+                      aria-label="Stop response"
+                      title="Stop"
+                    >
+                      <StopIcon width={14} height={14} />
+                    </button>
+                  ) : (
+                    <button
+                      type="submit"
+                      className="composer-send"
+                      disabled={!question.trim() && attachments.length === 0}
+                      aria-label="Send message"
+                      title="Send"
+                    >
+                      <SendIcon width={16} height={16} />
+                    </button>
+                  )}
+                </form>
+              </div>
             )}
           </>
         )}
