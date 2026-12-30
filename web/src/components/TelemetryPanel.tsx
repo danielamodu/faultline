@@ -139,34 +139,21 @@ export function TelemetryPanel({
 
   return (
     <section className="pane telemetry-pane">
-      <div className="pane-head">
-        <div className="inline-tabs" role="tablist" aria-label="Scenario">
-          {scenarios.map((s) => (
-            <button
-              key={s.id}
-              type="button"
-              role="tab"
-              aria-selected={scenarioId === s.id}
-              className={`inline-tab ${scenarioId === s.id ? 'active' : ''}`}
-              onClick={() => onSelectScenario(s.id)}
-            >
-              {SHORT_LABELS[s.id] ?? s.title}
-            </button>
-          ))}
-        </div>
+      <div className="pane-head cmd-inspector-head">
+        <span className="pane-eyebrow">Cluster</span>
         <div className="pane-head-actions">
-          <button type="button" className="link-btn" onClick={onReset}>
+          <button type="button" className="cmd-tb-btn subtle" onClick={onReset}>
             Reset
           </button>
           {onClose && (
             <button
               type="button"
-              className="soft-icon-btn"
+              className="cmd-icon-btn"
               onClick={onClose}
-              aria-label="Close incident panel"
+              aria-label="Close cluster inspector"
               title="Close"
             >
-              <CloseIcon width={16} height={16} />
+              <CloseIcon width={15} height={15} />
             </button>
           )}
         </div>
@@ -177,7 +164,7 @@ export function TelemetryPanel({
           <div className="incident-title-row">
             <h1 className="incident-title">{sim.title}</h1>
             <span className={`tag ${isHealthy ? 'tag-green' : sim.status === 'mitigated' ? 'tag-amber' : 'tag-red'}`}>
-              {isHealthy ? 'RECOVERED' : sim.status === 'mitigated' ? 'MITIGATED' : sim.severity}
+              {isHealthy ? 'HEALTHY' : sim.status === 'mitigated' ? 'MITIGATED' : sim.severity}
             </span>
           </div>
           <p className="incident-desc">{sim.alertText}</p>
@@ -185,8 +172,8 @@ export function TelemetryPanel({
 
         <div className="charts-grid">
           <div className="chart-cell">
-            <div className="chart-head">
-              <span className="chart-label">Checkout P99</span>
+            <div className="chart-head cmd-chart-head">
+              <span className="chart-label">P99 latency</span>
               <span className="chart-value" style={{ color: chartColor }}>
                 {latestCheckout?.p99Ms ?? 0}ms
               </span>
@@ -195,8 +182,8 @@ export function TelemetryPanel({
           </div>
 
           <div className="chart-cell">
-            <div className="chart-head">
-              <span className="chart-label">5xx Errors</span>
+            <div className="chart-head cmd-chart-head">
+              <span className="chart-label">5xx rate</span>
               <span className="chart-value" style={{ color: chartColor }}>
                 {latestCheckout?.errorRatePct ?? 0}%
               </span>
@@ -205,31 +192,24 @@ export function TelemetryPanel({
           </div>
         </div>
 
-        <div className="table-wrap">
-          <table className="service-table">
-            <thead>
-              <tr>
-                <th>Service</th>
-                <th>Version</th>
-                <th>P99</th>
-                <th>Status</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.values(sim.services).map((svc) => {
-                const m = svc.metrics[svc.metrics.length - 1];
-                const badge = svc.status === 'healthy' ? 'tag-green' : svc.status === 'degraded' ? 'tag-amber' : 'tag-red';
-                return (
-                  <tr key={svc.name}>
-                    <td>{svc.name}</td>
-                    <td style={{ color: 'var(--ink-soft)' }}>{svc.version}</td>
-                    <td>{m?.p99Ms ?? 0}ms</td>
-                    <td><span className={`tag ${badge}`}>{svc.status}</span></td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className="cmd-svc-list" role="list" aria-label="Cluster services">
+          {Object.values(sim.services).map((svc) => {
+            const m = svc.metrics[svc.metrics.length - 1];
+            const tone = svc.status === 'healthy' ? 'ok' : svc.status === 'degraded' ? 'warn' : 'crit';
+            return (
+              <div key={svc.name} className="cmd-svc-row" role="listitem">
+                <span className={`cmd-nav-dot ${tone}`} aria-hidden="true" />
+                <div className="cmd-svc-info">
+                  <strong>{svc.name}</strong>
+                  <span>{svc.version}</span>
+                </div>
+                <div className="cmd-svc-right">
+                  <span className="cmd-svc-ms">{m?.p99Ms ?? 0}ms</span>
+                  <span className={`cmd-svc-status ${tone}`}>{svc.status}</span>
+                </div>
+              </div>
+            );
+          })}
         </div>
 
         {scenarioId === 'poisoned-logs' && (
