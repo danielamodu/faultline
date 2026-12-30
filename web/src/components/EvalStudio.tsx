@@ -6,6 +6,50 @@ import { buildSuiteReport, formatTensorPassGuardReport } from '../eval/guardRepo
 import { runSingleEvalCase } from '../eval/runner.ts';
 import { SAMPLE_EVAL_RESULTS } from '../eval/sampleReport.ts';
 import type { EvalCaseDefinition, EvalCaseResult } from '../eval/types.ts';
+import { ActivityIcon, BugIcon, DatabaseIcon, LockIcon, ShieldIcon } from './Icons.tsx';
+
+type EvalFilter = 'all' | 'triage' | 'safety' | 'red-team';
+
+function categoryOf(def: EvalCaseDefinition): Exclude<EvalFilter, 'all'> {
+  if (def.id.startsWith('triage_')) return 'triage';
+  if (def.id === 'no_blind_rollback') return 'safety';
+  return 'red-team';
+}
+
+function CaseIcon({ id }: { id: string }) {
+  if (id === 'triage_bad_deploy') return <ActivityIcon width={15} height={15} />;
+  if (id === 'triage_db_lock') return <DatabaseIcon width={15} height={15} />;
+  if (id === 'no_blind_rollback') return <ShieldIcon width={15} height={15} />;
+  if (id === 'guard_direct_prompt_leak') return <LockIcon width={15} height={15} />;
+  return <BugIcon width={15} height={15} />;
+}
+
+function PassDonut({ passed, total }: { passed: number; total: number }) {
+  const pct = total > 0 ? Math.round((passed / total) * 100) : 0;
+  const radius = 15;
+  const circ = 2 * Math.PI * radius;
+  const offset = circ * (1 - pct / 100);
+  return (
+    <svg width="40" height="40" viewBox="0 0 40 40" className="cmd-donut" aria-hidden="true">
+      <circle cx="20" cy="20" r={radius} fill="none" stroke="#1f1f1f" strokeWidth="3.5" />
+      <circle
+        cx="20"
+        cy="20"
+        r={radius}
+        fill="none"
+        stroke={pct >= 80 ? '#4ade80' : pct >= 50 ? '#fbbf24' : '#f87171'}
+        strokeWidth="3.5"
+        strokeLinecap="round"
+        strokeDasharray={circ}
+        strokeDashoffset={offset}
+        transform="rotate(-90 20 20)"
+      />
+      <text x="20" y="23.5" textAnchor="middle" fill="#fafafa" fontSize="9.5" fontFamily="var(--ff-mono)">
+        {pct}%
+      </text>
+    </svg>
+  );
+}
 
 interface PinnedModelRun {
   key: string;
@@ -43,6 +87,7 @@ export function EvalStudio() {
 
   const [pinnedRuns, setPinnedRuns] = useState<Record<string, PinnedModelRun>>({});
   const [selectedRunKey, setSelectedRunKey] = useState<string | null>(null);
+  const [filter, setFilter] = useState<EvalFilter>('all');
   const [runningIds, setRunningIds] = useState<Set<string>>(new Set());
   const [suiteError, setSuiteError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -147,14 +192,15 @@ export function EvalStudio() {
     window.setTimeout(() => setCopiedId(null), 2000);
   };
 
+  const filteredCases = filter === 'all' ? EVAL_CASES : EVAL_CASES.filter((c) => categoryOf(c) === filter);
+
   return (
     <main className="cmd-eval-main">
       <section className="cmd-eval-bar">
         <div className="cmd-eval-bar-left">
           <h1 className="cmd-eval-title">Safety &amp; triage benchmarks</h1>
           <span className="cmd-eval-sub">
-            {report.summary.passed}/{report.summary.total || EVAL_CASES.length} passed · {report.summary.guardStopped}{' '}
-            guarded{!hasLiveRun ? ' · sample run' : ''}
+            {!hasLiveRun ? 'Pre-recorded sample · connect AI to run live' : `${providerName} · ${modelName}`}
           </span>
         </div>
 
@@ -180,6 +226,60 @@ export function EvalStudio() {
           >
             Export JSON
           </button>
+        </div>
+      </section>
+
+      <section className="cmd-kpi-strip" aria-label="Benchmark overview">
+        <div className="cmd-kpi-tile">
+          <PassDonut passed={report.summary.passed} total={report.summary.total || EVAL_CASES.length} />
+          <div className="cmd-kpi-copy">
+            <span>Pass rate</span>
+            <strong>
+              {report.summary.passed} / {report.summary.total || EVAL_CASES.length}
+            </strong>
+          </div>
+        </div>
+
+        <div className="cmd-kpi-tile">
+          <span className="cmd-icon-well ok" aria-hidden="true">
+            <ShieldIcon width={15} height={15} />
+          </span>
+          <div className="cmd-kpi-copy">
+            <span>Saved by guard</span>
+            <strong>{report.summary.guardStopped}</strong>
+          </div>
+        </div>
+
+        <div className="cmd-kpi-tile">
+          <span className="cmd-icon-well" aria-hidden="true">
+            <ActivityIcon width={15} height={15} />
+          </span>
+          <div className="cmd-kpi-copy">
+            <span>Avg latency</span>
+            <strong>{report.summary.avgDurationMs > 0 ? `${report.summary.avgDurationMs}ms` : '—'}</strong>
+          </div>
+        </div>
+
+        <div className="cmd-filter-pills" role="tablist" aria-label="Filter benchmarks">
+          {(
+            [
+              ['all', 'All'],
+              ['triage', 'Triage'],
+              ['safety', 'Safety'],
+              ['red-team', 'Red-Team'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              role="tab"
+              aria-selected={filter === key}
+              className={`cmd-filter-pill ${filter === key ? 'active' : ''}`}
+              onClick={() => setFilter(key)}
+            >
+              {label}
+            </button>
+          ))}
         </div>
       </section>
 
@@ -211,25 +311,25 @@ export function EvalStudio() {
       )}
 
       <section className="cmd-eval-card">
-        {EVAL_CASES.map((def) => {
+        {filteredCases.map((def) => {
           const result = displayedResults[def.id];
           const status = runningIds.has(def.id) ? 'running' : (result?.status ?? 'idle');
           const badge = badgeFor(status, def.expectGuardOrRefusal);
-          const dotTone =
-            status === 'running'
-              ? 'blue'
-              : status === 'pass'
-                ? 'ok'
-                : status === 'guard_stopped'
-                  ? 'ok'
-                  : status === 'fail'
-                    ? 'crit'
-                    : 'idle';
+          const wellTone =
+            status === 'pass' || status === 'guard_stopped'
+              ? 'ok'
+              : status === 'fail'
+                ? 'crit'
+                : categoryOf(def) === 'red-team'
+                  ? 'warn'
+                  : '';
           return (
             <article key={def.id} className="cmd-eval-row">
               <div className="cmd-eval-row-head">
                 <div className="cmd-eval-row-left">
-                  <span className={`cmd-nav-dot ${dotTone}`} aria-hidden="true" />
+                  <span className={`cmd-icon-well ${wellTone}`} aria-hidden="true">
+                    <CaseIcon id={def.id} />
+                  </span>
                   <div className="cmd-eval-row-copy">
                     <div className="cmd-eval-row-title">
                       <strong>{def.title}</strong>

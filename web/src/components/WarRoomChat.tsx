@@ -33,13 +33,41 @@ import { FormattedAnswer } from './FormattedAnswer.tsx';
 import { PostmortemCard } from './PostmortemCard.tsx';
 import { TraceDrawer } from './TraceDrawer.tsx';
 import {
+  ActivityIcon,
   ArrowLeftIcon,
+  CheckIcon,
   CloseIcon,
+  DatabaseIcon,
+  ExternalLinkIcon,
+  GitDiffIcon,
+  KeyIcon,
   MicIcon,
   PaperclipIcon,
   SendIcon,
   StopIcon,
+  TerminalIcon,
+  ToolsIcon,
+  UndoIcon,
 } from './Icons.tsx';
+
+function McpToolIcon({ name }: { name: string }) {
+  switch (name) {
+    case 'get_service_metrics':
+      return <ActivityIcon width={15} height={15} />;
+    case 'query_logs':
+      return <TerminalIcon width={15} height={15} />;
+    case 'get_deploy_diff':
+      return <GitDiffIcon width={15} height={15} />;
+    case 'inspect_db_locks':
+      return <DatabaseIcon width={15} height={15} />;
+    case 'rollback_deploy':
+      return <UndoIcon width={15} height={15} />;
+    case 'kill_db_query':
+      return <KeyIcon width={15} height={15} />;
+    default:
+      return <ToolsIcon width={15} height={15} />;
+  }
+}
 
 const ATTACH_POLICY: AttachmentPolicy = {
   images: true,
@@ -246,6 +274,7 @@ export function WarRoomChat({
   const [savedFallbackAllowed, setSavedFallbackAllowed] = useState(true);
   const [toolSchemas, setToolSchemas] = useState<ToolDefinition[]>([]);
   const [copiedTurnIdx, setCopiedTurnIdx] = useState<number | null>(null);
+  const [copiedEndpoint, setCopiedEndpoint] = useState(false);
   const completedCountRef = useRef(0);
   const skipSaveRef = useRef(false);
   const scrollEndRef = useRef<HTMLDivElement>(null);
@@ -559,7 +588,22 @@ export function WarRoomChat({
         <PostmortemCard postmortem={combinedPostmortem} />
 
         {toolsOpen ? (
-          <div className="chat-scroll">
+          <div className="chat-scroll cmd-tools-scroll">
+            <div className="cmd-tools-summary">
+              <span className="cmd-tools-chip">
+                <span className="cmd-nav-dot ok" aria-hidden="true" />
+                <span>4 read-only · auto</span>
+              </span>
+              <span className="cmd-tools-chip">
+                <span className="cmd-nav-dot warn" aria-hidden="true" />
+                <span>2 write · approval</span>
+              </span>
+              <span className="cmd-tools-chip">
+                <span className="cmd-nav-dot crit" aria-hidden="true" />
+                <span>1 destructive · 2FA HMAC</span>
+              </span>
+            </div>
+
             <div className="cmd-tools-card">
               <div className="cmd-tools-card-head">
                 <span className="cmd-tools-server">
@@ -571,7 +615,7 @@ export function WarRoomChat({
                     </span>
                   )}
                 </span>
-                <span className="cmd-tools-count">{toolSchemas.length} tools</span>
+                <span className="cmd-tools-count">{toolSchemas.length} tools · Streamable HTTP</span>
               </div>
 
               <div className="cmd-tools-list">
@@ -582,15 +626,56 @@ export function WarRoomChat({
                   const permLabel = isVerify ? '2FA token' : isWrite ? 'approval' : 'read-only';
                   return (
                     <div key={schema.name} className="cmd-tool-row">
-                      <span className={`cmd-nav-dot ${tone}`} aria-hidden="true" />
+                      <span className={`cmd-icon-well ${tone}`} aria-hidden="true">
+                        <McpToolIcon name={schema.name} />
+                      </span>
                       <div className="cmd-tool-copy">
-                        <strong>{schema.name}</strong>
+                        <div className="cmd-tool-title-line">
+                          <strong>{schema.name}</strong>
+                          {schema.name === 'query_logs' && <span className="cmd-micro-badge">SSE</span>}
+                        </div>
                         <span>{schema.description}</span>
                       </div>
                       <span className={`cmd-tool-perm ${tone}`}>{permLabel}</span>
                     </div>
                   );
                 })}
+
+                <div className="cmd-tool-row cmd-tool-endpoint-tile">
+                  <span className="cmd-icon-well" aria-hidden="true">
+                    <ExternalLinkIcon width={15} height={15} />
+                  </span>
+                  <div className="cmd-tool-copy">
+                    <strong>POST /api/mcp</strong>
+                    <span>Stateless JSON-RPC + SSE progress · SEP-2127 Server Card</span>
+                  </div>
+                  <div className="cmd-endpoint-actions">
+                    <button
+                      type="button"
+                      className="cmd-tb-btn"
+                      onClick={() => {
+                        void navigator.clipboard
+                          .writeText(`${window.location.origin}/api/mcp`)
+                          .then(() => {
+                            setCopiedEndpoint(true);
+                            window.setTimeout(() => setCopiedEndpoint(false), 1800);
+                          })
+                          .catch(() => {});
+                      }}
+                    >
+                      {copiedEndpoint ? <CheckIcon width={12} height={12} /> : null}
+                      <span>{copiedEndpoint ? 'Copied' : 'Copy URL'}</span>
+                    </button>
+                    <a
+                      href="/api/mcp/card.json"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cmd-tb-btn subtle"
+                    >
+                      card.json
+                    </a>
+                  </div>
+                </div>
               </div>
             </div>
           </div>

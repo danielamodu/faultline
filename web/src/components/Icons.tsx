@@ -255,3 +255,93 @@ export function PaperclipIcon(props: IconProps) {
     ),
   });
 }
+
+export function TerminalIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <polyline points="4 17 10 11 4 5" />
+        <line x1="12" y1="19" x2="20" y2="19" />
+      </>
+    ),
+  });
+}
+
+export function GitDiffIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <circle cx="6" cy="6" r="2.5" />
+        <circle cx="18" cy="18" r="2.5" />
+        <path d="M6 8.5V19" />
+        <path d="M18 15.5V9a3 3 0 0 0-3-3h-3" />
+      </>
+    ),
+  });
+}
+
+export function DatabaseIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <ellipse cx="12" cy="5" rx="8" ry="3" />
+        <path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5" />
+        <path d="M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3" />
+      </>
+    ),
+  });
+}
+
+export function UndoIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <path d="M3 9h10a5 5 0 1 1 0 10H9" />
+        <polyline points="7 5 3 9 7 13" />
+      </>
+    ),
+  });
+}
+
+export function KeyIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <circle cx="8" cy="15" r="4" />
+        <path d="m11 12 8.5-8.5" />
+        <path d="m17 6 2 2" />
+        <path d="m14.5 8.5 2 2" />
+      </>
+    ),
+  });
+}
+
+export function BugIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <rect x="8" y="6" width="8" height="12" rx="4" />
+        <path d="M19 10h-3M8 10H5M19 15h-3M8 15H5M10 6 8.5 3.5M14 6l1.5-2.5" />
+      </>
+    ),
+  });
+}
+
+export function ExternalLinkIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <path d="M15 3h6v6" />
+        <path d="M10 14 21 3" />
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+      </>
+    ),
+  });
+}
