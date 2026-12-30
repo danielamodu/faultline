@@ -322,3 +322,8 @@
   - **What to do:** Remove duplicate scenario tabs from `TelemetryPanel.tsx` header (keep `Cluster`, `Reset`, and `×`); stack `P99 latency` / `5xx rate` labels cleanly above their metric numbers; replace the overflowing 4-column HTML table with a zero-scrollbar hairline `.cmd-svc-list`.
   - **Done when:** Cluster drawer renders with zero horizontal scrollbars, zero clipped badges, aligned metric cards, `typecheck`/`build`/`test` (`61/61`) pass, and EC2 serves the updated bundle.
   - **Verification:** Run typecheck/build/test, deploy `web/dist` to EC2, and verify `https://faultline.amodu.dev/api/health` returns `200`.
+
+- [x] **T8.22 — Redesign `MCP Tools` view and `Eval Studio` page into unified Graphite hairline cards with zero duplicate headers**
+  - **What to do:** Replace the stacked green/bordered boxes in `WarRoomChat.tsx`'s `toolsOpen` view with a single hairline-divided Graphite tool catalog card (status dot, mono tool name, description, borderless right-aligned permission label); remove duplicate headers in `EvalStudio.tsx` + `App.tsx`, wrap the 6 eval cases in a sleek centered Graphite card (`max-width: 920px`) with clean semantic status text (no `[READY]` badge noise), aligned metrics, and preserved cross-model comparison + `guard_report.yml` export.
+  - **Done when:** Both `MCP Tools` and `Eval Studio` match the rest of the Graphite console cleanly on desktop and mobile, `typecheck`/`build`/`test` (`61/61`) pass, and EC2 serves the updated bundle.
+  - **Verification:** Run typecheck/build/test, deploy `web/dist` to EC2, and verify `https://faultline.amodu.dev/api/health` returns `200`.

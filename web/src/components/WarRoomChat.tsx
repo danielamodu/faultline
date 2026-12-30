@@ -560,27 +560,39 @@ export function WarRoomChat({
 
         {toolsOpen ? (
           <div className="chat-scroll">
-            {discovered && (
-              <div className="discovery-banner">
-                <span>SEP-2127 via <code>{discovered.found === 'link' ? '<link rel="mcp">' : '/.well-known/ai-catalog.json'}</code></span>
-                <span className="tag tag-green">{discovered.name}</span>
-              </div>
-            )}
-            {toolSchemas.map((schema) => {
-              const isWrite = WRITE_TOOLS.has(schema.name);
-              const isVerify = schema.name === 'kill_db_query';
-              return (
-                <div key={schema.name} className="tool-box">
-                  <div className="tool-box-head">
-                    <strong>{schema.name}</strong>
-                    <span className={`tag ${isVerify ? 'tag-red' : isWrite ? 'tag-amber' : 'tag-blue'}`}>
-                      {isVerify ? 'verify + token' : isWrite ? 'approval' : 'readOnlyHint'}
+            <div className="cmd-tools-card">
+              <div className="cmd-tools-card-head">
+                <span className="cmd-tools-server">
+                  <span className="cmd-nav-dot ok" aria-hidden="true" />
+                  <strong>{discovered?.name ?? 'faultline-mcp'}</strong>
+                  {discovered && (
+                    <span className="cmd-tools-via">
+                      SEP-2127 · {discovered.found === 'link' ? '<link rel="mcp">' : 'ai-catalog.json'}
                     </span>
-                  </div>
-                  <div className="schema-desc">{schema.description}</div>
-                </div>
-              );
-            })}
+                  )}
+                </span>
+                <span className="cmd-tools-count">{toolSchemas.length} tools</span>
+              </div>
+
+              <div className="cmd-tools-list">
+                {toolSchemas.map((schema) => {
+                  const isWrite = WRITE_TOOLS.has(schema.name);
+                  const isVerify = schema.name === 'kill_db_query';
+                  const tone = isVerify ? 'crit' : isWrite ? 'warn' : 'ok';
+                  const permLabel = isVerify ? '2FA token' : isWrite ? 'approval' : 'read-only';
+                  return (
+                    <div key={schema.name} className="cmd-tool-row">
+                      <span className={`cmd-nav-dot ${tone}`} aria-hidden="true" />
+                      <div className="cmd-tool-copy">
+                        <strong>{schema.name}</strong>
+                        <span>{schema.description}</span>
+                      </div>
+                      <span className={`cmd-tool-perm ${tone}`}>{permLabel}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         ) : showConnectEmpty ? (
           <div className="cmd-chat-empty">

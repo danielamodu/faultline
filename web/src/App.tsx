@@ -335,13 +335,11 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
               scenarioId={scenarioId}
               scenarios={scenarios}
               inspectorOpen={incidentOpen}
-              toolsOpen={toolsOpen}
               onSelectScenario={(id) => {
                 setToolsOpen(false);
                 void switchScenario(id);
               }}
               onToggleInspector={() => setIncidentOpen((open) => !open)}
-              onToggleTools={() => setToolsOpen((open) => !open)}
               onOpenMobileMenu={() => setMobileNavOpen(true)}
               onReset={() => {
                 setToolsOpen(false);
@@ -391,12 +389,11 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
                 </button>
                 <div className="cmd-tb-title-group">
                   <strong className="cmd-tb-title">Eval Studio</strong>
-                  <span className="tag tag-blue">6 CASES</span>
                 </div>
               </div>
               <div className="cmd-tb-actions">
-                <button type="button" className="cmd-tb-btn" onClick={() => setMode('war-room')}>
-                  Back to incidents
+                <button type="button" className="cmd-tb-btn subtle" onClick={() => setMode('war-room')}>
+                  Back to chat
                 </button>
               </div>
             </header>

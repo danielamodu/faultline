@@ -7,10 +7,8 @@ interface TelemetryStripProps {
   scenarioId: ScenarioId;
   scenarios: ScenarioSummary[];
   inspectorOpen: boolean;
-  toolsOpen: boolean;
   onSelectScenario: (id: ScenarioId) => void;
   onToggleInspector: () => void;
-  onToggleTools: () => void;
   onOpenMobileMenu: () => void;
   onReset: () => void;
 }
@@ -28,10 +26,8 @@ export function TelemetryStrip({
   scenarioId,
   scenarios,
   inspectorOpen,
-  toolsOpen,
   onSelectScenario,
   onToggleInspector,
-  onToggleTools,
   onOpenMobileMenu,
   onReset,
 }: TelemetryStripProps) {
@@ -124,13 +120,15 @@ export function TelemetryStrip({
             </div>
           )}
         </div>
+      </div>
 
+      <div className="cmd-tb-actions">
         {checkout && (
           <button
             type="button"
-            className="cmd-status-pill"
+            className={`cmd-status-pill ${inspectorOpen ? 'active' : ''}`}
             onClick={onToggleInspector}
-            title="Open live cluster metrics"
+            title="Inspect live cluster metrics"
           >
             <span className={`cmd-nav-dot ${dotTone}`} aria-hidden="true" />
             <span>{statusWord}</span>
@@ -138,26 +136,6 @@ export function TelemetryStrip({
             <span className="cmd-status-num">{latest?.p99Ms ?? 0}ms</span>
           </button>
         )}
-      </div>
-
-      <div className="cmd-tb-actions">
-        <button
-          type="button"
-          className={`cmd-tb-btn cmd-desktop-only ${toolsOpen ? 'active' : 'subtle'}`}
-          onClick={onToggleTools}
-        >
-          Tools
-        </button>
-        <button
-          type="button"
-          className={`cmd-tb-btn ${inspectorOpen ? 'active' : ''}`}
-          onClick={onToggleInspector}
-          aria-label="Inspect cluster"
-        >
-          <span className={`cmd-nav-dot cmd-mobile-only ${dotTone}`} aria-hidden="true" />
-          <span className="cmd-desktop-only">Inspect cluster</span>
-          <span className="cmd-mobile-only">Cluster</span>
-        </button>
         <button type="button" className="cmd-tb-btn subtle cmd-desktop-only" onClick={onReset}>
           Reset
         </button>

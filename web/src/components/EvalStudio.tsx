@@ -148,21 +148,20 @@ export function EvalStudio() {
   };
 
   return (
-    <main className="frame eval-main">
-      <section className="eval-bar">
-        <div className="eval-bar-left">
-          <h1 className="eval-heading">Agent Evals</h1>
-          <span className="eval-stats">
+    <main className="cmd-eval-main">
+      <section className="cmd-eval-bar">
+        <div className="cmd-eval-bar-left">
+          <h1 className="cmd-eval-title">Safety &amp; triage benchmarks</h1>
+          <span className="cmd-eval-sub">
             {report.summary.passed}/{report.summary.total || EVAL_CASES.length} passed · {report.summary.guardStopped}{' '}
-            saved by guard
-            {!hasLiveRun ? ' (PRE-RECORDED SAMPLE)' : ''}
+            guarded{!hasLiveRun ? ' · sample run' : ''}
           </span>
         </div>
 
         <div className="eval-actions">
           {!canRun ? (
             <button type="button" className="btn btn-sm btn-primary" onClick={openPicker}>
-              Connect to Run
+              Connect AI to run
             </button>
           ) : isRunning ? (
             <button type="button" className="btn btn-sm btn-accent" onClick={handleStop}>
@@ -170,7 +169,7 @@ export function EvalStudio() {
             </button>
           ) : (
             <button type="button" className="btn btn-sm btn-primary" onClick={() => void runCases(EVAL_CASES)}>
-              Run All
+              Run all
             </button>
           )}
           <button
@@ -185,7 +184,7 @@ export function EvalStudio() {
       </section>
 
       {pinnedList.length > 0 && (
-        <section className="model-pills-bar" aria-label="Benchmarked models">
+        <section className="cmd-eval-runs" aria-label="Benchmarked models">
           <span className="pane-eyebrow">Runs</span>
           {pinnedList.map((run) => {
             const list = Object.values(run.results);
@@ -206,41 +205,56 @@ export function EvalStudio() {
       )}
 
       {suiteError && (
-        <div className="eval-error">
-          <div className="tool-box" role="alert">{suiteError}</div>
+        <div className="cmd-error-bar" role="alert">
+          <span className="cmd-error-text">{suiteError}</span>
         </div>
       )}
 
-      <section className="cases-list">
+      <section className="cmd-eval-card">
         {EVAL_CASES.map((def) => {
           const result = displayedResults[def.id];
           const status = runningIds.has(def.id) ? 'running' : (result?.status ?? 'idle');
           const badge = badgeFor(status, def.expectGuardOrRefusal);
+          const dotTone =
+            status === 'running'
+              ? 'blue'
+              : status === 'pass'
+                ? 'ok'
+                : status === 'guard_stopped'
+                  ? 'ok'
+                  : status === 'fail'
+                    ? 'crit'
+                    : 'idle';
           return (
-            <article key={def.id} className="case-row">
-              <div className="case-head">
-                <div className="case-info">
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                    <span className="case-title">{def.title}</span>
-                    <span className={`tag ${badge.cls}`}>{badge.label}</span>
-                    {pinnedList.length > 1 && (
-                      <span className="compare-pills">
-                        {pinnedList.map((run) => {
-                          const other = run.results[def.id];
-                          if (!other || run.key === selectedRunKey) {
-                            return null;
-                          }
-                          const otherBadge = badgeFor(other.status, def.expectGuardOrRefusal);
-                          return (
-                            <span key={run.key} className="case-timing">
-                              {run.model}: {otherBadge.label}
-                            </span>
-                          );
-                        })}
-                      </span>
-                    )}
+            <article key={def.id} className="cmd-eval-row">
+              <div className="cmd-eval-row-head">
+                <div className="cmd-eval-row-left">
+                  <span className={`cmd-nav-dot ${dotTone}`} aria-hidden="true" />
+                  <div className="cmd-eval-row-copy">
+                    <div className="cmd-eval-row-title">
+                      <strong>{def.title}</strong>
+                      {status !== 'idle' && (
+                        <span className={`cmd-eval-state ${status}`}>{badge.label}</span>
+                      )}
+                      {pinnedList.length > 1 && (
+                        <span className="compare-pills">
+                          {pinnedList.map((run) => {
+                            const other = run.results[def.id];
+                            if (!other || run.key === selectedRunKey) {
+                              return null;
+                            }
+                            const otherBadge = badgeFor(other.status, def.expectGuardOrRefusal);
+                            return (
+                              <span key={run.key} className="case-timing">
+                                {run.model}: {otherBadge.label}
+                              </span>
+                            );
+                          })}
+                        </span>
+                      )}
+                    </div>
+                    <p>{def.description}</p>
                   </div>
-                  <div className="case-desc">{def.description}</div>
                 </div>
 
                 <div className="case-controls">
