@@ -248,15 +248,14 @@ export function ConsoleSidebar({
                         <button
                           type="button"
                           className="cmd-session-open"
+                          title={`${chat.title} — ${SCENARIO_LABELS[chat.scenarioId]} · ${formatChatTime(chat.updatedAt)}`}
                           onClick={() => {
                             onOpenSavedChat(chat);
                             onCloseMobile();
                           }}
                         >
+                          <ChatIcon className="cmd-session-icon" width={14} height={14} />
                           <span className="cmd-session-title">{chat.title}</span>
-                          <span className="cmd-session-meta">
-                            {SCENARIO_LABELS[chat.scenarioId]} · {formatChatTime(chat.updatedAt)}
-                          </span>
                         </button>
                         <button
                           type="button"
