@@ -10,7 +10,7 @@ function strokeIcon({ children, ...props }: IconProps) {
       height={16}
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.8}
+      strokeWidth={1.5}
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -174,5 +174,61 @@ export function SparkIcon(props: IconProps) {
   return strokeIcon({
     ...props,
     children: <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />,
+  });
+}
+
+export function ActivityIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: <path d="M22 12h-4l-3 9L9 3l-3 9H2" />,
+  });
+}
+
+export function EvalCheckIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <path d="M9 11l3 3L22 4" />
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+      </>
+    ),
+  });
+}
+
+export function MenuIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <line x1="4" y1="7" x2="20" y2="7" />
+        <line x1="4" y1="12" x2="20" y2="12" />
+        <line x1="4" y1="17" x2="20" y2="17" />
+      </>
+    ),
+  });
+}
+
+export function SearchIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <circle cx="11" cy="11" r="7.5" />
+        <path d="m20.5 20.5-4.2-4.2" />
+      </>
+    ),
+  });
+}
+
+export function LockIcon(props: IconProps) {
+  return strokeIcon({
+    ...props,
+    children: (
+      <>
+        <rect x="4" y="11" width="16" height="10" rx="2" />
+        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+      </>
+    ),
   });
 }

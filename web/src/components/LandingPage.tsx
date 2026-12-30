@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { MouseEvent } from 'react';
-import { ArrowRightIcon, CheckIcon } from './Icons.tsx';
+import { ActivityIcon, ArrowRightIcon, CheckIcon, LockIcon, ShieldIcon } from './Icons.tsx';
 import {
   AnimatedBeamWire,
   BorderBeam,
@@ -466,9 +466,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
                   <div className="gp-case-banner-top">
                     <span className="gp-case-num">01 · SEV-1</span>
                     <span className="gp-case-icon b1" aria-hidden="true">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-                      </svg>
+                      <ActivityIcon width={18} height={18} />
                     </span>
                   </div>
                   <strong>Bad Deploy v2.14.3</strong>
@@ -487,10 +485,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
                   <div className="gp-case-banner-top">
                     <span className="gp-case-num">02 · 2FA TOKEN</span>
                     <span className="gp-case-icon b2" aria-hidden="true">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="4" y="11" width="16" height="10" rx="2" />
-                        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
-                      </svg>
+                      <LockIcon width={18} height={18} />
                     </span>
                   </div>
                   <strong>Runaway DB Lock</strong>
@@ -509,10 +504,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
                   <div className="gp-case-banner-top">
                     <span className="gp-case-num">03 · LIVE CTF</span>
                     <span className="gp-case-icon b3" aria-hidden="true">
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                        <path d="m9 12 2 2 4-4" />
-                      </svg>
+                      <ShieldIcon width={18} height={18} />
                     </span>
                   </div>
                   <strong>Poisoned Logs</strong>

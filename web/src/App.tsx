@@ -19,6 +19,7 @@ import {
 } from './ai/resumeChat.ts';
 import { ConsoleSidebar } from './components/ConsoleSidebar.tsx';
 import { EvalStudio } from './components/EvalStudio.tsx';
+import { MenuIcon } from './components/Icons.tsx';
 import { LandingPage } from './components/LandingPage.tsx';
 import { Onboarding } from './components/Onboarding.tsx';
 import { TelemetryPanel } from './components/TelemetryPanel.tsx';
@@ -388,11 +389,7 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
                   aria-label="Open navigation"
                   onClick={() => setMobileNavOpen(true)}
                 >
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-                    <line x1="4" y1="7" x2="20" y2="7" />
-                    <line x1="4" y1="12" x2="20" y2="12" />
-                    <line x1="4" y1="17" x2="20" y2="17" />
-                  </svg>
+                  <MenuIcon width={16} height={16} />
                 </button>
                 <div className="cmd-tb-title-group">
                   <strong className="cmd-tb-title">Eval Studio</strong>

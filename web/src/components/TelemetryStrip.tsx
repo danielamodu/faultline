@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ScenarioId, ScenarioSummary, SimulationState } from '../types.ts';
-import { CheckIcon, ChevronDownIcon } from './Icons.tsx';
+import { CheckIcon, ChevronDownIcon, MenuIcon } from './Icons.tsx';
 
 interface TelemetryStripProps {
   sim: SimulationState | null;
@@ -78,11 +78,7 @@ export function TelemetryStrip({
           aria-label="Open navigation"
           onClick={onOpenMobileMenu}
         >
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="17" x2="20" y2="17" />
-          </svg>
+          <MenuIcon width={16} height={16} />
         </button>
 
         <div className="cmd-scenario-picker" ref={pickerRef}>

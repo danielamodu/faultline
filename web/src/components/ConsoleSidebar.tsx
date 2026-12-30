@@ -4,7 +4,19 @@ import { BrandMark, useAiConnect } from '@tensorpass/aiconnect-react';
 import { deleteChat, formatChatTime, SCENARIO_LABELS } from '../ai/chatHistory.ts';
 import type { SavedChat } from '../ai/chatHistory.ts';
 import type { IncidentStatus } from '../types.ts';
-import { CheckIcon, ChevronDownIcon, CloseIcon, HelpIcon, PlusIcon, ToolsIcon, TrashIcon } from './Icons.tsx';
+import {
+  ActivityIcon,
+  ChatIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  CloseIcon,
+  EvalCheckIcon,
+  HelpIcon,
+  PlusIcon,
+  SearchIcon,
+  ToolsIcon,
+  TrashIcon,
+} from './Icons.tsx';
 
 interface ConsoleSidebarProps {
   mode: 'war-room' | 'eval';
@@ -164,9 +176,7 @@ export function ConsoleSidebar({
                 onCloseMobile();
               }}
             >
-              <svg className="cmd-nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-              </svg>
+              <ChatIcon className="cmd-nav-icon" width={16} height={16} />
               <span className="cmd-nav-text">War Room</span>
             </button>
 
@@ -178,9 +188,7 @@ export function ConsoleSidebar({
                 onCloseMobile();
               }}
             >
-              <svg className="cmd-nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
-              </svg>
+              <ActivityIcon className="cmd-nav-icon" width={16} height={16} />
               <span className="cmd-nav-text">Cluster</span>
               <span className={`cmd-nav-dot ${dotTone}`} aria-hidden="true" />
             </button>
@@ -193,7 +201,7 @@ export function ConsoleSidebar({
                 onCloseMobile();
               }}
             >
-              <ToolsIcon className="cmd-nav-icon" width={15} height={15} />
+              <ToolsIcon className="cmd-nav-icon" width={16} height={16} />
               <span className="cmd-nav-text">MCP Tools</span>
             </button>
 
@@ -205,10 +213,7 @@ export function ConsoleSidebar({
                 onCloseMobile();
               }}
             >
-              <svg className="cmd-nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M9 11l3 3L22 4" />
-                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-              </svg>
+              <EvalCheckIcon className="cmd-nav-icon" width={16} height={16} />
               <span className="cmd-nav-text">Eval Studio</span>
             </button>
           </div>
@@ -221,10 +226,7 @@ export function ConsoleSidebar({
               </div>
               {savedChats.length >= 3 && (
                 <div className="cmd-search-wrap">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8" />
-                    <path d="m21 21-4.3-4.3" />
-                  </svg>
+                  <SearchIcon width={14} height={14} />
                   <input
                     type="search"
                     className="cmd-search-input"
