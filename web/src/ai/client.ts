@@ -20,8 +20,15 @@ if (siteKey && typeof window !== 'undefined') {
   installFreeGuardFetch(siteKey);
 }
 
+const signInCallback =
+  typeof window !== 'undefined' ? `${window.location.origin}/app` : undefined;
+
 export const aiConnectClient = new AiConnect(
-  siteKey.length > 0 ? { siteKey } : undefined,
+  siteKey.length > 0
+    ? { siteKey, ...(signInCallback ? { signInCallback } : {}) }
+    : signInCallback
+      ? { signInCallback }
+      : undefined,
 );
 
 export interface WireToolTrace {

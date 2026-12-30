@@ -11,7 +11,12 @@ import {
 } from './ai/deviceState.ts';
 import { listChats } from './ai/chatHistory.ts';
 import type { SavedChat } from './ai/chatHistory.ts';
-import { clearKeptConversation, resumeAnswererFromState, seedSavedChatResume } from './ai/resumeChat.ts';
+import {
+  clearKeptConversation,
+  conversationStorageKey,
+  resumeAnswererFromState,
+  seedSavedChatResume,
+} from './ai/resumeChat.ts';
 import { ConsoleSidebar } from './components/ConsoleSidebar.tsx';
 import { EvalStudio } from './components/EvalStudio.tsx';
 import { LandingPage } from './components/LandingPage.tsx';
@@ -99,7 +104,19 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
   const [sessionId, setSessionId] = useState<string>(initialSession.sessionId);
   const [scenarioId, setScenarioId] = useState<ScenarioId>(initialSession.scenarioId);
   const [chatInstance, setChatInstance] = useState(0);
-  const [pendingResume, setPendingResume] = useState<SavedChat | null>(null);
+  const [pendingResume, setPendingResume] = useState<SavedChat | null>(() => {
+    try {
+      if (window.sessionStorage.getItem(conversationStorageKey())) {
+        return null;
+      }
+    } catch {
+      return null;
+    }
+    const existing = listChats().find(
+      (chat) => chat.sessionId === initialSession.sessionId && chat.turns.length > 0,
+    );
+    return existing ?? null;
+  });
   const [scenarios, setScenarios] = useState<ScenarioSummary[]>([]);
   const [sim, setSim] = useState<SimulationState | null>(null);
   const [postmortem, setPostmortem] = useState<PostmortemScore | null>(null);
