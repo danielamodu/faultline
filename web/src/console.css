@@ -1667,30 +1667,39 @@
 
 /* Flattened Swiss-Grid KPI Plane + Floating Liquid Glass Filter Track */
 .cmd-kpi-strip {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  display: flex;
   align-items: center;
-  gap: 0;
-  padding: 12px 18px;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
   border-radius: 14px;
   border: 1px solid var(--inset-card-border);
   background: var(--inset-card-bg);
   flex-shrink: 0;
 }
 
+.cmd-kpi-metrics {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0;
+}
+
 .cmd-kpi-tile {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 2px 18px;
-  border-right: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 2px 26px;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .cmd-kpi-tile:first-child {
   padding-left: 0;
 }
 
-.cmd-kpi-tile:nth-of-type(3) {
+.cmd-kpi-tile:last-child {
+  padding-right: 0;
   border-right: none;
 }
 
@@ -1761,19 +1770,15 @@
 
 @media (max-width: 1024px) {
   .cmd-kpi-strip {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    row-gap: 12px;
-  }
-
-  .cmd-filter-pills {
-    grid-column: 1 / -1;
-    justify-self: start;
+    gap: 14px;
   }
 }
 
 @media (max-width: 640px) {
-  .cmd-kpi-strip {
-    grid-template-columns: 1fr;
+  .cmd-kpi-metrics {
+    width: 100%;
+    flex-direction: column;
+    align-items: flex-start;
     gap: 12px;
   }
 
@@ -1985,24 +1990,23 @@
 }
 
 .cmd-eval-card {
-  flex: 1;
-  min-height: 0;
+  flex: 0 0 auto;
   border: 1px solid var(--inset-card-border);
   border-radius: 14px;
   background: var(--inset-card-bg);
   overflow: hidden;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
 }
 
 .cmd-eval-row {
-  padding: 16px 20px;
-  border-bottom: 1px solid #181818;
-  border-right: 1px solid #181818;
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 14px;
   transition: background 120ms ease;
 }
 
@@ -2015,53 +2019,71 @@
 }
 
 .cmd-eval-row:hover {
-  background: rgba(255, 255, 255, 0.015);
+  background: rgba(255, 255, 255, 0.018);
 }
 
-.cmd-eval-row-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.cmd-eval-row-left {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  min-width: 0;
-  flex: 1;
-}
-
-.cmd-eval-row-left > .cmd-nav-dot {
-  margin-top: 6px;
+.cmd-eval-row-top {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
 }
 
 .cmd-eval-row-copy {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 
-.cmd-eval-row-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.cmd-eval-row-title strong {
+.cmd-eval-row-copy strong {
   font-size: 13.5px;
   font-weight: 500;
+  letter-spacing: -0.01em;
   color: #fafafa;
+  line-height: 1.35;
 }
 
 .cmd-eval-row-copy p {
   margin: 0;
   font-size: 12.5px;
-  line-height: 1.45;
+  line-height: 1.5;
   color: #8a8a8a;
+}
+
+.cmd-eval-row-foot {
+  padding-left: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 22px;
+}
+
+.cmd-eval-foot-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cmd-eval-sep {
+  color: #444444;
+  font-size: 11px;
+}
+
+.cmd-eval-cat {
+  font-family: var(--ff-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #555555;
+}
+
+.cmd-eval-trace {
+  margin-left: 48px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .cmd-eval-state {
@@ -2107,13 +2129,18 @@
     padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
   }
 
-  .cmd-eval-row-head {
-    flex-direction: column;
-    gap: 10px;
+  .cmd-eval-row {
+    padding: 16px;
+  }
+
+  .cmd-eval-row-foot,
+  .cmd-eval-trace {
+    padding-left: 0;
+    margin-left: 0;
   }
 
   .cmd-tool-row {
-    grid-template-columns: 8px minmax(0, 1fr);
+    grid-template-columns: 34px minmax(0, 1fr);
     gap: 10px;
     padding: 14px;
   }

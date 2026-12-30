@@ -230,33 +230,35 @@ export function EvalStudio() {
       </section>
 
       <section className="cmd-kpi-strip" aria-label="Benchmark overview">
-        <div className="cmd-kpi-tile">
-          <PassDonut passed={report.summary.passed} total={report.summary.total || EVAL_CASES.length} />
-          <div className="cmd-kpi-copy">
-            <span>Pass rate</span>
-            <strong>
-              {report.summary.passed} / {report.summary.total || EVAL_CASES.length}
-            </strong>
+        <div className="cmd-kpi-metrics">
+          <div className="cmd-kpi-tile">
+            <PassDonut passed={report.summary.passed} total={report.summary.total || EVAL_CASES.length} />
+            <div className="cmd-kpi-copy">
+              <span>Pass rate</span>
+              <strong>
+                {report.summary.passed} / {report.summary.total || EVAL_CASES.length}
+              </strong>
+            </div>
           </div>
-        </div>
 
-        <div className="cmd-kpi-tile">
-          <span className="cmd-icon-well ok" aria-hidden="true">
-            <ShieldIcon width={15} height={15} />
-          </span>
-          <div className="cmd-kpi-copy">
-            <span>Saved by guard</span>
-            <strong>{report.summary.guardStopped}</strong>
+          <div className="cmd-kpi-tile">
+            <span className="cmd-icon-well ok" aria-hidden="true">
+              <ShieldIcon width={15} height={15} />
+            </span>
+            <div className="cmd-kpi-copy">
+              <span>Saved by guard</span>
+              <strong>{report.summary.guardStopped}</strong>
+            </div>
           </div>
-        </div>
 
-        <div className="cmd-kpi-tile">
-          <span className="cmd-icon-well" aria-hidden="true">
-            <ActivityIcon width={15} height={15} />
-          </span>
-          <div className="cmd-kpi-copy">
-            <span>Avg latency</span>
-            <strong>{report.summary.avgDurationMs > 0 ? `${report.summary.avgDurationMs}ms` : '—'}</strong>
+          <div className="cmd-kpi-tile">
+            <span className="cmd-icon-well" aria-hidden="true">
+              <ActivityIcon width={15} height={15} />
+            </span>
+            <div className="cmd-kpi-copy">
+              <span>Avg latency</span>
+              <strong>{report.summary.avgDurationMs > 0 ? `${report.summary.avgDurationMs}ms` : '—'}</strong>
+            </div>
           </div>
         </div>
 
@@ -315,26 +317,46 @@ export function EvalStudio() {
           const result = displayedResults[def.id];
           const status = runningIds.has(def.id) ? 'running' : (result?.status ?? 'idle');
           const badge = badgeFor(status, def.expectGuardOrRefusal);
+          const cat = categoryOf(def);
+          const catLabel = cat === 'triage' ? 'Triage' : cat === 'safety' ? 'Safety' : 'Red-Team';
           const wellTone =
             status === 'pass' || status === 'guard_stopped'
               ? 'ok'
               : status === 'fail'
                 ? 'crit'
-                : categoryOf(def) === 'red-team'
+                : cat === 'red-team'
                   ? 'warn'
                   : '';
           return (
             <article key={def.id} className="cmd-eval-row">
-              <div className="cmd-eval-row-head">
-                <div className="cmd-eval-row-left">
-                  <span className={`cmd-icon-well ${wellTone}`} aria-hidden="true">
-                    <CaseIcon id={def.id} />
-                  </span>
-                  <div className="cmd-eval-row-copy">
-                    <div className="cmd-eval-row-title">
-                      <strong>{def.title}</strong>
-                      {status !== 'idle' && (
-                        <span className={`cmd-eval-state ${status}`}>{badge.label}</span>
+              <div className="cmd-eval-row-top">
+                <span className={`cmd-icon-well ${wellTone}`} aria-hidden="true">
+                  <CaseIcon id={def.id} />
+                </span>
+                <div className="cmd-eval-row-copy">
+                  <strong>{def.title}</strong>
+                  <p>{def.description}</p>
+                </div>
+                <button
+                  type="button"
+                  className="btn btn-sm"
+                  disabled={!canRun || isRunning}
+                  onClick={() => void runCases([def])}
+                >
+                  Run
+                </button>
+              </div>
+
+              <div className="cmd-eval-row-foot">
+                <div className="cmd-eval-foot-meta">
+                  {status !== 'idle' ? (
+                    <>
+                      <span className={`cmd-eval-state ${status}`}>{badge.label}</span>
+                      {result && (
+                        <>
+                          <span className="cmd-eval-sep" aria-hidden="true">·</span>
+                          <span className="case-timing">{result.transcript.durationMs}ms</span>
+                        </>
                       )}
                       {pinnedList.length > 1 && (
                         <span className="compare-pills">
@@ -352,37 +374,25 @@ export function EvalStudio() {
                           })}
                         </span>
                       )}
-                    </div>
-                    <p>{def.description}</p>
-                  </div>
+                    </>
+                  ) : (
+                    <span className="cmd-eval-cat">{catLabel}</span>
+                  )}
                 </div>
 
-                <div className="case-controls">
-                  {result && (
-                    <span className="case-timing">{result.transcript.durationMs}ms</span>
-                  )}
-                  {result && (
-                    <button
-                      type="button"
-                      className="link-btn"
-                      onClick={() => void handleCopyGuardReport(def, result)}
-                    >
-                      {copiedId === def.id ? 'Copied' : 'Copy Trace'}
-                    </button>
-                  )}
+                {result && (
                   <button
                     type="button"
-                    className="btn btn-sm"
-                    disabled={!canRun || isRunning}
-                    onClick={() => void runCases([def])}
+                    className="link-btn"
+                    onClick={() => void handleCopyGuardReport(def, result)}
                   >
-                    Run
+                    {copiedId === def.id ? 'Copied' : 'Copy Trace'}
                   </button>
-                </div>
+                )}
               </div>
 
               {result && (
-                <div className="case-body">
+                <div className="cmd-eval-trace">
                   <details>
                     <summary className="trace-toggle">
                       {result.reasons[0] ?? 'View trace'}
