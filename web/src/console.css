@@ -11,7 +11,7 @@
 
 /* Left Sidebar */
 .cmd-sidebar {
-  width: 220px;
+  width: 260px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
@@ -1098,7 +1098,7 @@
 
 @media (min-width: 921px) and (max-width: 1180px) {
   .cmd-sidebar {
-    width: 206px;
+    width: 240px;
   }
 
   .cmd-telemetry-bar {
@@ -1108,7 +1108,7 @@
 
 @media (min-width: 1600px) {
   .cmd-sidebar {
-    width: 248px;
+    width: 276px;
   }
 
   .cmd-stage-body .agent-pane .pane-body {
