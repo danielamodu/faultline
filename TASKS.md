@@ -272,3 +272,8 @@
   - **What to do:** Add a clean icon-prefixed `Workspace` nav group in `ConsoleSidebar.tsx` (`War Room`, `Cluster` with live status dot, `MCP Tools`, `Eval Studio`), restore concise scenario/time metadata on History rows, and add a compact `/api/mcp` live copy pill above `Connect AI`.
   - **Done when:** Sidebar feels balanced and purposeful with zero overlap with chats, `typecheck`/`build`/`test` (`61/61`) pass, and EC2 serves the updated bundle.
   - **Verification:** Run `npm run typecheck`, `VITE_TENSORPASS_SITE_KEY=tpk_hJIi8XqMwnB6WcZ-ufrAZdMP npm run build -w web`, `npm test`, deploy `web/dist` to EC2, and verify `https://faultline.amodu.dev/api/health` returns `200`.
+
+- [x] **T8.12 — Replace native `<select>` scenario dropdown in `TelemetryStrip.tsx` with a custom Graphite popover menu**
+  - **What to do:** Replace the native OS `<select>` with a custom accessible dark popover picker (`cmd-scenario-trigger` + `cmd-scenario-menu`) showing each scenario's name, 1-line hint, rotating chevron, blue active check icon, and outside-click / Escape dismissal.
+  - **Done when:** Scenario picker renders crisply without OS `<select>` styling, `typecheck`/`build`/`test` (`61/61`) pass, and EC2 serves the updated bundle.
+  - **Verification:** Run `npm run typecheck`, `VITE_TENSORPASS_SITE_KEY=tpk_hJIi8XqMwnB6WcZ-ufrAZdMP npm run build -w web`, `npm test`, deploy `web/dist` to EC2, and verify `https://faultline.amodu.dev/api/health` returns `200`.

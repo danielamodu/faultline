@@ -461,31 +461,109 @@
   min-width: 0;
 }
 
-.cmd-scenario-select {
+.cmd-scenario-picker {
+  position: relative;
+}
+
+.cmd-scenario-trigger {
   height: 32px;
-  padding: 0 28px 0 11px;
-  border-radius: 7px;
-  border: 1px solid #262626;
+  padding: 0 11px 0 12px;
+  border-radius: 8px;
+  border: 1px solid #242424;
   background: #131313;
   color: #fafafa;
   font-family: var(--ff-body);
   font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   cursor: pointer;
-  outline: none;
-  transition: border-color 120ms ease, background 120ms ease;
+  white-space: nowrap;
+  transition: border-color 140ms ease, background 140ms ease;
 }
 
-.cmd-scenario-select:hover,
-.cmd-scenario-select:focus-visible {
-  border-color: #3f3f3f;
+.cmd-scenario-trigger:hover,
+.cmd-scenario-trigger.open {
+  border-color: #3a3a3a;
   background: #191919;
 }
 
-.cmd-scenario-select option {
+.cmd-scenario-caret {
+  color: #737373;
+  transition: transform 160ms ease, color 140ms ease;
+}
+
+.cmd-scenario-trigger:hover .cmd-scenario-caret,
+.cmd-scenario-trigger.open .cmd-scenario-caret {
+  color: #d4d4d4;
+}
+
+.cmd-scenario-trigger.open .cmd-scenario-caret {
+  transform: rotate(180deg);
+}
+
+.cmd-scenario-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 248px;
+  padding: 5px;
+  border-radius: 10px;
+  border: 1px solid #262626;
   background: #111111;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cmd-scenario-option {
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  transition: background 120ms ease;
+}
+
+.cmd-scenario-option:hover {
+  background: #1a1a1a;
+}
+
+.cmd-scenario-option.selected {
+  background: #181818;
+}
+
+.cmd-scenario-opt-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cmd-scenario-opt-copy strong {
+  font-size: 13px;
+  font-weight: 500;
   color: #fafafa;
+}
+
+.cmd-scenario-opt-copy span {
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  color: #737373;
+}
+
+.cmd-scenario-check {
+  color: #60a5fa;
+  flex-shrink: 0;
 }
 
 .cmd-status-pill {
