@@ -342,3 +342,27 @@
   - **What to do:** Compact the KPI stat group on the left of `.cmd-kpi-strip` with balanced dividers and right-aligned Liquid Glass filter pills (eliminating wide empty gaps between stats); eliminate empty bottom void in `.cmd-eval-card`; restructure each `.cmd-eval-row` so the top row holds only `[Icon Well] + [Title]` and `[Run]`, descriptions have full width without wrapping crunch, and every card shares a consistent bottom status/meta baseline (`status · ms · Copy Trace · Trace ▾` when run, or subtle category tag when ready).
   - **Done when:** All 6 benchmark cards align on a balanced grid with zero awkward title wraps or empty bottom void, `npm run typecheck`, `VITE_TENSORPASS_SITE_KEY=tpk_hJIi8XqMwnB6WcZ-ufrAZdMP npm run build -w web`, and `npm test` (`61/61`) pass, and EC2 serves the updated bundle.
   - **Verification:** Run typecheck/build/test, deploy `web/dist` to EC2, and verify `https://faultline.amodu.dev/api/health` returns `200`.
+
+---
+
+## Milestone 9: Deep `@tensorpass/aiconnect@0.1.27` Mastery (Co-Sign, Guard Inspector, Circuit Breaker & Dedicated Callback)
+
+- [x] **T9.1 — Implement live Two-Person Co-Sign Approval (`effect: 'cosign'`, `CosignTicket`, `useCosignWatch`) with `/cosign/:id` approver page (`server/src/sim/cosignStore.ts`, `server/src/index.ts`, `web/src/ai/policies.ts`, `web/src/components/CosignPage.tsx`, `web/src/components/TraceDrawer.tsx`, `web/src/App.tsx`)**
+  - **What to do:** Add `CosignStore` + `/api/sim/cosign`, `/api/sim/cosign/:id`, and `/api/sim/cosign/:id/decision` routes (executing approved tool calls against the session's `SimulationState` and returning single-use verified results); wire `effect: 'cosign'` on `update_pool_limit` in `createWarRoomApprovalPolicy` with `requestCosign`, `cosignOutcome`, and `withdrawCosign`; render a floating Liquid Glass `Awaiting Co-Sign` card in `TraceDrawer.tsx` with Copy link, 1-click Open Approver Tab, and Withdraw; build `CosignPage.tsx` at `/cosign/:id` for the secondary on-call engineer to inspect and Approve or Refuse.
+  - **Done when:** Server & client tests verify the full `requestCosign` → `/cosign/:id` Approve / Refuse / Withdraw flow end-to-end, and `typecheck`/`build`/`test` pass.
+  - **Verification:** Run `npm run typecheck`, `npm test`, and verify live `/api/sim/cosign` endpoints.
+
+- [x] **T9.2 — Wire Live Guard Envelope Inspector (`checkToolResult`, `toolResultEnvelope`, `newSalt`) and Approval Circuit Breaker (`createApprovalMemory`, `BLOCKS_IN_A_ROW`) (`TraceDrawer.tsx`, `WarRoomChat.tsx`)**
+  - **What to do:** Add a subtle `Inspect guard` toggle inside expanded tool steps in `TraceDrawer.tsx` that invokes real `@tensorpass/aiconnect/guards` `checkToolResult` + `toolResultEnvelope(newSalt(), result)` to show whether the tool output was flagged and display the exact salted guard boundary; track consecutive declined/blocked writes via `createApprovalMemory` (`noteBlock`, `noteApproval`, `BLOCKS_IN_A_ROW`) and show a clean safety breaker notice if an agent hits the threshold.
+  - **Done when:** Guard inspection works live on Scenario 3 poisoned logs without cluttering default steps, circuit breaker unit tests pass, and `typecheck`/`build`/`test` pass.
+  - **Verification:** Run `npm run typecheck && npm test`.
+
+- [x] **T9.3 — Wire Dedicated OAuth Callback (`/callback` via `@tensorpass/aiconnect/callback` `finishSignIn`) (`web/src/main.tsx`, `web/src/ai/client.ts`)**
+  - **What to do:** Handle `/callback` in `web/src/main.tsx` before mounting React by calling `finishSignIn()` from `@tensorpass/aiconnect/callback` (redirecting to `/app` on `'none'`), point `signInCallback` in `web/src/ai/client.ts` to `${window.location.origin}/callback`, and call `takeDraft({ location: window.location, history: window.history })` in `WarRoomChat.tsx` to hydrate any handed-over mobile draft question.
+  - **Done when:** `/callback` runs `finishSignIn()` cleanly without mounting the full app, `takeDraft` pre-fills handed-over prompts, and `typecheck`/`build`/`test` pass.
+  - **Verification:** Run `npm run typecheck && npm test`.
+
+- [x] **T9.4 — Update `README.md` Coverage Matrix (16 SDK primitives), build server & web, deploy to EC2, verify live HTTPS endpoints, and push to `main`**
+  - **What to do:** Update `README.md` Coverage Matrix & test counts with all 4 new primitives (`factor: 'cosign'` + `useCosignWatch`, `checkToolResult`/`toolResultEnvelope`, `createApprovalMemory`, `@tensorpass/aiconnect/callback` + `takeDraft`), build both `server` and `web` (with `VITE_TENSORPASS_SITE_KEY`), deploy `server/dist` + `web/dist` to EC2, restart `faultline.service`, verify live `/api/health` and `/api/sim/cosign`, and commit & push cleanly.
+  - **Done when:** All tests pass, live HTTPS endpoints return expected status codes, and `main` is pushed.
+  - **Verification:** Run `npm run typecheck && npm run build && npm test`, deploy to EC2, and verify `https://faultline.amodu.dev/api/health` returns `200`.

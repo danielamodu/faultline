@@ -18,6 +18,7 @@ import {
   seedSavedChatResume,
 } from './ai/resumeChat.ts';
 import { ConsoleSidebar } from './components/ConsoleSidebar.tsx';
+import { CosignPage } from './components/CosignPage.tsx';
 import { EvalStudio } from './components/EvalStudio.tsx';
 import { MenuIcon } from './components/Icons.tsx';
 import { LandingPage } from './components/LandingPage.tsx';
@@ -40,9 +41,17 @@ function hasLegacyTabSession(): boolean {
   }
 }
 
-function initialRoute(): 'landing' | 'app' {
+function cosignTicketFromPath(pathname: string): string | null {
+  const match = pathname.replace(/\/+$/, '').match(/^\/cosign\/([a-zA-Z0-9_-]{4,64})$/);
+  return match ? match[1] : null;
+}
+
+function initialRoute(): 'landing' | 'app' | 'cosign' {
   if (typeof window === 'undefined') {
     return 'app';
+  }
+  if (cosignTicketFromPath(window.location.pathname)) {
+    return 'cosign';
   }
   return shouldShowLanding({
     pathname: window.location.pathname,
@@ -53,7 +62,10 @@ function initialRoute(): 'landing' | 'app' {
 }
 
 export function App() {
-  const [route, setRoute] = useState<'landing' | 'app'>(() => initialRoute());
+  const [route, setRoute] = useState<'landing' | 'app' | 'cosign'>(() => initialRoute());
+  const [cosignId, setCosignId] = useState<string | null>(() =>
+    typeof window !== 'undefined' ? cosignTicketFromPath(window.location.pathname) : null,
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') {
@@ -70,7 +82,14 @@ export function App() {
     }
     const onPopState = () => {
       const normalized = window.location.pathname.replace(/\/+$/, '') || '/';
-      setRoute(normalized === '/' ? 'landing' : 'app');
+      const ticket = cosignTicketFromPath(normalized);
+      if (ticket) {
+        setCosignId(ticket);
+        setRoute('cosign');
+      } else {
+        setCosignId(null);
+        setRoute(normalized === '/' ? 'landing' : 'app');
+      }
     };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -90,6 +109,10 @@ export function App() {
     }
     setRoute('landing');
   }, []);
+
+  if (route === 'cosign' && cosignId) {
+    return <CosignPage ticketId={cosignId} />;
+  }
 
   if (route === 'landing') {
     return <LandingPage onEnter={handleEnterApp} />;

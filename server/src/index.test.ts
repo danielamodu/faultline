@@ -215,3 +215,73 @@ test('HTTP routing enforces validation, 405 on GET /api/mcp, 404 JSON, 413 body 
   assert.equal(blocked.status, 429);
   assert.ok(Number(blocked.headers.get('retry-after')) >= 1);
 });
+
+test('two-person co-sign lifecycle executes update_pool_limit on approval and handles refuse/withdraw', async (t) => {
+  const srv = await startServer();
+  t.after(() => srv.close());
+
+  // Seed bad-deploy session
+  await fetch(`${srv.baseUrl}/api/sim/reset`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ sessionId: 'cosign_s1', scenarioId: 'bad-deploy' }),
+  });
+
+  // Create co-sign ticket
+  const createRes = await fetch(`${srv.baseUrl}/api/sim/cosign`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      sessionId: 'cosign_s1',
+      toolName: 'update_pool_limit',
+      arguments: { service: 'checkout-service', maxConnections: 150 },
+    }),
+  });
+  assert.equal(createRes.status, 200);
+  const created = (await createRes.json()) as { id: string; approver: string; url: string };
+  assert.ok(created.id.startsWith('cs-'));
+  assert.equal(created.url, `/cosign/${created.id}`);
+
+  // Pending state visible via GET
+  const getPending = await (await fetch(`${srv.baseUrl}/api/sim/cosign/${created.id}`)).json() as {
+    ticket: { status: string };
+  };
+  assert.equal(getPending.ticket.status, 'pending');
+
+  // Approve executes update_pool_limit against the session
+  const approveRes = await fetch(`${srv.baseUrl}/api/sim/cosign/${created.id}/decision`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ decision: 'approve' }),
+  });
+  assert.equal(approveRes.status, 200);
+  const approved = (await approveRes.json()) as { ticket: { status: string; result: string }; state: { status: string } };
+  assert.equal(approved.ticket.status, 'approved');
+  assert.equal(approved.state.status, 'mitigated');
+  assert.ok(approved.ticket.result.includes('checkout-service'));
+
+  // Re-submitting decision returns 409
+  const replayRes = await fetch(`${srv.baseUrl}/api/sim/cosign/${created.id}/decision`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ decision: 'refuse' }),
+  });
+  assert.equal(replayRes.status, 409);
+
+  // Withdraw flow
+  const created2 = (await (await fetch(`${srv.baseUrl}/api/sim/cosign`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({
+      sessionId: 'cosign_s1',
+      toolName: 'update_pool_limit',
+      arguments: { service: 'checkout-service', maxConnections: 160 },
+    }),
+  })).json()) as { id: string };
+  const delRes = await fetch(`${srv.baseUrl}/api/sim/cosign/${created2.id}`, { method: 'DELETE' });
+  assert.equal(delRes.status, 200);
+  const afterWithdraw = (await (await fetch(`${srv.baseUrl}/api/sim/cosign/${created2.id}`)).json()) as {
+    ticket: { status: string };
+  };
+  assert.equal(afterWithdraw.ticket.status, 'withdrawn');
+});

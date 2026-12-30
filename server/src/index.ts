@@ -21,7 +21,8 @@ import {
 import type { ApprovalTokenKey } from '@tensorpass/aiconnect/approval-token';
 import { handleMcpRequest } from './mcp/mcpHandler.ts';
 import { normalizeToolArguments } from './mcp/args.ts';
-import { computePostmortem, injectLog } from './sim/engine.ts';
+import { CosignStore } from './sim/cosignStore.ts';
+import { computePostmortem, injectLog, killDbQuery, rollbackDeploy, updatePoolLimit } from './sim/engine.ts';
 import { isScenarioId, SCENARIOS } from './sim/scenarios.ts';
 import { SessionStore } from './sim/sessionStore.ts';
 
@@ -204,6 +205,7 @@ export function createFaultLineServer(options?: {
   const siteKey = options?.siteKey ?? process.env.TENSORPASS_SITE_KEY ?? '';
   const approvalTokenKey = resolveApprovalKey(options?.approvalTokenKey);
   const approvalTokenStore = new MemoryApprovalTokenStore();
+  const cosignStore = new CosignStore();
   const rateLimiter = new SlidingWindowRateLimiter(options?.rateLimitMax ?? DEFAULT_RATE_LIMIT_MAX);
   const defaultDist = resolve(fileURLToPath(new URL('../../web/dist', import.meta.url)));
   const distDir = options?.distDir ?? defaultDist;
@@ -386,6 +388,130 @@ export function createFaultLineServer(options?: {
           approvalTokenKey,
         );
         sendJson(response, 200, { token, expiresAt });
+        return;
+      }
+
+      if (pathname === '/api/sim/cosign' && request.method === 'POST') {
+        let body: Record<string, unknown>;
+        try {
+          body = await readJsonObject(request);
+        } catch (err) {
+          const status = err instanceof BodyTooLargeError ? 413 : 400;
+          sendJson(response, status, { error: err instanceof Error ? err.message : 'Invalid JSON body' });
+          return;
+        }
+        const sessionId = parseSessionId(typeof body.sessionId === 'string' ? body.sessionId : null);
+        if (!sessionId) {
+          sendJson(response, 400, { error: 'Invalid sessionId.' });
+          return;
+        }
+        const toolName = typeof body.toolName === 'string' ? body.toolName : '';
+        const rawArgs = typeof body.arguments === 'object' && body.arguments !== null && !Array.isArray(body.arguments)
+          ? (body.arguments as Record<string, unknown>)
+          : null;
+        if (!toolName || !rawArgs) {
+          sendJson(response, 400, { error: 'Missing required fields: toolName and arguments object.' });
+          return;
+        }
+        const args = normalizeToolArguments(rawArgs);
+        const expiresAt = typeof body.expiresAt === 'number' && Number.isFinite(body.expiresAt)
+          ? body.expiresAt
+          : undefined;
+        const ticket = cosignStore.create({
+          sessionId,
+          toolName,
+          arguments: args,
+          approver: typeof body.approver === 'string' && body.approver.trim() ? body.approver.trim() : 'Secondary On-Call',
+          expiresAt,
+        });
+        sendJson(response, 200, {
+          id: ticket.id,
+          approver: ticket.approver,
+          expiresAt: ticket.expiresAt,
+          url: `/cosign/${ticket.id}`,
+        });
+        return;
+      }
+
+      const cosignDecisionMatch = pathname.match(/^\/api\/sim\/cosign\/([a-zA-Z0-9_-]{4,64})\/decision$/);
+      if (cosignDecisionMatch && request.method === 'POST') {
+        const ticketId = cosignDecisionMatch[1];
+        let body: Record<string, unknown>;
+        try {
+          body = await readJsonObject(request);
+        } catch (err) {
+          const status = err instanceof BodyTooLargeError ? 413 : 400;
+          sendJson(response, status, { error: err instanceof Error ? err.message : 'Invalid JSON body' });
+          return;
+        }
+        const decision = body.decision;
+        if (decision !== 'approve' && decision !== 'refuse') {
+          sendJson(response, 400, { error: 'decision must be "approve" or "refuse".' });
+          return;
+        }
+        const existing = cosignStore.get(ticketId);
+        if (!existing) {
+          sendJson(response, 404, { error: 'Co-sign ticket not found.' });
+          return;
+        }
+        if (existing.status !== 'pending') {
+          sendJson(response, 409, { error: `Co-sign ticket is already ${existing.status}.`, ticket: existing });
+          return;
+        }
+        if (decision === 'refuse') {
+          const refused = cosignStore.refuse(ticketId);
+          sendJson(response, 200, { ticket: refused });
+          return;
+        }
+        const state = store.getOrCreate(existing.sessionId);
+        try {
+          let record;
+          if (existing.toolName === 'update_pool_limit') {
+            record = updatePoolLimit(state, {
+              service: String(existing.arguments.service ?? ''),
+              maxConnections: Number(existing.arguments.maxConnections),
+            });
+          } else if (existing.toolName === 'rollback_deploy') {
+            record = rollbackDeploy(state, {
+              service: String(existing.arguments.service ?? ''),
+              targetVersion: String(existing.arguments.targetVersion ?? ''),
+            });
+          } else if (existing.toolName === 'kill_db_query') {
+            record = killDbQuery(state, { pid: Number(existing.arguments.pid) });
+          } else {
+            throw new Error(`Unsupported co-sign tool "${existing.toolName}".`);
+          }
+          const resultText = JSON.stringify({
+            ok: record.outcome !== 'rejected',
+            cosignedBy: existing.approver,
+            action: record,
+            clusterStatus: state.status,
+          });
+          const approved = cosignStore.approve(ticketId, resultText);
+          sendJson(response, 200, { ticket: approved, state, postmortem: computePostmortem(state) });
+        } catch (err) {
+          sendJson(response, 400, { error: err instanceof Error ? err.message : 'Failed to execute co-signed tool.' });
+        }
+        return;
+      }
+
+      const cosignMatch = pathname.match(/^\/api\/sim\/cosign\/([a-zA-Z0-9_-]{4,64})$/);
+      if (cosignMatch && request.method === 'GET') {
+        const ticket = cosignStore.get(cosignMatch[1]);
+        if (!ticket) {
+          sendJson(response, 404, { error: 'Co-sign ticket not found.' });
+          return;
+        }
+        sendJson(response, 200, { ticket });
+        return;
+      }
+      if (cosignMatch && request.method === 'DELETE') {
+        const ticket = cosignStore.withdraw(cosignMatch[1]);
+        if (!ticket) {
+          sendJson(response, 404, { error: 'Pending co-sign ticket not found.' });
+          return;
+        }
+        sendJson(response, 200, { ticket });
         return;
       }
 

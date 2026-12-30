@@ -15,7 +15,7 @@ Built on **TensorPass AI Connect** and **Streamable HTTP MCP**.
 [![Live Demo](https://img.shields.io/badge/live_demo-faultline-111111?style=flat-square)](https://faultline.amodu.dev)
 ![SDK](https://img.shields.io/badge/%40tensorpass%2Faiconnect-0.1.27-111111?style=flat-square)
 ![Protocol](https://img.shields.io/badge/MCP-Streamable_HTTP-111111?style=flat-square)
-![Tests](https://img.shields.io/badge/tests-61_passing-16a34a?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-64_passing-16a34a?style=flat-square)
 
 <br />
 
@@ -33,10 +33,11 @@ FaultLine exercises the full `@tensorpass/aiconnect@0.1.27` + `@tensorpass/aicon
 
 | SDK Primitive | How FaultLine Uses It | Source | Verification |
 | :--- | :--- | :--- | :--- |
-| **`AiConnect` + `siteKey` free answers** | 3 free answers per 24h before sign-in, plus ChatGPT / Claude / Gemini / OpenRouter / TensorPass accounts with `/app` OAuth callback | [`web/src/ai/client.ts`](web/src/ai/client.ts) | [`freeGuard.test.ts`](web/src/ai/freeGuard.test.ts) |
+| **`AiConnect` + `siteKey` free answers** | 3 free answers per 24h before sign-in, plus ChatGPT / Claude / Gemini / OpenRouter / TensorPass accounts with dedicated `/callback` return | [`web/src/ai/client.ts`](web/src/ai/client.ts) | [`freeGuard.test.ts`](web/src/ai/freeGuard.test.ts) |
 | **SEP-2127 `discoverMcpServer()`** | Publishes `/.well-known/ai-catalog.json`, `/api/mcp/card.json`, and `<link rel="mcp">`, and auto-discovers its own MCP endpoint at boot | [`server/src/index.ts`](server/src/index.ts), [`web/src/ai/client.ts`](web/src/ai/client.ts) | [`index.test.ts`](server/src/index.test.ts) |
 | **`McpToolSource` (Streamable HTTP + SSE)** | 7 stateless MCP tools; `query_logs` streams live wire `notifications/progress` frames observed via `response.body.tee()` | [`server/src/mcp/mcpHandler.ts`](server/src/mcp/mcpHandler.ts), [`web/src/ai/client.ts`](web/src/ai/client.ts) | [`mcpHandler.test.ts`](server/src/mcp/mcpHandler.test.ts), [`policies.test.ts`](web/src/ai/policies.test.ts) |
-| **Approval Gate (`readOnlyHint` + `ask`)** | 4 read tools auto-run via native MCP `readOnlyHint` (`readOnlyClaim`); `rollback_deploy` & `update_pool_limit` pause for human decision | [`web/src/ai/policies.ts`](web/src/ai/policies.ts), [`TraceDrawer.tsx`](web/src/components/TraceDrawer.tsx) | [`policies.test.ts`](web/src/ai/policies.test.ts) |
+| **Approval Gate (`readOnlyHint` + `ask`)** | 4 read tools auto-run via native MCP `readOnlyHint` (`readOnlyClaim`); `rollback_deploy` pauses for 1-click human approval | [`web/src/ai/policies.ts`](web/src/ai/policies.ts), [`TraceDrawer.tsx`](web/src/components/TraceDrawer.tsx) | [`policies.test.ts`](web/src/ai/policies.test.ts) |
+| **Two-Person Co-Sign (`effect: 'cosign'` + `useCosignWatch`)** | `update_pool_limit` opens a shareable `/cosign/<ticket>` approval page for a secondary engineer; the primary War Room polls live and applies or withdraws | [`server/src/sim/cosignStore.ts`](server/src/sim/cosignStore.ts), [`CosignPage.tsx`](web/src/components/CosignPage.tsx) | [`index.test.ts`](server/src/index.test.ts), [`policies.test.ts`](web/src/ai/policies.test.ts) |
 | **Wire 2FA `@tensorpass/aiconnect/approval-token`** | `kill_db_query` uses `effect: 'verify'`, `factor: 'code'`; server mints and verifies single-use HMAC-SHA256 tokens bound to canonical args + session | [`server/src/index.ts`](server/src/index.ts), [`server/src/mcp/mcpHandler.ts`](server/src/mcp/mcpHandler.ts) | [`index.test.ts`](server/src/index.test.ts) |
 | **`createChatGuard()` + `GuardStop`** | Input/output/link/canary guards cut streamed replies before off-origin exfil URLs reach the UI, capturing pre-cut tokens | [`web/src/ai/policies.ts`](web/src/ai/policies.ts), [`web/src/eval/runner.ts`](web/src/eval/runner.ts) | [`policies.test.ts`](web/src/ai/policies.test.ts), [`runner.test.ts`](web/src/eval/runner.test.ts) |
 | **Upstream `guard_report.yml` export** | Formats any `GuardStop` trace into TensorPass’s 6-field issue template (salted request envelope + pre-cut model tokens) | [`web/src/eval/guardReport.ts`](web/src/eval/guardReport.ts) | [`runner.test.ts`](web/src/eval/runner.test.ts) |
@@ -45,6 +46,9 @@ FaultLine exercises the full `@tensorpass/aiconnect@0.1.27` + `@tensorpass/aicon
 | **Multimodal Attachments (`@tensorpass/aiconnect/attachments`)** | Operators attach error screenshots, `.log`/`.json` dumps, or PDF runbooks via `checkAttachment()` + `prepareAttachment()`, gated by `reads` | [`WarRoomChat.tsx`](web/src/components/WarRoomChat.tsx) | Live in `/app` composer |
 | **Voice Dictation (`dictation` + `16kHz` PCM)** | Streams `16kHz` Int16 PCM mic frames into `dictation.start()` with live partial/final transcription when the connected account supports dictation | [`web/src/ai/dictationCapture.ts`](web/src/ai/dictationCapture.ts), [`WarRoomChat.tsx`](web/src/components/WarRoomChat.tsx) | Live in `/app` composer |
 | **Typed Refusal Recovery (`failure`, `refusal`, `dropFailedTurn`)** | Surfaces actionable `Retry`, `Switch account`, and `Dismiss` controls on interrupted answers, account limits, or provider outages | [`WarRoomChat.tsx`](web/src/components/WarRoomChat.tsx) | Live in `/app` composer |
+| **Guard Envelope Inspector (`checkToolResult` + `toolResultEnvelope`)** | Any expanded tool result in the trace rail can be inspected live to view its `checkToolResult` verdict and salted `toolResultEnvelope(newSalt(), result)` boundary | [`web/src/ai/policies.ts`](web/src/ai/policies.ts), [`TraceDrawer.tsx`](web/src/components/TraceDrawer.tsx) | [`policies.test.ts`](web/src/ai/policies.test.ts) |
+| **Approval Circuit Breaker (`createApprovalMemory` + `BLOCKS_IN_A_ROW`)** | Tracks consecutive declined/blocked write attempts across turns and flags when automatic approvals are suspended | [`WarRoomChat.tsx`](web/src/components/WarRoomChat.tsx) | [`policies.test.ts`](web/src/ai/policies.test.ts) |
+| **Dedicated OAuth Callback (`@tensorpass/aiconnect/callback`)** | Handles `/callback` via `finishSignIn()` before mounting React so popup/redirect sign-in returns without booting the full SPA | [`web/src/main.tsx`](web/src/main.tsx), [`web/src/ai/client.ts`](web/src/ai/client.ts) | Live on `/callback` |
 
 <br />
 
@@ -147,7 +151,7 @@ FaultLine publishes a **SEP-2127 MCP Server Card** (`/.well-known/ai-catalog.jso
 | `get_deploy_diff` | Auto-allowed (`readOnlyHint`) | Shows latest release diff and version transition |
 | `inspect_db_locks` | Auto-allowed (`readOnlyHint`) | Lists active/waiting Postgres locks and blocking SQL |
 | `rollback_deploy` | **Approval Gate (`ask`)** | Rolls back a service version (refuses healthy `auth-service`) |
-| `update_pool_limit` | **Approval Gate (`ask`)** | Temporarily raises connection pool capacity |
+| `update_pool_limit` | **Two-Person Co-Sign (`cosign`)** | Opens `/cosign/<ticket>` for a second engineer to approve or refuse live |
 | `kill_db_query` | **2FA Token (`verify` + `approval-token`)** | Requires human operator code; server verifies single-use HMAC token on the wire |
 
 <br />

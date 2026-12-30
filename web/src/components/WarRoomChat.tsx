@@ -2,6 +2,12 @@ import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import { answeringState } from '@tensorpass/aiconnect';
 import type { DiscoveredMcpServer, ToolDefinition } from '@tensorpass/aiconnect';
+import {
+  BLOCKS_IN_A_CONVERSATION,
+  BLOCKS_IN_A_ROW,
+  createApprovalMemory,
+  noteApproval,
+} from '@tensorpass/aiconnect/approval';
 import { checkAttachment, prepareAttachment, readsAttachment } from '@tensorpass/aiconnect/attachments';
 import type { AttachmentPolicy, PreparedAttachment } from '@tensorpass/aiconnect/attachments';
 import { useAiChat, useAiConnect } from '@tensorpass/aiconnect-react';
@@ -572,6 +578,29 @@ export function WarRoomChat({
     }
   };
 
+  const approvalCircuit = useMemo(() => {
+    const memory = createApprovalMemory();
+    for (const turn of turns) {
+      for (const act of turn.tools) {
+        const status = act.approval?.status;
+        if (status === 'declined' || status === 'blocked' || status === 'refused') {
+          memory.blocks += 1;
+          memory.blocksInRow += 1;
+          if (memory.blocksInRow >= BLOCKS_IN_A_ROW || memory.blocks >= BLOCKS_IN_A_CONVERSATION) {
+            memory.fellBack = true;
+          }
+        } else if (status === 'approved' || status === 'cosigned') {
+          noteApproval(memory);
+        }
+      }
+    }
+    return {
+      blocks: memory.blocks,
+      blocksInRow: memory.blocksInRow,
+      tripped: memory.fellBack || memory.blocksInRow >= BLOCKS_IN_A_ROW,
+    };
+  }, [turns]);
+
   return (
     <section className="pane agent-pane">
       {toolsOpen && (
@@ -596,7 +625,11 @@ export function WarRoomChat({
               </span>
               <span className="cmd-tools-chip">
                 <span className="cmd-nav-dot warn" aria-hidden="true" />
-                <span>2 write · approval</span>
+                <span>1 write · approval</span>
+              </span>
+              <span className="cmd-tools-chip">
+                <span className="cmd-nav-dot blue" aria-hidden="true" />
+                <span>1 write · co-sign</span>
               </span>
               <span className="cmd-tools-chip">
                 <span className="cmd-nav-dot crit" aria-hidden="true" />
@@ -622,8 +655,15 @@ export function WarRoomChat({
                 {toolSchemas.map((schema) => {
                   const isWrite = WRITE_TOOLS.has(schema.name);
                   const isVerify = schema.name === 'kill_db_query';
+                  const isCosign = schema.name === 'update_pool_limit';
                   const tone = isVerify ? 'crit' : isWrite ? 'warn' : 'ok';
-                  const permLabel = isVerify ? '2FA token' : isWrite ? 'approval' : 'read-only';
+                  const permLabel = isVerify
+                    ? '2FA token'
+                    : isCosign
+                      ? 'co-sign'
+                      : isWrite
+                        ? 'approval'
+                        : 'read-only';
                   return (
                     <div key={schema.name} className="cmd-tool-row">
                       <span className={`cmd-icon-well ${tone}`} aria-hidden="true">
@@ -774,6 +814,14 @@ export function WarRoomChat({
               )}
               <div ref={scrollEndRef} />
             </div>
+
+            {approvalCircuit.tripped && (
+              <div className="cmd-breaker-bar" role="status">
+                <span>
+                  Approval circuit breaker active ({approvalCircuit.blocksInRow} blocked writes in a row) — automatic approvals suspended.
+                </span>
+              </div>
+            )}
 
             {(error || failure || attachError) && (
               <div className="cmd-error-bar" role="alert">

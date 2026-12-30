@@ -21,7 +21,7 @@ if (siteKey && typeof window !== 'undefined') {
 }
 
 const signInCallback =
-  typeof window !== 'undefined' ? `${window.location.origin}/app` : undefined;
+  typeof window !== 'undefined' ? `${window.location.origin}/callback` : undefined;
 
 export const aiConnectClient = new AiConnect(
   siteKey.length > 0

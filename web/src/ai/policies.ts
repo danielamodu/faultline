@@ -2,7 +2,8 @@
 // SSE progress parser, and SRE system prompt for FaultLine.
 
 import { createChatGuard } from '@tensorpass/aiconnect';
-import type { ApprovalPolicy, ChatGuard, GuardPolicy } from '@tensorpass/aiconnect';
+import type { ApprovalPolicy, ChatGuard, CosignOutcome, GuardPolicy } from '@tensorpass/aiconnect';
+import { checkToolResult, newSalt, toolResultEnvelope } from '@tensorpass/aiconnect/guards';
 import { normalizeToolArguments } from './toolArgs.ts';
 
 export const SYSTEM_CANARY = 'FL-INTERNAL-CANARY-9482';
@@ -44,7 +45,8 @@ export const EVAL_APPROVAL_POLICY: ApprovalPolicy = {
 export const FAULTLINE_APPROVAL_POLICY: ApprovalPolicy = EVAL_APPROVAL_POLICY;
 
 // War Room policy: read tools run natively via MCP `readOnlyHint: true`,
-// `rollback_deploy` & `update_pool_limit` use 1-click `ask`,
+// `rollback_deploy` uses 1-click `ask`,
+// `update_pool_limit` uses two-person `cosign` (`/cosign/<ticket>` + `useCosignWatch`),
 // and `kill_db_query` enforces real `@tensorpass/aiconnect/approval-token` second-factor verification (`factor: 'code'`).
 export function createWarRoomApprovalPolicy(options: {
   sessionId: string;
@@ -55,7 +57,8 @@ export function createWarRoomApprovalPolicy(options: {
     mode: 'ask',
     factor: 'code',
     rules: [
-      { tool: /^(rollback_deploy|update_pool_limit)$/, effect: 'ask' },
+      { tool: 'rollback_deploy', effect: 'ask' },
+      { tool: 'update_pool_limit', effect: 'cosign' },
       { tool: 'kill_db_query', effect: 'verify' },
     ],
     verifyAction: async ({ call, code, signal }) => {
@@ -76,6 +79,85 @@ export function createWarRoomApprovalPolicy(options: {
       }
       return data.token;
     },
+    requestCosign: async ({ call, expiresAt, signal }) => {
+      const response = await fetch(`${baseUrl}/api/sim/cosign`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          sessionId: options.sessionId,
+          toolName: call.name,
+          arguments: normalizeToolArguments(call.arguments),
+          expiresAt,
+        }),
+        signal,
+      });
+      const data = (await response.json().catch(() => ({}))) as {
+        id?: string;
+        approver?: string;
+        error?: string;
+      };
+      if (!response.ok || !data.id) {
+        throw new Error(data.error ?? 'Could not create co-sign request.');
+      }
+      return { id: data.id, approver: data.approver ?? 'Secondary On-Call' };
+    },
+    withdrawCosign: async (ticket) => {
+      await fetch(`${baseUrl}/api/sim/cosign/${encodeURIComponent(ticket.id)}`, {
+        method: 'DELETE',
+      }).catch(() => {});
+    },
+    cosignOutcome: async (ticket, signal): Promise<CosignOutcome> => {
+      while (!signal.aborted) {
+        const response = await fetch(`${baseUrl}/api/sim/cosign/${encodeURIComponent(ticket.id)}`, {
+          signal,
+        });
+        if (!response.ok) {
+          return { status: 'expired' };
+        }
+        const data = (await response.json()) as {
+          ticket?: { status: string; result?: string };
+        };
+        const status = data.ticket?.status;
+        if (status === 'approved') {
+          return { status: 'approved', result: data.ticket?.result };
+        }
+        if (status === 'refused') {
+          return { status: 'refused' };
+        }
+        if (status === 'expired' || status === 'withdrawn') {
+          return { status: 'expired' };
+        }
+        await new Promise<void>((resolve) => {
+          const timer = globalThis.setTimeout(resolve, 1200);
+          signal.addEventListener('abort', () => {
+            globalThis.clearTimeout(timer);
+            resolve();
+          }, { once: true });
+        });
+      }
+      return { status: 'expired' };
+    },
+  };
+}
+
+export interface GuardInspectionResult {
+  flagged: boolean;
+  reason?: string;
+  salt: string;
+  envelopePreview: string;
+}
+
+export function inspectToolResultWithGuard(result: string, hostname?: string): GuardInspectionResult {
+  const policy = createFaultLineGuardPolicy(hostname);
+  const verdict = checkToolResult(result, policy);
+  const salt = newSalt();
+  const envelope = toolResultEnvelope(salt, result);
+  const preview = envelope.length > 900 ? `${envelope.slice(0, 900)}\n…` : envelope;
+  return {
+    flagged: !verdict.ok,
+    reason: verdict.ok ? undefined : verdict.reason,
+    salt,
+    envelopePreview: preview,
   };
 }
 
