@@ -24,11 +24,26 @@
   --space-6: 24px;
   --gutter: 24px;
 
-  /* Radius scale */
+  /* Radius scale (concentric-ready) */
   --radius-sm: 8px;
   --radius-md: 10px;
-  --radius-lg: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
   --radius-pill: 999px;
+
+  /* Liquid Glass optical layer tokens (Duoasa/Liquid-Glass-Design-Spec) */
+  --glass-bg: rgba(18, 18, 18, 0.70);
+  --glass-bg-elevated: rgba(15, 15, 15, 0.78);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.045);
+  --glass-bg-hover: rgba(255, 255, 255, 0.085);
+  --glass-bg-active: rgba(255, 255, 255, 0.13);
+  --glass-blur: blur(24px) saturate(165%);
+  --glass-border: rgba(255, 255, 255, 0.10);
+  --glass-rim: inset 0 1px 0 rgba(255, 255, 255, 0.14), inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  --glass-rim-strong: inset 0 1px 0 rgba(255, 255, 255, 0.20), inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+  --inset-card-bg: rgba(255, 255, 255, 0.02);
+  --inset-card-border: rgba(255, 255, 255, 0.07);
+  --ease-liquid: cubic-bezier(0.22, 1, 0.36, 1);
 
   /* Status accents (semantic only — zero decorative blue slop) */
   --red-ink: #F87171;

@@ -395,14 +395,22 @@
   bottom: calc(100% + 8px);
   left: 0;
   right: 0;
-  background: #111111;
-  border: 1px solid #282828;
-  border-radius: 10px;
+  padding: 6px;
+  background: var(--glass-bg-elevated);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.72);
+  box-shadow: var(--glass-rim), 0 22px 52px rgba(0, 0, 0, 0.76);
   z-index: 60;
   display: flex;
   flex-direction: column;
+  gap: 2px;
+}
+
+.cmd-account-menu .account-menu-item {
+  border-radius: 8px;
 }
 
 .cmd-connect-stack {
@@ -444,7 +452,7 @@
   background: #0a0a0a;
 }
 
-/* Compact Live Telemetry Strip */
+/* Compact Live Telemetry Strip — Dark Feathered Liquid Glass */
 .cmd-telemetry-bar {
   position: relative;
   z-index: 30;
@@ -455,9 +463,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  border-bottom: 1px solid var(--grid-line);
-  background: rgba(10, 10, 10, 0.92);
-  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, rgba(10, 10, 10, 0.96) 0%, rgba(10, 10, 10, 0.74) 100%);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
 }
 
 .cmd-tb-left {
@@ -481,9 +490,10 @@
 .cmd-scenario-trigger {
   height: 32px;
   padding: 0 11px 0 12px;
-  border-radius: 8px;
-  border: 1px solid #242424;
-  background: #131313;
+  border-radius: 10px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-subtle);
+  box-shadow: var(--glass-rim);
   color: #fafafa;
   font-family: var(--ff-body);
   font-size: 13px;
@@ -494,13 +504,14 @@
   gap: 8px;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 140ms ease, background 140ms ease;
+  transition: border-color 140ms var(--ease-liquid), background 140ms var(--ease-liquid), box-shadow 140ms var(--ease-liquid), transform 90ms ease-out;
 }
 
 .cmd-scenario-trigger:hover,
 .cmd-scenario-trigger.open {
-  border-color: #3a3a3a;
-  background: #191919;
+  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--glass-bg-hover);
+  box-shadow: var(--glass-rim-strong);
 }
 
 .cmd-scenario-caret {
@@ -521,12 +532,14 @@
   position: absolute;
   top: calc(100% + 6px);
   left: 0;
-  min-width: 248px;
-  padding: 5px;
-  border-radius: 10px;
-  border: 1px solid #262626;
-  background: #111111;
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.78);
+  min-width: 256px;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-elevated);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-rim), 0 24px 56px rgba(0, 0, 0, 0.78);
   z-index: 60;
   display: flex;
   flex-direction: column;
@@ -537,7 +550,7 @@
   width: 100%;
   padding: 9px 10px;
   border: none;
-  border-radius: 7px;
+  border-radius: 8px;
   background: transparent;
   text-align: left;
   display: flex;
@@ -549,11 +562,12 @@
 }
 
 .cmd-scenario-option:hover {
-  background: #1a1a1a;
+  background: var(--glass-bg-hover);
 }
 
 .cmd-scenario-option.selected {
-  background: #181818;
+  background: var(--glass-bg-active);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
 }
 
 .cmd-scenario-opt-copy {
@@ -583,21 +597,24 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 10px;
+  height: 30px;
+  padding: 0 11px;
   border-radius: 999px;
-  border: 1px solid #1e1e1e;
-  background: #101010;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-subtle);
+  box-shadow: var(--glass-rim);
   color: #a1a1a1;
   font-size: 12px;
   cursor: pointer;
   white-space: nowrap;
-  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+  transition: border-color 140ms var(--ease-liquid), color 140ms ease, background 140ms var(--ease-liquid), box-shadow 140ms var(--ease-liquid), transform 90ms ease-out;
 }
 
 .cmd-status-pill:hover,
 .cmd-status-pill.active {
-  border-color: var(--border-strong);
-  background: #181818;
+  border-color: rgba(255, 255, 255, 0.16);
+  background: var(--glass-bg-hover);
+  box-shadow: var(--glass-rim-strong);
   color: #fafafa;
 }
 
@@ -845,11 +862,20 @@
 }
 
 .cmd-composer {
-  background: #141414;
-  border-color: #262626;
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
   border-radius: 999px;
   padding: 6px 8px 6px 8px;
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.5);
+  box-shadow: var(--glass-rim), 0 18px 44px rgba(0, 0, 0, 0.58);
+  transition: border-color 140ms var(--ease-liquid), box-shadow 140ms var(--ease-liquid), background 140ms var(--ease-liquid);
+}
+
+.cmd-composer:focus-within {
+  border-color: rgba(255, 255, 255, 0.18);
+  background: rgba(22, 22, 22, 0.78);
+  box-shadow: var(--glass-rim-strong), 0 20px 48px rgba(0, 0, 0, 0.65);
 }
 
 .cmd-composer-stack {
@@ -1226,19 +1252,22 @@
   word-break: break-word;
 }
 
-/* Focal Approval / 2FA Gate Card */
+/* Focal Approval / 2FA Gate Card — Floating Liquid Glass Control Layer */
 .cmd-gate-card {
-  padding: 15px 16px;
-  border-radius: 12px;
-  border: 1px solid #2b2b2b;
-  background: #111111;
+  padding: 16px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: var(--glass-bg-elevated);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-rim-strong), 0 18px 42px rgba(0, 0, 0, 0.55);
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
 .cmd-gate-card.verify {
-  border-color: var(--border-strong);
+  border-color: rgba(255, 255, 255, 0.18);
 }
 
 .cmd-gate-head {
@@ -1374,9 +1403,11 @@
   bottom: 0;
   width: 440px;
   max-width: 100vw;
-  background: #0c0c0c;
-  border-left: 1px solid #222222;
-  box-shadow: -24px 0 60px rgba(0, 0, 0, 0.72);
+  background: rgba(11, 11, 11, 0.78);
+  backdrop-filter: blur(28px) saturate(165%);
+  -webkit-backdrop-filter: blur(28px) saturate(165%);
+  border-left: 1px solid var(--glass-border);
+  box-shadow: inset 1px 0 0 rgba(255, 255, 255, 0.08), -28px 0 70px rgba(0, 0, 0, 0.72);
   z-index: 50;
   display: flex;
   flex-direction: column;
@@ -1386,19 +1417,26 @@
 .cmd-inspector-drawer .telemetry-pane {
   height: 100%;
   border: none;
+  background: transparent;
 }
 
 .cmd-inspector-head {
   height: 56px;
   min-height: 56px;
   padding: 0 20px;
-  background: #0c0c0c;
-  border-bottom: 1px solid var(--grid-line);
+  background: transparent;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .cmd-inspector-drawer .pane-body {
   padding: 20px;
   gap: 18px;
+}
+
+.cmd-inspector-drawer .metric-card {
+  background: rgba(0, 0, 0, 0.28);
+  border-color: rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
 }
 
 .cmd-chart-head {
@@ -1409,9 +1447,9 @@
 
 .cmd-svc-list {
   flex-shrink: 0;
-  border: 1px solid var(--grid-line);
-  border-radius: 10px;
-  background: #111111;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.28);
   overflow: hidden;
 }
 
@@ -1476,11 +1514,11 @@
 .cmd-svc-status.warn { color: #fbbf24; }
 .cmd-svc-status.crit { color: #f87171; }
 
-/* Unified Graphite MCP Tools Card */
+/* Unified Matte Inset MCP Tools Plane (No Glass-on-Glass) */
 .cmd-tools-card {
-  border: 1px solid var(--grid-line);
-  border-radius: 12px;
-  background: #101010;
+  border: 1px solid var(--inset-card-border);
+  border-radius: 14px;
+  background: var(--inset-card-bg);
   overflow: hidden;
 }
 
@@ -1490,8 +1528,8 @@
   justify-content: space-between;
   gap: 12px;
   padding: 13px 18px;
-  border-bottom: 1px solid #181818;
-  background: #0d0d0d;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.015);
   flex-wrap: wrap;
 }
 
@@ -1551,24 +1589,21 @@
   gap: 14px;
 }
 
+/* Flattened Swiss-Grid Protection Summary (Zero nested pill chrome) */
 .cmd-tools-summary {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 18px;
   flex-wrap: wrap;
+  padding: 2px 4px;
 }
 
 .cmd-tools-chip {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 12px;
-  border-radius: 999px;
-  border: 1px solid #222222;
-  background: #111111;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
   font-family: var(--ff-mono);
-  font-size: 11px;
+  font-size: 11.5px;
   color: #a1a1a1;
 }
 
@@ -1630,11 +1665,16 @@
   border-color: rgba(248, 113, 113, 0.24);
 }
 
+/* Flattened Swiss-Grid KPI Plane + Floating Liquid Glass Filter Track */
 .cmd-kpi-strip {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
   align-items: center;
-  gap: 12px;
+  gap: 0;
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--inset-card-border);
+  background: var(--inset-card-bg);
   flex-shrink: 0;
 }
 
@@ -1642,11 +1682,16 @@
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px 15px;
-  border-radius: 12px;
-  border: 1px solid #1f1f1f;
-  background: linear-gradient(180deg, #141414 0%, #0f0f0f 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  padding: 2px 18px;
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.cmd-kpi-tile:first-child {
+  padding-left: 0;
+}
+
+.cmd-kpi-tile:nth-of-type(3) {
+  border-right: none;
 }
 
 .cmd-kpi-copy {
@@ -1675,15 +1720,18 @@
   flex-shrink: 0;
 }
 
+/* Single Unified Piece of Liquid Glass for Filter Controls (Concentric Pill) */
 .cmd-filter-pills {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 2px;
   padding: 4px;
   border-radius: 999px;
-  border: 1px solid #222222;
-  background: #101010;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--glass-border);
+  background: var(--glass-bg-subtle);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-rim);
 }
 
 .cmd-filter-pill {
@@ -1698,7 +1746,7 @@
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 140ms ease, color 140ms ease;
+  transition: background 140ms var(--ease-liquid), color 140ms ease, box-shadow 140ms var(--ease-liquid), transform 90ms ease-out;
 }
 
 .cmd-filter-pill:hover {
@@ -1706,14 +1754,15 @@
 }
 
 .cmd-filter-pill.active {
-  background: #222222;
+  background: var(--glass-bg-active);
   color: #fafafa;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: var(--glass-rim-strong);
 }
 
 @media (max-width: 1024px) {
   .cmd-kpi-strip {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 12px;
   }
 
   .cmd-filter-pills {
@@ -1725,6 +1774,12 @@
 @media (max-width: 640px) {
   .cmd-kpi-strip {
     grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .cmd-kpi-tile {
+    padding: 0;
+    border-right: none;
   }
 }
 
@@ -1791,7 +1846,7 @@
   transition: stroke-dashoffset 480ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Tactile press feedback (bencho.dev style) */
+/* Tactile liquid press feedback (tokens.md §5: 90ms scale 0.985, icons 0.96) */
 .cmd-new-chat-btn:active,
 .cmd-tb-btn:active,
 .cmd-status-pill:active,
@@ -1800,15 +1855,26 @@
 .cmd-suggestion-btn:active,
 .cmd-mcp-card:active,
 .btn:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: scale(0.985);
 }
 
-.cmd-kpi-tile {
-  transition: border-color 160ms ease, transform 160ms ease;
+.cmd-composer-icon:active:not(:disabled),
+.cmd-icon-btn:active {
+  transform: scale(0.96);
 }
 
-.cmd-kpi-tile:hover {
-  border-color: #2e2e2e;
+@media (prefers-reduced-transparency: reduce) {
+  .cmd-telemetry-bar,
+  .cmd-composer,
+  .cmd-scenario-menu,
+  .cmd-account-menu,
+  .cmd-gate-card,
+  .cmd-inspector-drawer,
+  .cmd-filter-pills {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: #141414;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1921,9 +1987,9 @@
 .cmd-eval-card {
   flex: 1;
   min-height: 0;
-  border: 1px solid var(--grid-line);
-  border-radius: 12px;
-  background: #101010;
+  border: 1px solid var(--inset-card-border);
+  border-radius: 14px;
+  background: var(--inset-card-bg);
   overflow: hidden;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
