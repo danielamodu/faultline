@@ -49,6 +49,7 @@ interface WarRoomChatProps {
   onOpenIncident: () => void;
   onStartNewChat: () => void;
   onOpenSavedChat: (chat: SavedChat) => void;
+  onHistoryChanged?: () => void;
   onStateChanged: () => void;
 }
 
@@ -160,6 +161,7 @@ export function WarRoomChat({
   onOpenIncident,
   onStartNewChat,
   onOpenSavedChat,
+  onHistoryChanged,
   onStateChanged,
 }: WarRoomChatProps) {
   const { state, openPicker } = useAiConnect();
@@ -316,7 +318,8 @@ export function WarRoomChat({
     }
     saveChat({ sessionId, scenarioId, turns, providerName, model });
     setHistory(listChats());
-  }, [turns, busy, sessionId, scenarioId, providerName, model]);
+    onHistoryChanged?.();
+  }, [turns, busy, sessionId, scenarioId, providerName, model, onHistoryChanged]);
 
   const currentSaved = useMemo(
     () => history.find((chat) => chat.sessionId === sessionId) ?? null,
@@ -334,6 +337,7 @@ export function WarRoomChat({
 
   const handleDeleteChat = (id: string) => {
     setHistory(deleteChat(id));
+    onHistoryChanged?.();
   };
 
   const handleOpenSavedChat = (chat: SavedChat) => {

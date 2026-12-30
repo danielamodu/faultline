@@ -9,15 +9,18 @@ import {
   saveStoredSession,
   shouldShowLanding,
 } from './ai/deviceState.ts';
+import { listChats } from './ai/chatHistory.ts';
 import type { SavedChat } from './ai/chatHistory.ts';
 import { resumeAnswererFromState, seedSavedChatResume } from './ai/resumeChat.ts';
+import { ConsoleSidebar } from './components/ConsoleSidebar.tsx';
 import { EvalStudio } from './components/EvalStudio.tsx';
-import { HeaderBar } from './components/HeaderBar.tsx';
 import { LandingPage } from './components/LandingPage.tsx';
 import { Onboarding } from './components/Onboarding.tsx';
 import { TelemetryPanel } from './components/TelemetryPanel.tsx';
+import { TelemetryStrip } from './components/TelemetryStrip.tsx';
 import { WarRoomChat } from './components/WarRoomChat.tsx';
 import type { PostmortemScore, ScenarioId, ScenarioSummary, SimStateResponse, SimulationState } from './types.ts';
+import './console.css';
 
 function newSessionId(): string {
   return `wr-${crypto.randomUUID().slice(0, 12)}`;
@@ -103,6 +106,12 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
   const [verificationCode, setVerificationCode] = useState<string>('');
   const [showOnboarding, setShowOnboarding] = useState<boolean>(() => !isOnboardingComplete());
   const [incidentOpen, setIncidentOpen] = useState(false);
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [savedChats, setSavedChats] = useState<SavedChat[]>(() => listChats());
+
+  const refreshSavedChats = useCallback(() => {
+    setSavedChats(listChats());
+  }, []);
 
   const finishOnboarding = useCallback(() => {
     markOnboardingComplete();
@@ -244,26 +253,59 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
     sim,
     scenarioId,
     scenarios,
-    onSelectScenario: (id: ScenarioId) => void switchScenario(id),
+    onSelectScenario: (id: ScenarioId) => {
+      setMode('war-room');
+      void switchScenario(id);
+    },
     onReset: () => void switchScenario(scenarioId),
     onInjectLog: injectLogPayload,
   };
 
   return (
-    <div className="app-shell">
-      <HeaderBar
+    <div className="cmd-shell">
+      <ConsoleSidebar
         mode={mode}
-        onModeChange={setMode}
+        scenarioId={scenarioId}
+        scenarios={scenarios}
         incidentStatus={sim?.status ?? 'active'}
+        activeSessionId={sessionId}
+        savedChats={savedChats}
+        mobileOpen={mobileNavOpen}
+        onCloseMobile={() => setMobileNavOpen(false)}
+        onSelectScenario={(id) => {
+          setMode('war-room');
+          void switchScenario(id);
+        }}
+        onSelectEval={() => {
+          setIncidentOpen(false);
+          setMode('eval');
+        }}
+        onStartNewChat={() => {
+          setMode('war-room');
+          startNewChat();
+        }}
+        onOpenSavedChat={(chat) => {
+          setMode('war-room');
+          openSavedChat(chat);
+        }}
+        onHistoryChanged={refreshSavedChats}
         onShowGuide={() => setShowOnboarding(true)}
         onGoHome={onGoHome}
       />
 
-      {mode === 'war-room' ? (
-        <>
-          <div className="workbench-wrap">
-            <main className="workbench frame">
-              <TelemetryPanel {...telemetryProps} />
+      <div className="cmd-main">
+        {mode === 'war-room' ? (
+          <>
+            <TelemetryStrip
+              sim={sim}
+              scenarioId={scenarioId}
+              inspectorOpen={incidentOpen}
+              onToggleInspector={() => setIncidentOpen((open) => !open)}
+              onOpenMobileMenu={() => setMobileNavOpen(true)}
+              onReset={() => void switchScenario(scenarioId)}
+            />
+
+            <div className="cmd-stage-body">
               <WarRoomChat
                 key={`${sessionId}:${chatInstance}`}
                 sessionId={sessionId}
@@ -274,29 +316,56 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
                 onOpenIncident={() => setIncidentOpen(true)}
                 onStartNewChat={startNewChat}
                 onOpenSavedChat={openSavedChat}
+                onHistoryChanged={refreshSavedChats}
                 onStateChanged={() => void fetchState(sessionId, scenarioId)}
               />
-            </main>
-          </div>
-
-          {incidentOpen && (
-            <div className="sheet-backdrop" onClick={() => setIncidentOpen(false)}>
-              <div
-                className="incident-sheet"
-                role="dialog"
-                aria-modal="true"
-                aria-label="Incident telemetry"
-                onClick={(event) => event.stopPropagation()}
-              >
-                <div className="sheet-grab" aria-hidden="true" />
-                <TelemetryPanel {...telemetryProps} onClose={() => setIncidentOpen(false)} />
-              </div>
             </div>
-          )}
-        </>
-      ) : (
-        <EvalStudio />
-      )}
+
+            {incidentOpen && (
+              <>
+                <div className="cmd-inspector-backdrop" onClick={() => setIncidentOpen(false)} aria-hidden="true" />
+                <aside
+                  className="cmd-inspector-drawer"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Cluster telemetry and CTF inspector"
+                >
+                  <TelemetryPanel {...telemetryProps} onClose={() => setIncidentOpen(false)} />
+                </aside>
+              </>
+            )}
+          </>
+        ) : (
+          <div className="cmd-eval-stage">
+            <header className="cmd-telemetry-bar">
+              <div className="cmd-tb-left">
+                <button
+                  type="button"
+                  className="cmd-icon-btn cmd-mobile-only"
+                  aria-label="Open navigation"
+                  onClick={() => setMobileNavOpen(true)}
+                >
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                    <line x1="4" y1="7" x2="20" y2="7" />
+                    <line x1="4" y1="12" x2="20" y2="12" />
+                    <line x1="4" y1="17" x2="20" y2="17" />
+                  </svg>
+                </button>
+                <div className="cmd-tb-title-group">
+                  <strong className="cmd-tb-title">Eval Studio</strong>
+                  <span className="tag tag-blue">6 CASES</span>
+                </div>
+              </div>
+              <div className="cmd-tb-actions">
+                <button type="button" className="cmd-tb-btn" onClick={() => setMode('war-room')}>
+                  Back to incidents
+                </button>
+              </div>
+            </header>
+            <EvalStudio />
+          </div>
+        )}
+      </div>
 
       {showOnboarding && <Onboarding onDone={finishOnboarding} />}
     </div>
