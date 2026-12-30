@@ -177,7 +177,7 @@ export function ConsoleSidebar({
               }}
             >
               <ChatIcon className="cmd-nav-icon" width={16} height={16} />
-              <span className="cmd-nav-text">War Room</span>
+              <span className="cmd-nav-text">Chat</span>
             </button>
 
             <button
