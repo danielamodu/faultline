@@ -106,6 +106,7 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
   const [verificationCode, setVerificationCode] = useState<string>('');
   const [showOnboarding, setShowOnboarding] = useState<boolean>(() => !isOnboardingComplete());
   const [incidentOpen, setIncidentOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(false);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [savedChats, setSavedChats] = useState<SavedChat[]>(() => listChats());
 
@@ -274,18 +275,22 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
         onCloseMobile={() => setMobileNavOpen(false)}
         onSelectScenario={(id) => {
           setMode('war-room');
+          setToolsOpen(false);
           void switchScenario(id);
         }}
         onSelectEval={() => {
           setIncidentOpen(false);
+          setToolsOpen(false);
           setMode('eval');
         }}
         onStartNewChat={() => {
           setMode('war-room');
+          setToolsOpen(false);
           startNewChat();
         }}
         onOpenSavedChat={(chat) => {
           setMode('war-room');
+          setToolsOpen(false);
           openSavedChat(chat);
         }}
         onHistoryChanged={refreshSavedChats}
@@ -300,9 +305,14 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
               sim={sim}
               scenarioId={scenarioId}
               inspectorOpen={incidentOpen}
+              toolsOpen={toolsOpen}
               onToggleInspector={() => setIncidentOpen((open) => !open)}
+              onToggleTools={() => setToolsOpen((open) => !open)}
               onOpenMobileMenu={() => setMobileNavOpen(true)}
-              onReset={() => void switchScenario(scenarioId)}
+              onReset={() => {
+                setToolsOpen(false);
+                void switchScenario(scenarioId);
+              }}
             />
 
             <div className="cmd-stage-body">
@@ -310,12 +320,12 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
                 key={`${sessionId}:${chatInstance}`}
                 sessionId={sessionId}
                 scenarioId={scenarioId}
+                incidentTitle={sim?.title}
+                incidentAlert={sim?.alertText}
                 postmortem={postmortem}
                 verificationCode={verificationCode}
-                incidentStatus={sim?.status ?? 'active'}
-                onOpenIncident={() => setIncidentOpen(true)}
-                onStartNewChat={startNewChat}
-                onOpenSavedChat={openSavedChat}
+                toolsOpen={toolsOpen}
+                onCloseTools={() => setToolsOpen(false)}
                 onHistoryChanged={refreshSavedChats}
                 onStateChanged={() => void fetchState(sessionId, scenarioId)}
               />

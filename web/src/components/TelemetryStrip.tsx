@@ -4,7 +4,9 @@ interface TelemetryStripProps {
   sim: SimulationState | null;
   scenarioId: ScenarioId;
   inspectorOpen: boolean;
+  toolsOpen: boolean;
   onToggleInspector: () => void;
+  onToggleTools: () => void;
   onOpenMobileMenu: () => void;
   onReset: () => void;
 }
@@ -37,7 +39,9 @@ export function TelemetryStrip({
   sim,
   scenarioId,
   inspectorOpen,
+  toolsOpen,
   onToggleInspector,
+  onToggleTools,
   onOpenMobileMenu,
   onReset,
 }: TelemetryStripProps) {
@@ -88,6 +92,13 @@ export function TelemetryStrip({
       </div>
 
       <div className="cmd-tb-actions">
+        <button
+          type="button"
+          className={`cmd-tb-btn ${toolsOpen ? 'active' : 'subtle'}`}
+          onClick={onToggleTools}
+        >
+          Tools
+        </button>
         <button
           type="button"
           className={`cmd-tb-btn ${inspectorOpen ? 'active' : ''}`}

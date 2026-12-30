@@ -10,8 +10,6 @@ import {
 } from '../ai/client.ts';
 import type { WireToolTrace } from '../ai/client.ts';
 import {
-  deleteChat,
-  formatChatTime,
   listChats,
   saveChat,
   SCENARIO_LABELS,
@@ -25,30 +23,26 @@ import {
 } from '../ai/policies.ts';
 import { combinePostmortem } from '../ai/postmortem.ts';
 import { formatTensorPassGuardReport } from '../eval/guardReport.ts';
-import type { IncidentStatus, PostmortemScore, ScenarioId } from '../types.ts';
+import type { PostmortemScore, ScenarioId } from '../types.ts';
 import { normalizeToolArguments } from '../ai/toolArgs.ts';
 import { FormattedAnswer } from './FormattedAnswer.tsx';
 import { PostmortemCard } from './PostmortemCard.tsx';
 import { TraceDrawer } from './TraceDrawer.tsx';
 import {
   ArrowLeftIcon,
-  ChevronDownIcon,
-  HistoryIcon,
-  PlusIcon,
   SendIcon,
   StopIcon,
-  ToolsIcon,
 } from './Icons.tsx';
 
 interface WarRoomChatProps {
   sessionId: string;
   scenarioId: ScenarioId;
+  incidentTitle?: string;
+  incidentAlert?: string;
   postmortem: PostmortemScore | null;
   verificationCode: string;
-  incidentStatus: IncidentStatus;
-  onOpenIncident: () => void;
-  onStartNewChat: () => void;
-  onOpenSavedChat: (chat: SavedChat) => void;
+  toolsOpen: boolean;
+  onCloseTools: () => void;
   onHistoryChanged?: () => void;
   onStateChanged: () => void;
 }
@@ -155,12 +149,12 @@ function SavedTranscript({
 export function WarRoomChat({
   sessionId,
   scenarioId,
+  incidentTitle,
+  incidentAlert,
   postmortem,
   verificationCode,
-  incidentStatus,
-  onOpenIncident,
-  onStartNewChat,
-  onOpenSavedChat,
+  toolsOpen,
+  onCloseTools,
   onHistoryChanged,
   onStateChanged,
 }: WarRoomChatProps) {
@@ -199,7 +193,6 @@ export function WarRoomChat({
   });
 
   const [question, setQuestion] = useState('');
-  const [view, setView] = useState<'chat' | 'tools' | 'history'>('chat');
   const [history, setHistory] = useState<SavedChat[]>(() => listChats());
   const [savedFallbackAllowed, setSavedFallbackAllowed] = useState(true);
   const [toolSchemas, setToolSchemas] = useState<ToolDefinition[]>([]);
@@ -207,8 +200,6 @@ export function WarRoomChat({
   const completedCountRef = useRef(0);
   const skipSaveRef = useRef(false);
   const scrollEndRef = useRef<HTMLDivElement>(null);
-  const showTools = view === 'tools';
-  const showHistory = view === 'history';
 
   useEffect(() => {
     scrollEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
@@ -299,7 +290,6 @@ export function WarRoomChat({
       completedCountRef.current = 0;
       skipSaveRef.current = true;
       setSavedFallbackAllowed(true);
-      setView('chat');
       tracing.clear();
       reset();
     }
@@ -334,37 +324,6 @@ export function WarRoomChat({
     && currentSaved !== null
     && currentSaved.turns.length > 0;
   const showConnectEmpty = !connected && !answering && turns.length === 0 && !showSavedFallback;
-
-  const handleDeleteChat = (id: string) => {
-    setHistory(deleteChat(id));
-    onHistoryChanged?.();
-  };
-
-  const handleOpenSavedChat = (chat: SavedChat) => {
-    if (busy) {
-      return;
-    }
-    setView('chat');
-    if (chat.sessionId === sessionId && turns.length > 0) {
-      return;
-    }
-    onOpenSavedChat(chat);
-  };
-
-  const handleStartNewChat = () => {
-    if (busy) {
-      return;
-    }
-    completedCountRef.current = 0;
-    setSavedFallbackAllowed(false);
-    setQuestion('');
-    tracing.clear();
-    // Forget the kept SDK conversation first so the fresh chat (new session
-    // in App) does not take it back on mount. The current transcript stays
-    // saved in History under its own session.
-    reset();
-    onStartNewChat();
-  };
 
   const handleCopyBlockedTurn = async (turnIdx: number) => {
     const turn = turns[turnIdx];
@@ -419,80 +378,24 @@ export function WarRoomChat({
 
   return (
     <section className="pane agent-pane">
-      <div className="pane-head">
-        <button
-          type="button"
-          className="incident-context-btn"
-          onClick={onOpenIncident}
-          aria-label={`Open incident telemetry for ${SCENARIO_LABELS[scenarioId]}`}
-        >
-          <span className={`incident-context-dot ${incidentStatus}`} aria-hidden="true" />
-          <span>{SCENARIO_LABELS[scenarioId]}</span>
-          <ChevronDownIcon width={14} height={14} />
-        </button>
-        <span className="pane-eyebrow">
-          {showTools
-            ? `MCP Tools (${toolSchemas.length})`
-            : showHistory
-              ? 'Chat history'
-              : 'Agent'}
-        </span>
-        <div className="pane-actions">
-          {(showTools || showHistory) && (
-            <button
-              type="button"
-              className="soft-text-btn"
-              onClick={() => setView('chat')}
-            >
-              <ArrowLeftIcon width={14} height={14} />
-              <span>Back to chat</span>
-            </button>
-          )}
-          {!showTools && !showHistory && (
-            <>
-              <button
-                type="button"
-                className="soft-text-btn new-chat-btn"
-                onClick={handleStartNewChat}
-                disabled={busy}
-                aria-label="Start a new chat"
-                title="Start a new chat"
-              >
-                <PlusIcon width={14} height={14} />
-                <span>New chat</span>
-              </button>
-              <button
-                type="button"
-                className="soft-icon-btn history-open-btn"
-                onClick={() => setView('history')}
-                aria-label={`Chat history (${history.length} saved)`}
-                title={`Chat history (${history.length} saved)`}
-              >
-                <HistoryIcon width={16} height={16} />
-                {history.length > 0 && <span className="soft-icon-badge">{history.length}</span>}
-              </button>
-              <button
-                type="button"
-                className="soft-icon-btn"
-                onClick={() => setView('tools')}
-                aria-label={`MCP tools (${toolSchemas.length})`}
-                title={`MCP tools (${toolSchemas.length})`}
-              >
-                <ToolsIcon width={16} height={16} />
-              </button>
-            </>
-          )}
+      {toolsOpen && (
+        <div className="cmd-subbar">
+          <span className="pane-eyebrow">MCP Tools ({toolSchemas.length})</span>
+          <button type="button" className="cmd-tb-btn subtle" onClick={onCloseTools}>
+            <ArrowLeftIcon width={13} height={13} />
+            <span>Back to chat</span>
+          </button>
         </div>
-      </div>
+      )}
 
       <div className="pane-body">
         <PostmortemCard postmortem={combinedPostmortem} />
 
-        {showTools ? (
+        {toolsOpen ? (
           <div className="chat-scroll">
             {discovered && (
               <div className="discovery-banner">
-                <span>SEP-2127 discovered via <code>{discovered.found === 'link' ? '<link rel="mcp">' : '/.well-known/ai-catalog.json'}</code></span>
+                <span>SEP-2127 via <code>{discovered.found === 'link' ? '<link rel="mcp">' : '/.well-known/ai-catalog.json'}</code></span>
                 <span className="tag tag-green">{discovered.name}</span>
               </div>
             )}
@@ -512,109 +415,49 @@ export function WarRoomChat({
               );
             })}
           </div>
-        ) : showHistory ? (
-          <div className="chat-scroll">
-            {history.length === 0 ? (
-              <div className="empty-state">
-                <h2 className="onboarding-title">No past chats yet</h2>
-                <p className="onboarding-copy">
-                  Your War Room conversations are saved in this browser so you can re-read them anytime.
-                </p>
-              </div>
-            ) : (
-              <>
-                <p className="history-view-note">
-                  Select a chat to load it into this pane and continue where you left off.
-                </p>
-                <div className="history-list">
-                  {history.map((chat) => (
-                    <div key={chat.sessionId} className="history-row">
-                      <button
-                        type="button"
-                        className="history-item"
-                        onClick={() => handleOpenSavedChat(chat)}
-                        disabled={busy}
-                        title={`Open "${chat.title}" and continue this conversation`}
-                      >
-                        <span className="history-title">{chat.title}</span>
-                        <span className="history-sub">
-                          <span className="tag tag-blue">{SCENARIO_LABELS[chat.scenarioId]}</span>
-                          <span>{chat.turns.length} {chat.turns.length === 1 ? 'turn' : 'turns'}</span>
-                          <span>{formatChatTime(chat.updatedAt)}</span>
-                          {chat.providerName && <span>{chat.providerName}</span>}
-                          {chat.sessionId === sessionId && <span className="tag tag-green">Current</span>}
-                        </span>
-                      </button>
-                      <button
-                        type="button"
-                        className="link-btn"
-                        onClick={() => handleDeleteChat(chat.sessionId)}
-                      >
-                        Delete
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-          </div>
         ) : showConnectEmpty ? (
-          <div className="empty-state">
-            <h2 className="onboarding-title">Connect an AI account to investigate</h2>
-            <p className="onboarding-copy">
-              Runs on your own AI plan via AI Connect. Read tools run via MCP <code>readOnlyHint</code>; write actions
-              pause at the approval gate (with single-use server tokens on DB kills).
+          <div className="cmd-chat-empty">
+            <h2>Connect an AI account</h2>
+            <p>
+              Inference runs on your own account. Read tools run automatically; write actions pause for your approval.
             </p>
-            <div>
-              <button type="button" className="btn btn-primary" onClick={openPicker}>
-                Connect AI
-              </button>
-            </div>
+            <button type="button" className="btn btn-primary" onClick={openPicker}>
+              Connect AI
+            </button>
           </div>
         ) : (
           <>
-            {turns.length === 0 && !showSavedFallback && (
-              <div className="prompt-chips">
-                {SUGGESTIONS[scenarioId].map((prompt) => (
-                  <button
-                    key={prompt}
-                    type="button"
-                    className="prompt-chip"
-                    disabled={busy}
-                    onClick={() => void send(prompt)}
-                  >
-                    {prompt}
-                  </button>
-                ))}
-              </div>
-            )}
-
             <div className="chat-scroll">
               {showSavedFallback && currentSaved ? (
                 <>
                   <div className="history-banner">
                     <span>
-                      Past chat · {currentSaved.turns.length} {currentSaved.turns.length === 1 ? 'turn' : 'turns'}
+                      Saved session · {currentSaved.turns.length} {currentSaved.turns.length === 1 ? 'turn' : 'turns'}
                       {currentSaved.providerName ? ` · ${currentSaved.providerName}` : ''}
                     </span>
-                    <button
-                      type="button"
-                      className="link-btn"
-                      onClick={() => setView('history')}
-                    >
-                      All history
-                    </button>
                   </div>
                   <SavedTranscript turns={currentSaved.turns} linkAllowed={linkAllowed} />
                 </>
+              ) : turns.length === 0 ? (
+                <div className="cmd-chat-empty">
+                  <h2>{incidentTitle ?? SCENARIO_LABELS[scenarioId]}</h2>
+                  {incidentAlert && <p>{incidentAlert}</p>}
+                  <div className="cmd-suggestions">
+                    {SUGGESTIONS[scenarioId].map((prompt) => (
+                      <button
+                        key={prompt}
+                        type="button"
+                        className="cmd-suggestion-btn"
+                        disabled={busy}
+                        onClick={() => void send(prompt)}
+                      >
+                        {prompt}
+                      </button>
+                    ))}
+                  </div>
+                </div>
               ) : (
                 <>
-                  {turns.length === 0 && (
-                    <p className="onboarding-copy">
-                      Pick a prompt above or ask the agent to investigate.
-                    </p>
-                  )}
-
                   {turns.map((turn, idx) => (
                     <article key={idx} className="turn-group">
                       <div className="user-bubble">{turn.question}</div>
@@ -627,14 +470,14 @@ export function WarRoomChat({
                         {turn.blocked && (
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                             <span className="tag tag-red">
-                              Blocked by {turn.blocked} guard
+                              Reply blocked by {turn.blocked} guard
                             </span>
                             <button
                               type="button"
                               className="link-btn"
                               onClick={() => void handleCopyBlockedTurn(idx)}
                             >
-                              {copiedTurnIdx === idx ? 'Copied guard_report.yml' : 'Copy guard_report.yml'}
+                              {copiedTurnIdx === idx ? 'guard_report.yml copied' : 'Copy guard_report.yml'}
                             </button>
                           </div>
                         )}
@@ -662,22 +505,20 @@ export function WarRoomChat({
               <div className="connect-cta">
                 <span>
                   {free?.ended === 'free_used'
-                    ? 'All 3 free answers used — connect your AI account to keep investigating.'
-                    : free?.ended
-                      ? 'Free answers are unavailable right now — connect your AI account to keep investigating.'
-                      : 'Connect your AI account to keep investigating.'}
+                    ? '3 free answers used. Connect your AI account to continue.'
+                    : 'Connect your AI account to continue.'}
                 </span>
                 <button type="button" className="btn btn-primary btn-sm" onClick={openPicker}>
                   Connect AI
                 </button>
               </div>
             ) : (
-              <form className="composer" onSubmit={handleSubmit}>
+              <form className="composer cmd-composer" onSubmit={handleSubmit}>
                 <input
                   value={question}
                   onChange={(event) => setQuestion(event.target.value)}
-                  placeholder="Ask the agent to investigate..."
-                  aria-label="Ask the agent to investigate"
+                  placeholder="Ask to inspect logs, diffs, or DB locks..."
+                  aria-label="Ask to inspect logs, diffs, or DB locks"
                   enterKeyHint="send"
                   autoComplete="off"
                   disabled={busy}

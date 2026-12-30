@@ -11,12 +11,12 @@
 
 /* Left Sidebar */
 .cmd-sidebar {
-  width: 244px;
+  width: 220px;
   flex-shrink: 0;
   display: flex;
   flex-direction: column;
-  background: #0d0d0d;
-  border-right: 1px solid #1d1d1d;
+  background: #0c0c0c;
+  border-right: 1px solid #191919;
   z-index: 40;
 }
 
@@ -258,35 +258,23 @@
 /* Sidebar Footer */
 .cmd-sidebar-foot {
   padding: 12px;
-  border-top: 1px solid #191919;
+  border-top: 1px solid #171717;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
-.cmd-foot-guide {
-  display: inline-flex;
+.cmd-foot-row {
+  display: flex;
   align-items: center;
   gap: 8px;
-  padding: 6px 8px;
-  border: none;
-  border-radius: 6px;
-  background: transparent;
-  color: #737373;
-  font-family: var(--ff-body);
-  font-size: 12.5px;
-  cursor: pointer;
-  transition: background 120ms ease, color 120ms ease;
-}
-
-.cmd-foot-guide:hover {
-  background: #151515;
-  color: #fafafa;
 }
 
 .cmd-account-wrap {
   position: relative;
+  flex: 1;
+  min-width: 0;
 }
 
 .cmd-account-btn {
@@ -509,9 +497,99 @@
 
 .cmd-stage-body .agent-pane .pane-body {
   width: 100%;
-  max-width: 820px;
+  max-width: 740px;
   margin: 0 auto;
-  padding: 24px 28px 22px;
+  padding: 20px 24px 24px;
+}
+
+.cmd-subbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 24px;
+  border-bottom: 1px solid #181818;
+}
+
+.cmd-subbar .cmd-tb-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Centered Calm Empty State */
+.cmd-chat-empty {
+  margin: auto 0;
+  padding: 40px 0 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.cmd-chat-empty h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  color: #fafafa;
+}
+
+.cmd-chat-empty p {
+  margin: 0;
+  max-width: 54ch;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #8a8a8a;
+}
+
+.cmd-suggestions {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.cmd-suggestion-btn {
+  width: 100%;
+  text-align: left;
+  padding: 12px 15px;
+  border-radius: 10px;
+  border: 1px solid #1e1e1e;
+  background: #101010;
+  color: #d4d4d4;
+  font-family: var(--ff-body);
+  font-size: 13.5px;
+  line-height: 1.45;
+  cursor: pointer;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.cmd-suggestion-btn:hover:not(:disabled) {
+  background: #161616;
+  border-color: #303030;
+  color: #fafafa;
+}
+
+.cmd-composer {
+  background: #121212;
+  border-color: #242424;
+  border-radius: 12px;
+  padding: 6px 8px 6px 16px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45);
+}
+
+.cmd-stage-body .user-bubble {
+  background: #181818;
+  border: 1px solid #242424;
+  color: #fafafa;
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.cmd-stage-body .agent-reply {
+  line-height: 1.65;
+  color: #e5e5e5;
 }
 
 /* Eval Studio full-stage fit */
