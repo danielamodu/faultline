@@ -1,16 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 import { BrandMark, useAiConnect } from '@tensorpass/aiconnect-react';
-import { deleteChat } from '../ai/chatHistory.ts';
+import { deleteChat, formatChatTime, SCENARIO_LABELS } from '../ai/chatHistory.ts';
 import type { SavedChat } from '../ai/chatHistory.ts';
-import { ChevronDownIcon, CloseIcon, HelpIcon, PlusIcon, TrashIcon } from './Icons.tsx';
+import type { IncidentStatus } from '../types.ts';
+import { CheckIcon, ChevronDownIcon, CloseIcon, HelpIcon, PlusIcon, ToolsIcon, TrashIcon } from './Icons.tsx';
 
 interface ConsoleSidebarProps {
   mode: 'war-room' | 'eval';
+  inspectorOpen: boolean;
+  toolsOpen: boolean;
+  incidentStatus: IncidentStatus;
   activeSessionId: string;
   savedChats: SavedChat[];
   mobileOpen: boolean;
   onCloseMobile: () => void;
+  onSelectWarRoom: () => void;
+  onToggleCluster: () => void;
+  onToggleTools: () => void;
   onSelectEval: () => void;
   onStartNewChat: () => void;
   onOpenSavedChat: (chat: SavedChat) => void;
@@ -21,10 +28,16 @@ interface ConsoleSidebarProps {
 
 export function ConsoleSidebar({
   mode,
+  inspectorOpen,
+  toolsOpen,
+  incidentStatus,
   activeSessionId,
   savedChats,
   mobileOpen,
   onCloseMobile,
+  onSelectWarRoom,
+  onToggleCluster,
+  onToggleTools,
   onSelectEval,
   onStartNewChat,
   onOpenSavedChat,
@@ -37,6 +50,7 @@ export function ConsoleSidebar({
   const freeSession = state.status === 'noWallet' && state.free?.session ? state.free : null;
   const [menuOpen, setMenuOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [copiedMcp, setCopiedMcp] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -71,6 +85,16 @@ export function ConsoleSidebar({
     }
   };
 
+  const handleCopyMcp = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/api/mcp`);
+      setCopiedMcp(true);
+      window.setTimeout(() => setCopiedMcp(false), 1800);
+    } catch {
+      // Ignore clipboard failures.
+    }
+  };
+
   const handleHomeClick = (event: ReactMouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
       return;
@@ -78,6 +102,9 @@ export function ConsoleSidebar({
     event.preventDefault();
     onGoHome();
   };
+
+  const isChatActive = mode === 'war-room' && !toolsOpen && !inspectorOpen;
+  const dotTone = incidentStatus === 'recovered' ? 'ok' : incidentStatus === 'mitigated' ? 'warn' : 'crit';
 
   return (
     <>
@@ -118,6 +145,48 @@ export function ConsoleSidebar({
           </button>
 
           <div className="cmd-nav-group">
+            <div className="cmd-nav-label">Workspace</div>
+            <button
+              type="button"
+              className={`cmd-nav-item ${isChatActive ? 'active' : ''}`}
+              onClick={() => {
+                onSelectWarRoom();
+                onCloseMobile();
+              }}
+            >
+              <svg className="cmd-nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+              <span className="cmd-nav-text">War Room</span>
+            </button>
+
+            <button
+              type="button"
+              className={`cmd-nav-item ${mode === 'war-room' && inspectorOpen ? 'active' : ''}`}
+              onClick={() => {
+                onToggleCluster();
+                onCloseMobile();
+              }}
+            >
+              <svg className="cmd-nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+              <span className="cmd-nav-text">Cluster</span>
+              <span className={`cmd-nav-dot ${dotTone}`} aria-hidden="true" />
+            </button>
+
+            <button
+              type="button"
+              className={`cmd-nav-item ${mode === 'war-room' && toolsOpen ? 'active' : ''}`}
+              onClick={() => {
+                onToggleTools();
+                onCloseMobile();
+              }}
+            >
+              <ToolsIcon className="cmd-nav-icon" width={15} height={15} />
+              <span className="cmd-nav-text">MCP Tools</span>
+            </button>
+
             <button
               type="button"
               className={`cmd-nav-item ${mode === 'eval' ? 'active' : ''}`}
@@ -126,14 +195,20 @@ export function ConsoleSidebar({
                 onCloseMobile();
               }}
             >
+              <svg className="cmd-nav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
               <span className="cmd-nav-text">Eval Studio</span>
-              {mode === 'eval' && <span className="cmd-nav-dot blue" aria-hidden="true" />}
             </button>
           </div>
 
           {savedChats.length > 0 && (
             <div className="cmd-nav-group">
-              <div className="cmd-nav-label">History</div>
+              <div className="cmd-nav-label">
+                <span>History</span>
+                <span className="cmd-nav-count">{savedChats.length}</span>
+              </div>
               <div className="cmd-session-list">
                 {savedChats.slice(0, 12).map((chat) => {
                   const isCurrent = mode === 'war-room' && chat.sessionId === activeSessionId;
@@ -148,6 +223,9 @@ export function ConsoleSidebar({
                         }}
                       >
                         <span className="cmd-session-title">{chat.title}</span>
+                        <span className="cmd-session-meta">
+                          {SCENARIO_LABELS[chat.scenarioId]} · {formatChatTime(chat.updatedAt)}
+                        </span>
                       </button>
                       <button
                         type="button"
@@ -171,6 +249,21 @@ export function ConsoleSidebar({
         </div>
 
         <div className="cmd-sidebar-foot">
+          <button
+            type="button"
+            className="cmd-mcp-card"
+            onClick={() => void handleCopyMcp()}
+            title="Copy Streamable HTTP MCP endpoint"
+          >
+            <span className="cmd-mcp-left">
+              <span className="cmd-nav-dot ok" aria-hidden="true" />
+              <span className="cmd-mcp-url">/api/mcp</span>
+            </span>
+            <span className="cmd-mcp-action">
+              {copiedMcp ? <CheckIcon width={12} height={12} /> : 'Copy'}
+            </span>
+          </button>
+
           {freeSession && !connectedAccount && (
             <div className="cmd-free-hint">
               {freeSession.left !== null

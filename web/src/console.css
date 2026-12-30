@@ -157,6 +157,17 @@
   color: #fafafa;
 }
 
+.cmd-nav-icon {
+  color: #737373;
+  flex-shrink: 0;
+  transition: color 120ms ease;
+}
+
+.cmd-nav-item:hover .cmd-nav-icon,
+.cmd-nav-item.active .cmd-nav-icon {
+  color: #d4d4d4;
+}
+
 .cmd-nav-text {
   flex: 1;
   min-width: 0;
@@ -285,6 +296,46 @@
   flex-direction: column;
   gap: 8px;
   flex-shrink: 0;
+}
+
+.cmd-mcp-card {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  border: 1px solid #1d1d1d;
+  background: #111111;
+  color: #a1a1a1;
+  font-family: var(--ff-mono);
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease, color 120ms ease;
+}
+
+.cmd-mcp-card:hover {
+  border-color: #2f2f2f;
+  background: #161616;
+  color: #fafafa;
+}
+
+.cmd-mcp-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.cmd-mcp-url {
+  color: #d4d4d4;
+}
+
+.cmd-mcp-action {
+  color: #737373;
+  display: inline-flex;
+  align-items: center;
 }
 
 .cmd-foot-row {

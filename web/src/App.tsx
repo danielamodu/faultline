@@ -269,10 +269,26 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
     <div className="cmd-shell">
       <ConsoleSidebar
         mode={mode}
+        inspectorOpen={incidentOpen}
+        toolsOpen={toolsOpen}
+        incidentStatus={sim?.status ?? 'active'}
         activeSessionId={sessionId}
         savedChats={savedChats}
         mobileOpen={mobileNavOpen}
         onCloseMobile={() => setMobileNavOpen(false)}
+        onSelectWarRoom={() => {
+          setMode('war-room');
+          setToolsOpen(false);
+          setIncidentOpen(false);
+        }}
+        onToggleCluster={() => {
+          setMode('war-room');
+          setIncidentOpen((open) => !open);
+        }}
+        onToggleTools={() => {
+          setMode('war-room');
+          setToolsOpen((open) => !open);
+        }}
         onSelectEval={() => {
           setIncidentOpen(false);
           setToolsOpen(false);
