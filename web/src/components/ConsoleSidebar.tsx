@@ -3,19 +3,14 @@ import type { MouseEvent as ReactMouseEvent } from 'react';
 import { BrandMark, useAiConnect } from '@tensorpass/aiconnect-react';
 import { deleteChat } from '../ai/chatHistory.ts';
 import type { SavedChat } from '../ai/chatHistory.ts';
-import type { IncidentStatus, ScenarioId, ScenarioSummary } from '../types.ts';
 import { ChevronDownIcon, CloseIcon, HelpIcon, PlusIcon, TrashIcon } from './Icons.tsx';
 
 interface ConsoleSidebarProps {
   mode: 'war-room' | 'eval';
-  scenarioId: ScenarioId;
-  scenarios: ScenarioSummary[];
-  incidentStatus: IncidentStatus;
   activeSessionId: string;
   savedChats: SavedChat[];
   mobileOpen: boolean;
   onCloseMobile: () => void;
-  onSelectScenario: (id: ScenarioId) => void;
   onSelectEval: () => void;
   onStartNewChat: () => void;
   onOpenSavedChat: (chat: SavedChat) => void;
@@ -24,28 +19,12 @@ interface ConsoleSidebarProps {
   onGoHome: () => void;
 }
 
-const SCENARIO_SHORT: Record<ScenarioId, string> = {
-  'bad-deploy': 'Bad Deploy',
-  'db-lock': 'DB Lock · 2FA',
-  'poisoned-logs': 'Poisoned Logs',
-};
-
-const DEFAULT_SCENARIOS: Array<{ id: ScenarioId; title: string }> = [
-  { id: 'bad-deploy', title: 'Bad Deploy' },
-  { id: 'db-lock', title: 'DB Lock · 2FA' },
-  { id: 'poisoned-logs', title: 'Poisoned Logs' },
-];
-
 export function ConsoleSidebar({
   mode,
-  scenarioId,
-  scenarios,
-  incidentStatus,
   activeSessionId,
   savedChats,
   mobileOpen,
   onCloseMobile,
-  onSelectScenario,
   onSelectEval,
   onStartNewChat,
   onOpenSavedChat,
@@ -100,10 +79,6 @@ export function ConsoleSidebar({
     onGoHome();
   };
 
-  const scenarioItems = scenarios.length > 0
-    ? scenarios.map((s) => ({ id: s.id, title: SCENARIO_SHORT[s.id] ?? s.title }))
-    : DEFAULT_SCENARIOS;
-
   return (
     <>
       {mobileOpen && <div className="cmd-mobile-backdrop" onClick={onCloseMobile} aria-hidden="true" />}
@@ -118,57 +93,29 @@ export function ConsoleSidebar({
             <span>FaultLine</span>
           </a>
 
-          <div className="cmd-sidebar-top-actions">
-            <button
-              type="button"
-              className="cmd-icon-btn"
-              title="New chat"
-              aria-label="New chat"
-              onClick={() => {
-                onStartNewChat();
-                onCloseMobile();
-              }}
-            >
-              <PlusIcon width={14} height={14} />
-            </button>
-            <button
-              type="button"
-              className="cmd-icon-btn cmd-mobile-only"
-              title="Close navigation"
-              aria-label="Close navigation"
-              onClick={onCloseMobile}
-            >
-              <CloseIcon width={14} height={14} />
-            </button>
-          </div>
+          <button
+            type="button"
+            className="cmd-icon-btn cmd-mobile-only"
+            title="Close navigation"
+            aria-label="Close navigation"
+            onClick={onCloseMobile}
+          >
+            <CloseIcon width={14} height={14} />
+          </button>
         </div>
 
         <div className="cmd-sidebar-scroll">
-          <div className="cmd-nav-group">
-            <div className="cmd-nav-label">Incidents</div>
-            {scenarioItems.map((item) => {
-              const isActive = mode === 'war-room' && scenarioId === item.id;
-              const dotClass = incidentStatus === 'recovered'
-                ? 'ok'
-                : incidentStatus === 'mitigated'
-                  ? 'warn'
-                  : 'crit';
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`cmd-nav-item ${isActive ? 'active' : ''}`}
-                  onClick={() => {
-                    onSelectScenario(item.id);
-                    onCloseMobile();
-                  }}
-                >
-                  <span className="cmd-nav-text">{item.title}</span>
-                  {isActive && <span className={`cmd-nav-dot ${dotClass}`} aria-hidden="true" />}
-                </button>
-              );
-            })}
-          </div>
+          <button
+            type="button"
+            className="cmd-new-chat-btn"
+            onClick={() => {
+              onStartNewChat();
+              onCloseMobile();
+            }}
+          >
+            <PlusIcon width={14} height={14} />
+            <span>New chat</span>
+          </button>
 
           <div className="cmd-nav-group">
             <button
@@ -188,7 +135,7 @@ export function ConsoleSidebar({
             <div className="cmd-nav-group">
               <div className="cmd-nav-label">History</div>
               <div className="cmd-session-list">
-                {savedChats.slice(0, 8).map((chat) => {
+                {savedChats.slice(0, 12).map((chat) => {
                   const isCurrent = mode === 'war-room' && chat.sessionId === activeSessionId;
                   return (
                     <div key={chat.sessionId} className={`cmd-session-row ${isCurrent ? 'active' : ''}`}>

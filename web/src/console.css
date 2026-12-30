@@ -82,6 +82,28 @@
   display: none;
 }
 
+.cmd-new-chat-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid #262626;
+  background: #141414;
+  color: #fafafa;
+  font-family: var(--ff-body);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.cmd-new-chat-btn:hover {
+  background: #1e1e1e;
+  border-color: #3a3a3a;
+}
+
 .cmd-nav-group {
   display: flex;
   flex-direction: column;
@@ -386,6 +408,65 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+}
+
+.cmd-scenario-select {
+  height: 32px;
+  padding: 0 28px 0 11px;
+  border-radius: 7px;
+  border: 1px solid #262626;
+  background: #131313;
+  color: #fafafa;
+  font-family: var(--ff-body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  outline: none;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+.cmd-scenario-select:hover,
+.cmd-scenario-select:focus-visible {
+  border-color: #3f3f3f;
+  background: #191919;
+}
+
+.cmd-scenario-select option {
+  background: #111111;
+  color: #fafafa;
+}
+
+.cmd-status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #1e1e1e;
+  background: #101010;
+  color: #a1a1a1;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+
+.cmd-status-pill:hover {
+  border-color: #303030;
+  background: #161616;
+  color: #fafafa;
+}
+
+.cmd-status-sep {
+  color: #444444;
+}
+
+.cmd-status-num {
+  font-family: var(--ff-mono);
+  font-size: 11.5px;
+  color: #d4d4d4;
+  font-variant-numeric: tabular-nums;
 }
 
 .cmd-tb-title {

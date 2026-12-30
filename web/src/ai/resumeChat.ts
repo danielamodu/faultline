@@ -231,3 +231,18 @@ export function seedSavedChatResume(
     return false;
   }
 }
+
+export function clearKeptConversation(
+  storage: ConversationStorage | null = defaultSessionStorage(),
+  system: string = SRE_SYSTEM_PROMPT,
+): boolean {
+  if (!storage) {
+    return false;
+  }
+  try {
+    storage.removeItem(conversationStorageKey(system));
+    return true;
+  } catch {
+    return false;
+  }
+}

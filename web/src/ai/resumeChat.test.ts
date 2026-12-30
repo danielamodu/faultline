@@ -13,6 +13,7 @@ import {
   DECLINED_TOOL_RESULT,
   INTERRUPTED_TOOL_RESULT,
   buildResumeConversation,
+  clearKeptConversation,
   conversationStorageKey,
   resumeAnswererFromState,
   savedTurnToRestored,
@@ -229,4 +230,13 @@ test('seedSavedChatResume refuses empty chats and missing storage', () => {
   const empty: SavedChat = { ...CHAT, turns: [] };
   assert.equal(seedSavedChatResume(empty, answerer, new MemoryStorage()), false);
   assert.equal(seedSavedChatResume(CHAT, answerer, null), false);
+});
+
+test('clearKeptConversation removes a seeded chat so New Chat starts clean', () => {
+  const storage = new MemoryStorage();
+  const answerer: ResumeAnswerer = { account: null, signInId: null, free: false };
+  assert.equal(seedSavedChatResume(CHAT, answerer, storage), true);
+  assert.notEqual(storage.getItem(conversationStorageKey()), null);
+  assert.equal(clearKeptConversation(storage), true);
+  assert.equal(storage.getItem(conversationStorageKey()), null);
 });

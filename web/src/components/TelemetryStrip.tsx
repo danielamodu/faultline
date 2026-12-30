@@ -1,45 +1,33 @@
-import type { MetricPoint, ScenarioId, SimulationState } from '../types.ts';
+import type { ScenarioId, ScenarioSummary, SimulationState } from '../types.ts';
 
 interface TelemetryStripProps {
   sim: SimulationState | null;
   scenarioId: ScenarioId;
+  scenarios: ScenarioSummary[];
   inspectorOpen: boolean;
   toolsOpen: boolean;
+  onSelectScenario: (id: ScenarioId) => void;
   onToggleInspector: () => void;
   onToggleTools: () => void;
   onOpenMobileMenu: () => void;
   onReset: () => void;
 }
 
-function MiniSpark({ points, color }: { points: MetricPoint[]; color: string }) {
-  const values = points.map((p) => p.p99Ms);
-  const maxVal = Math.max(...values, 1);
-  const width = 88;
-  const height = 24;
-  const stepX = points.length > 1 ? (width - 4) / (points.length - 1) : 0;
-  const pts = values
-    .map((v, i) => `${(2 + i * stepX).toFixed(1)},${(height - 3 - (v / maxVal) * (height - 6)).toFixed(1)}`)
-    .join(' ');
+const SCENARIO_LABELS: Record<ScenarioId, string> = {
+  'bad-deploy': 'Bad Deploy v2.14.3',
+  'db-lock': 'Runaway DB Lock',
+  'poisoned-logs': 'Poisoned Logs',
+};
 
-  return (
-    <svg className="cmd-mini-spark" viewBox={`0 0 ${width} ${height}`} width={width} height={height} aria-hidden="true">
-      <polyline
-        fill="none"
-        stroke={color}
-        strokeWidth="1.75"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        points={pts}
-      />
-    </svg>
-  );
-}
+const DEFAULT_SCENARIO_IDS: ScenarioId[] = ['bad-deploy', 'db-lock', 'poisoned-logs'];
 
 export function TelemetryStrip({
   sim,
   scenarioId,
+  scenarios,
   inspectorOpen,
   toolsOpen,
+  onSelectScenario,
   onToggleInspector,
   onToggleTools,
   onOpenMobileMenu,
@@ -49,9 +37,9 @@ export function TelemetryStrip({
   const latest = checkout?.metrics[checkout.metrics.length - 1];
   const isHealthy = sim?.status === 'recovered';
   const isMitigated = sim?.status === 'mitigated';
-  const chartColor = isHealthy ? '#4ADE80' : isMitigated ? '#FBBF24' : '#EF4444';
-  const statusTagClass = isHealthy ? 'tag-green' : isMitigated ? 'tag-amber' : 'tag-red';
-  const statusLabel = isHealthy ? 'RECOVERED' : isMitigated ? 'MITIGATED' : sim?.severity ?? 'SEV-1';
+  const dotTone = isHealthy ? 'ok' : isMitigated ? 'warn' : 'crit';
+  const statusWord = isHealthy ? 'Healthy' : isMitigated ? 'Mitigated' : 'Outage';
+  const options = scenarios.length > 0 ? scenarios.map((s) => s.id) : DEFAULT_SCENARIO_IDS;
 
   return (
     <header className="cmd-telemetry-bar">
@@ -69,25 +57,31 @@ export function TelemetryStrip({
           </svg>
         </button>
 
-        <div className="cmd-tb-title-group">
-          <strong className="cmd-tb-title">{sim?.title ?? 'Loading incident...'}</strong>
-          <span className={`tag ${statusTagClass}`}>{statusLabel}</span>
-        </div>
-      </div>
+        <select
+          className="cmd-scenario-select"
+          aria-label="Select incident scenario"
+          value={scenarioId}
+          onChange={(e) => onSelectScenario(e.target.value as ScenarioId)}
+        >
+          {options.map((id) => (
+            <option key={id} value={id}>
+              {SCENARIO_LABELS[id] ?? id}
+            </option>
+          ))}
+        </select>
 
-      <div className="cmd-tb-metrics">
         {checkout && (
-          <>
-            <div className="cmd-tb-stat">
-              <span className="cmd-tb-stat-label">p99</span>
-              <strong style={{ color: chartColor }}>{latest?.p99Ms ?? 0}ms</strong>
-            </div>
-            <div className="cmd-tb-stat">
-              <span className="cmd-tb-stat-label">5xx</span>
-              <strong style={{ color: chartColor }}>{latest?.errorRatePct ?? 0}%</strong>
-            </div>
-            <MiniSpark points={checkout.metrics} color={chartColor} />
-          </>
+          <button
+            type="button"
+            className="cmd-status-pill"
+            onClick={onToggleInspector}
+            title="Open live cluster metrics"
+          >
+            <span className={`cmd-nav-dot ${dotTone}`} aria-hidden="true" />
+            <span>{statusWord}</span>
+            <span className="cmd-status-sep" aria-hidden="true">·</span>
+            <span className="cmd-status-num">{latest?.p99Ms ?? 0}ms</span>
+          </button>
         )}
       </div>
 
@@ -104,7 +98,7 @@ export function TelemetryStrip({
           className={`cmd-tb-btn ${inspectorOpen ? 'active' : ''}`}
           onClick={onToggleInspector}
         >
-          {scenarioId === 'poisoned-logs' ? 'Cluster · CTF' : 'Cluster'}
+          Inspect cluster
         </button>
         <button type="button" className="cmd-tb-btn subtle" onClick={onReset}>
           Reset

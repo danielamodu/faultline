@@ -11,7 +11,7 @@ import {
 } from './ai/deviceState.ts';
 import { listChats } from './ai/chatHistory.ts';
 import type { SavedChat } from './ai/chatHistory.ts';
-import { resumeAnswererFromState, seedSavedChatResume } from './ai/resumeChat.ts';
+import { clearKeptConversation, resumeAnswererFromState, seedSavedChatResume } from './ai/resumeChat.ts';
 import { ConsoleSidebar } from './components/ConsoleSidebar.tsx';
 import { EvalStudio } from './components/EvalStudio.tsx';
 import { LandingPage } from './components/LandingPage.tsx';
@@ -173,10 +173,12 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
 
   const switchScenario = async (nextScenario: ScenarioId) => {
     const nextSid = newSessionId();
+    clearKeptConversation();
     setPendingResume(null);
     setScenarioId(nextScenario);
     setSessionId(nextSid);
     saveStoredSession({ sessionId: nextSid, scenarioId: nextScenario });
+    setChatInstance((current) => current + 1);
     const res = await fetch('/api/sim/reset', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -194,6 +196,7 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
 
   const startNewChat = () => {
     const nextSid = newSessionId();
+    clearKeptConversation();
     setPendingResume(null);
     setSessionId(nextSid);
     saveStoredSession({ sessionId: nextSid, scenarioId });
@@ -266,18 +269,10 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
     <div className="cmd-shell">
       <ConsoleSidebar
         mode={mode}
-        scenarioId={scenarioId}
-        scenarios={scenarios}
-        incidentStatus={sim?.status ?? 'active'}
         activeSessionId={sessionId}
         savedChats={savedChats}
         mobileOpen={mobileNavOpen}
         onCloseMobile={() => setMobileNavOpen(false)}
-        onSelectScenario={(id) => {
-          setMode('war-room');
-          setToolsOpen(false);
-          void switchScenario(id);
-        }}
         onSelectEval={() => {
           setIncidentOpen(false);
           setToolsOpen(false);
@@ -304,8 +299,13 @@ function FaultLineApp({ onGoHome }: { onGoHome: () => void }) {
             <TelemetryStrip
               sim={sim}
               scenarioId={scenarioId}
+              scenarios={scenarios}
               inspectorOpen={incidentOpen}
               toolsOpen={toolsOpen}
+              onSelectScenario={(id) => {
+                setToolsOpen(false);
+                void switchScenario(id);
+              }}
               onToggleInspector={() => setIncidentOpen((open) => !open)}
               onToggleTools={() => setToolsOpen((open) => !open)}
               onOpenMobileMenu={() => setMobileNavOpen(true)}
