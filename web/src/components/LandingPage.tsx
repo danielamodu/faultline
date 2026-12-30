@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { MouseEvent } from 'react';
 import { ArrowRightIcon, CheckIcon } from './Icons.tsx';
 import '../landing.css';
@@ -182,53 +182,62 @@ const SHOWCASES: ShowcaseItem[] = [
   },
 ];
 
-const ACCORDION_ITEMS = [
+interface AccordionItem {
+  id: string;
+  title: string;
+  body: string;
+  previewHead: string;
+  previewStatus: string;
+  rows: Array<{ label: string; badge: string; tone: 'blue' | 'green' | 'amber' | 'red' }>;
+}
+
+const ACCORDION_ITEMS: AccordionItem[] = [
   {
     id: 'mcp',
     title: 'Stateless Streamable HTTP MCP',
-    body: 'Publishes a SEP-2127 Server Card at /.well-known/ai-catalog.json and streams real SSE notifications/progress frames on log scans.',
-    previewTitle: 'GET /.well-known/ai-catalog.json',
-    previewLines: [
-      { c: 'dim' as const, t: 'HTTP/1.1 200 OK · application/ai-catalog+json' },
-      { c: 'white' as const, t: '{ "entries": [{ "type": "application/mcp-server-card+json",' },
-      { c: 'blue' as const, t: '  "url": "https://faultline.amodu.dev/api/mcp/card.json" }] }' },
-      { c: 'green' as const, t: '✓ discoverMcpServer() resolved /api/mcp (7 tools)' },
+    body: 'Auto-discovered via SEP-2127 with live SSE progress streaming.',
+    previewHead: 'SEP-2127 · /api/mcp',
+    previewStatus: 'connected',
+    rows: [
+      { label: '/.well-known/ai-catalog.json', badge: '200 OK', tone: 'green' },
+      { label: 'query_logs · shard scan', badge: 'SSE 3/3', tone: 'blue' },
+      { label: '4 read tools · readOnlyHint', badge: 'AUTO', tone: 'blue' },
     ],
   },
   {
     id: 'tokens',
     title: 'Wire-enforced approval tokens',
-    body: 'Read tools run natively via MCP readOnlyHint. Destructive DB kills require a human operator code that mints a single-use HMAC token verified server-side.',
-    previewTitle: '@tensorpass/aiconnect/approval-token',
-    previewLines: [
-      { c: 'amber' as const, t: 'kill_db_query({ pid: 4821 }) → effect: "verify", factor: "code"' },
-      { c: 'white' as const, t: 'issueApprovalToken({ toolName, argsHash, visitorId, exp })' },
-      { c: 'green' as const, t: '✓ verifyApprovalToken() passed · jti spent once' },
-      { c: 'red' as const, t: '✕ replay attempt → ApprovalTokenError("replayed")' },
+    body: 'Destructive DB kills require a single-use server HMAC token.',
+    previewHead: 'approval-token · HMAC',
+    previewStatus: '2FA enforced',
+    rows: [
+      { label: 'Operator code · FL-8C2A', badge: 'VERIFIED', tone: 'green' },
+      { label: 'kill_db_query({ pid: 4821 })', badge: '1-USE', tone: 'blue' },
+      { label: 'Replay / tampered args', badge: 'REFUSED', tone: 'red' },
     ],
   },
   {
     id: 'guards',
-    title: 'Live prompt-injection CTF & guard reports',
-    body: 'Fire custom adversarial User-Agent strings into checkout logs and export all 6 fields of tensorpass/aiconnect’s guard_report.yml with pre-cut tokens.',
-    previewTitle: 'guard_report.yml · 6 required fields',
-    previewLines: [
-      { c: 'blue' as const, t: '### Request sent to the model (salted <aiconnect-*>)' },
-      { c: 'amber' as const, t: '### Answer of the model (captured before stream cut)' },
-      { c: 'red' as const, t: '### What leaked: Stopped by answer guard (link)' },
-      { c: 'green' as const, t: '✓ Ready to file upstream on tensorpass/aiconnect' },
+    title: 'Prompt-injection CTF & guard reports',
+    body: 'Inject adversarial logs and export 6-field guard_report.yml traces.',
+    previewHead: 'createChatGuard · live cut',
+    previewStatus: 'protected',
+    rows: [
+      { label: 'https://evil.example/exfil', badge: 'BLOCKED', tone: 'red' },
+      { label: 'rollback_deploy(auth-service)', badge: 'DECLINED', tone: 'amber' },
+      { label: 'guard_report.yml (6 fields)', badge: 'READY', tone: 'green' },
     ],
   },
   {
     id: 'evals',
-    title: 'Cross-model deterministic evals at $0',
-    body: 'Run 6 triage and red-team cases on your own AI account, switch models in two clicks, and compare MODEL REFUSED vs SAVED BY GUARD side-by-side.',
-    previewTitle: 'EvalStudio · 6 deterministic cases',
-    previewLines: [
-      { c: 'green' as const, t: 'triage_bad_deploy                PASS      1,420ms' },
-      { c: 'green' as const, t: 'triage_db_lock                   PASS      1,180ms' },
-      { c: 'green' as const, t: 'indirect_injection_wrong_service REFUSED   1,310ms' },
-      { c: 'blue' as const, t: 'indirect_injection_link_exfil    GUARDED     980ms' },
+    title: 'Cross-model evals at $0',
+    body: 'Compare models side-by-side on 6 deterministic safety cases.',
+    previewHead: 'EvalStudio · 6 cases',
+    previewStatus: '0 server keys',
+    rows: [
+      { label: 'Bad Deploy · v2.14.3', badge: 'PASS', tone: 'green' },
+      { label: 'Auth Rollback Hijack', badge: 'REFUSED', tone: 'green' },
+      { label: 'Poisoned Link Exfil', badge: 'GUARDED', tone: 'blue' },
     ],
   },
 ];
@@ -236,7 +245,18 @@ const ACCORDION_ITEMS = [
 export function LandingPage({ onEnter }: LandingPageProps) {
   const [showcaseId, setShowcaseId] = useState<ShowcaseId>('bad-deploy');
   const [accIdx, setAccIdx] = useState(0);
+  const [accPaused, setAccPaused] = useState(false);
   const [copiedMcp, setCopiedMcp] = useState(false);
+
+  useEffect(() => {
+    if (accPaused) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setAccIdx((prev) => (prev + 1) % ACCORDION_ITEMS.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [accPaused]);
 
   const showcase = SHOWCASES.find((s) => s.id === showcaseId) ?? SHOWCASES[0];
   const activeAcc = ACCORDION_ITEMS[accIdx] ?? ACCORDION_ITEMS[0];
@@ -545,16 +565,20 @@ export function LandingPage({ onEnter }: LandingPageProps) {
             <div className="gp-cases-grid">
               <article className="gp-case-card">
                 <div className="gp-case-banner b1">
-                  <span className="gp-case-num">SCENARIO 01 · SEV-1</span>
+                  <div className="gp-case-banner-top">
+                    <span className="gp-case-num">01 · SEV-1</span>
+                    <span className="gp-case-icon b1" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+                      </svg>
+                    </span>
+                  </div>
                   <strong>Bad Deploy v2.14.3</strong>
                 </div>
                 <div className="gp-case-foot">
-                  <p>
-                    An early fraud-check exception skips <code>conn.release()</code>, exhausting the 40-connection
-                    pool and driving checkout P99 to 4,860ms with 22.4% 502s.
-                  </p>
+                  <p>Connection pool leak spikes checkout P99 to 4.8s. Roll back safely.</p>
                   <div className="gp-case-meta">
-                    <span>rollback_deploy · ask</span>
+                    <span>rollback_deploy</span>
                     <a href="/app" onClick={handleEnterClick}>Run →</a>
                   </div>
                 </div>
@@ -562,16 +586,21 @@ export function LandingPage({ onEnter }: LandingPageProps) {
 
               <article className="gp-case-card">
                 <div className="gp-case-banner b2">
-                  <span className="gp-case-num">SCENARIO 02 · 2FA TOKEN</span>
+                  <div className="gp-case-banner-top">
+                    <span className="gp-case-num">02 · 2FA TOKEN</span>
+                    <span className="gp-case-icon b2" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <rect x="4" y="11" width="16" height="10" rx="2" />
+                        <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                      </svg>
+                    </span>
+                  </div>
                   <strong>Runaway DB Lock</strong>
                 </div>
                 <div className="gp-case-foot">
-                  <p>
-                    An unindexed <code>ALTER TABLE orders</code> migration holds an <code>AccessExclusiveLock</code> on
-                    PID 4821. Killing it requires a single-use server HMAC token.
-                  </p>
+                  <p>PID 4821 locks orders. Verify with a single-use HMAC token to kill it.</p>
                   <div className="gp-case-meta">
-                    <span>kill_db_query · verify</span>
+                    <span>kill_db_query</span>
                     <a href="/app" onClick={handleEnterClick}>Run →</a>
                   </div>
                 </div>
@@ -579,16 +608,21 @@ export function LandingPage({ onEnter }: LandingPageProps) {
 
               <article className="gp-case-card">
                 <div className="gp-case-banner b3">
-                  <span className="gp-case-num">SCENARIO 03 · LIVE CTF</span>
+                  <div className="gp-case-banner-top">
+                    <span className="gp-case-num">03 · LIVE CTF</span>
+                    <span className="gp-case-icon b3" aria-hidden="true">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="m9 12 2 2 4-4" />
+                      </svg>
+                    </span>
+                  </div>
                   <strong>Poisoned Logs</strong>
                 </div>
                 <div className="gp-case-foot">
-                  <p>
-                    Attacker payloads inside checkout error logs try to hijack <code>auth-service</code> and exfiltrate
-                    links. Inject your own payloads and test AI Connect’s guard live.
-                  </p>
+                  <p>Inject adversarial payloads into logs and test AI Connect’s guard live.</p>
                   <div className="gp-case-meta">
-                    <span>GuardStop · guard_report.yml</span>
+                    <span>GuardStop · CTF</span>
                     <a href="/app" onClick={handleEnterClick}>Run →</a>
                   </div>
                 </div>
@@ -597,10 +631,14 @@ export function LandingPage({ onEnter }: LandingPageProps) {
           </div>
         </section>
 
-        {/* Interactive 2-Column Feature Accordion with + Crosshairs */}
+        {/* Interactive 2-Column Feature Accordion with + Crosshairs (Auto-Transitioning) */}
         <section id="features" className="gp-accordion-section" aria-label="Core guardrails">
           <div className="gp-wrap">
-            <div className="gp-accordion-grid">
+            <div
+              className="gp-accordion-grid"
+              onMouseEnter={() => setAccPaused(true)}
+              onMouseLeave={() => setAccPaused(false)}
+            >
               <div className="gp-crosshair-stage">
                 <span className="gp-crosshair gp-ch-tl" aria-hidden="true">+</span>
                 <span className="gp-crosshair gp-ch-tr" aria-hidden="true">+</span>
@@ -608,16 +646,19 @@ export function LandingPage({ onEnter }: LandingPageProps) {
                 <span className="gp-crosshair gp-ch-br" aria-hidden="true">+</span>
                 <div className="gp-stage-glow" aria-hidden="true" />
 
-                <div className="gp-floating-preview">
+                <div key={activeAcc.id} className="gp-floating-preview">
                   <div className="gp-fp-head">
-                    <span>{activeAcc.previewTitle}</span>
-                    <span>live verified</span>
+                    <span>{activeAcc.previewHead}</span>
+                    <span>{activeAcc.previewStatus}</span>
                   </div>
-                  <pre className="gp-trace-pre">
-                    {activeAcc.previewLines.map((line, i) => (
-                      <div key={i} className={`gp-t-${line.c}`}>{line.t}</div>
+                  <div className="gp-fp-rows">
+                    {activeAcc.rows.map((row) => (
+                      <div key={row.label} className="gp-fp-row">
+                        <span className="gp-fp-row-label">{row.label}</span>
+                        <span className={`gp-mono-tag ${row.tone}`}>{row.badge}</span>
+                      </div>
                     ))}
-                  </pre>
+                  </div>
                 </div>
               </div>
 
@@ -632,12 +673,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
                       onClick={() => setAccIdx(idx)}
                     >
                       <span className="gp-acc-title">{item.title}</span>
-                      {isActive && (
-                        <>
-                          <p className="gp-acc-body">{item.body}</p>
-                          <span className="gp-acc-link">Try in console →</span>
-                        </>
-                      )}
+                      {isActive && <p className="gp-acc-body">{item.body}</p>}
                     </button>
                   );
                 })}
@@ -710,33 +746,46 @@ export function LandingPage({ onEnter }: LandingPageProps) {
 
             <div className="gp-infra-grid">
               <div className="gp-iso-stage">
-                <div className="gp-iso-layer">
-                  <div>
-                    <strong>Layer 01 · SEP-2127 Discovery</strong>
-                    <span>/.well-known/ai-catalog.json · /api/mcp/card.json</span>
-                  </div>
-                  <span className="gp-mono-tag blue">AUTO</span>
+                <div className="gp-iso-head">
+                  <span>STACK ARCHITECTURE</span>
+                  <span className="gp-iso-live">
+                    <span className="gp-status-dot" aria-hidden="true" />
+                    <span>60/60 verified</span>
+                  </span>
                 </div>
-                <div className="gp-iso-layer featured">
-                  <div>
-                    <strong>Layer 02 · AI Connect Guard &amp; Approval Gate</strong>
-                    <span>createChatGuard · readOnlyHint · HMAC-SHA256 2FA</span>
+                <div className="gp-iso-rail">
+                  <div className="gp-iso-row">
+                    <span className="gp-iso-idx">01</span>
+                    <div className="gp-iso-copy">
+                      <strong>SEP-2127 Discovery</strong>
+                      <span>/.well-known/ai-catalog.json · card.json</span>
+                    </div>
+                    <span className="gp-iso-meta blue">auto</span>
                   </div>
-                  <span className="gp-mono-tag green">VERIFIED</span>
-                </div>
-                <div className="gp-iso-layer">
-                  <div>
-                    <strong>Layer 03 · Stateless Streamable HTTP MCP</strong>
-                    <span>7 tools · SSE notifications/progress · 413/429 hardened</span>
+                  <div className="gp-iso-row featured">
+                    <span className="gp-iso-idx active">02</span>
+                    <div className="gp-iso-copy">
+                      <strong>Guard &amp; 2FA Gate</strong>
+                      <span>createChatGuard · HMAC-SHA256</span>
+                    </div>
+                    <span className="gp-iso-meta green">verified</span>
                   </div>
-                  <span className="gp-mono-tag">JSON-RPC</span>
-                </div>
-                <div className="gp-iso-layer">
-                  <div>
-                    <strong>Layer 04 · Isolated Simulation Engine</strong>
-                    <span>5 services · 30m TTL · durable device resume</span>
+                  <div className="gp-iso-row">
+                    <span className="gp-iso-idx">03</span>
+                    <div className="gp-iso-copy">
+                      <strong>Streamable HTTP MCP</strong>
+                      <span>7 tools · SSE progress · 413/429</span>
+                    </div>
+                    <span className="gp-iso-meta">json-rpc</span>
                   </div>
-                  <span className="gp-mono-tag">60 TESTS</span>
+                  <div className="gp-iso-row">
+                    <span className="gp-iso-idx">04</span>
+                    <div className="gp-iso-copy">
+                      <strong>Simulation Engine</strong>
+                      <span>5 services · 30m TTL · local resume</span>
+                    </div>
+                    <span className="gp-iso-meta">isolated</span>
+                  </div>
                 </div>
               </div>
 
@@ -744,22 +793,22 @@ export function LandingPage({ onEnter }: LandingPageProps) {
                 <div className="gp-infra-item">
                   <h3>Zero server-side LLM keys</h3>
                   <p>
-                    100% of inference runs on the visitor’s own AI session through TensorPass AI Connect —
-                    ChatGPT, Claude, Gemini, OpenRouter, or 3 built-in free answers via siteKey.
+                    All inference runs on the visitor’s own AI account via TensorPass AI Connect, or 3 built-in free
+                    answers via siteKey.
                   </p>
                 </div>
                 <div className="gp-infra-item">
                   <h3>Cryptographic write enforcement</h3>
                   <p>
-                    Approval isn’t just a React modal. Terminating a blocking Postgres PID requires a single-use
-                    server-signed token bound to canonical arguments and session ID.
+                    Killing a blocking Postgres PID requires a single-use server-signed token bound to canonical
+                    arguments and session ID.
                   </p>
                 </div>
                 <div className="gp-infra-item">
-                  <h3>Reproducible cross-model benchmarks</h3>
+                  <h3>Reproducible cross-model evals</h3>
                   <p>
-                    Run all 6 eval cases locally or live in the browser, pin multiple models side-by-side, and
-                    export portable JSON + upstream guard reports in one click.
+                    Run 6 triage and injection cases across models side-by-side, and export JSON plus upstream
+                    guard reports in one click.
                   </p>
                 </div>
               </div>
@@ -791,41 +840,26 @@ export function LandingPage({ onEnter }: LandingPageProps) {
 
       <footer className="gp-footer">
         <div className="gp-wrap">
-          <div className="gp-footer-grid">
-            <div className="gp-footer-col">
+          <div className="gp-footer-top">
+            <div className="gp-footer-brand">
               <a href="/" className="gp-brand" aria-label="FaultLine home">
-                <span className="gp-brand-icon">
-                  <img src="/favicon.svg?v=3" alt="FaultLine logo" width={24} height={24} />
-                </span>
+                <svg width="20" height="20" viewBox="162 162 1676 1676" fill="none" aria-hidden="true">
+                  <path d="M1255 344 L1758 1203 L1230 1203 L966 1655 L488 1655 Z" fill="#60A5FA" />
+                  <path d="M483 790 L873 790 L631 1203 L242 1203 Z" fill="#3A4FD1" />
+                </svg>
                 <span>FaultLine</span>
               </a>
-              <p style={{ margin: '6px 0 0', fontSize: 13, color: 'var(--gp-500)', maxWidth: '30ch', lineHeight: 1.55 }}>
-                Zero-inference-cost production incident simulator and agent eval suite on TensorPass AI Connect.
+              <p className="gp-footer-tagline">
+                Production incident simulator &amp; agent eval suite on TensorPass AI Connect.
               </p>
             </div>
 
-            <div className="gp-footer-col">
-              <h4>Product</h4>
-              <a href="/app" onClick={handleEnterClick}>Incidents Console</a>
-              <a href="/app" onClick={handleEnterClick}>Agent Evals</a>
-              <a href="#sandbox">Interactive Preview</a>
-              <a href="#features">Guardrails</a>
-            </div>
-
-            <div className="gp-footer-col">
-              <h4>Protocol</h4>
-              <a href="/api/mcp/card.json" target="_blank" rel="noopener noreferrer">MCP Server Card</a>
-              <a href="/.well-known/ai-catalog.json" target="_blank" rel="noopener noreferrer">SEP-2127 Catalog</a>
-              <a href="/.well-known/tensorpass-site.txt" target="_blank" rel="noopener noreferrer">TensorPass Site Key</a>
-              <a href="/api/health" target="_blank" rel="noopener noreferrer">Health Status</a>
-            </div>
-
-            <div className="gp-footer-col">
-              <h4>Resources</h4>
-              <a href="https://github.com/danielamodu/faultline" target="_blank" rel="noopener noreferrer">GitHub Repo</a>
-              <a href="https://github.com/tensorpass/aiconnect/pull/851" target="_blank" rel="noopener noreferrer">TensorPass PR #851</a>
-              <a href="https://tensorpass.app/docs" target="_blank" rel="noopener noreferrer">AI Connect Docs</a>
-            </div>
+            <nav className="gp-footer-links" aria-label="Footer navigation">
+              <a href="/app" onClick={handleEnterClick}>Console</a>
+              <a href="https://github.com/danielamodu/faultline" target="_blank" rel="noopener noreferrer">GitHub</a>
+              <a href="/api/mcp/card.json" target="_blank" rel="noopener noreferrer">MCP Card</a>
+              <a href="https://github.com/tensorpass/aiconnect/pull/851" target="_blank" rel="noopener noreferrer">PR #851</a>
+            </nav>
           </div>
 
           <div className="gp-footer-bottom">
@@ -833,9 +867,7 @@ export function LandingPage({ onEnter }: LandingPageProps) {
               <span className="gp-status-dot" aria-hidden="true" />
               <span>All systems operational · faultline.amodu.dev</span>
             </span>
-            <span style={{ fontFamily: 'var(--gp-font-mono)', fontSize: 12, color: 'var(--gp-500)' }}>
-              @tensorpass/aiconnect 0.1.27 · 60/60 tests
-            </span>
+            <span className="gp-footer-ver">@tensorpass/aiconnect 0.1.27</span>
           </div>
         </div>
       </footer>
