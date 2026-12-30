@@ -435,6 +435,8 @@
 
 /* Compact Live Telemetry Strip */
 .cmd-telemetry-bar {
+  position: relative;
+  z-index: 30;
   height: 54px;
   flex-shrink: 0;
   padding: 0 24px;
